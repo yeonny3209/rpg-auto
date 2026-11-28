@@ -17,6 +17,7 @@ import "./game/classSelect";
 import "./game/dialog";
 import "./game/account";
 import "./game/settings";
+import "./game/touch";
 import { updateRemotes, remoteInfo, onlineCount } from "./game/net";
 import { tutorialState } from "./game/tutorial";
 import { updateNpcs, npcs } from "./game/npcs";

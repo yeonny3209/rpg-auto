@@ -189,3 +189,23 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1218; fon
 .set-row input[type=range], .set-row select { grid-column: 1 / -1; }
 .set-row select { background: #0e0d11; border: 1px solid #4a4235; border-radius: 5px; color: #eee; padding: 6px 8px; font-size: 13px; }
 .set-row span { color: #ffb347; }
+
+/* 터치 UI (M7-3) */
+body.touch { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.touch #touchUi button, body.touch #tStick { touch-action: none; }
+#touchUi { position: fixed; inset: 0; pointer-events: none; z-index: 22; }
+#touchUi > * { pointer-events: auto; }
+#tStick { position: absolute; left: calc(28px + env(safe-area-inset-left)); bottom: calc(60px + env(safe-area-inset-bottom)); width: 130px; height: 130px; border-radius: 50%; background: #1b1a1f88; border: 2px solid #5a504099; display: flex; align-items: center; justify-content: center; }
+#tKnob { width: 56px; height: 56px; border-radius: 50%; background: #ffb347aa; border: 2px solid #ffd79a; }
+#tBtns { position: absolute; right: calc(24px + env(safe-area-inset-right)); bottom: calc(60px + env(safe-area-inset-bottom)); width: 230px; height: 200px; }
+#tBtns button, #tMenu button { position: absolute; border-radius: 50%; border: 2px solid #5a5040; background: #1b1a1fcc; color: #e8d9b0; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+#tBtns button.down, #tMenu button.down { background: #ffb347; color: #1b1a1f; }
+#tAtk { right: 0; bottom: 0; width: 92px; height: 92px; font-size: 16px !important; border-color: #ffb347 !important; }
+#tDodge { right: 100px; bottom: 0; width: 66px; height: 66px; }
+#tHeavy { right: 0; bottom: 100px; width: 66px; height: 66px; }
+#tPot { right: 76px; bottom: 76px; width: 52px; height: 52px; }
+#tAct { right: 138px; bottom: 80px; width: 62px; height: 62px; font-size: 11px !important; }
+#tMenu { position: absolute; left: 16px; top: 88px; display: flex; gap: 8px; }
+#tMenu button { position: static; border-radius: 8px; padding: 7px 12px; }
+body.touch #help, body.touch #chatLog { display: none; }
+body.touch #skillbar { bottom: calc(150px + env(safe-area-inset-bottom)); }
