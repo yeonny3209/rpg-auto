@@ -14,7 +14,7 @@ function render() {
   const step = currentStep(st);
   if (!step || tutorialDone(st)) { el.style.display = "none"; return; }
   el.style.display = "block";
-  el.innerHTML = `<span class="tn">${st.index + 1}/${STEPS.length}</span> ${step.text}${step.need > 1 ? ` <span class="tc">(${Math.min(step.need, Math.floor(st.count))}/${step.need})</span>` : ""}`;
+  el.innerHTML = `<span class="tn">${st.index + 1}/${STEPS.length}</span> ${document.body.classList.contains("touch") && (step as { touchText?: string }).touchText ? (step as { touchText?: string }).touchText : step.text}${step.need > 1 ? ` <span class="tc">(${Math.min(step.need, Math.floor(st.count))}/${step.need})</span>` : ""}`;
 }
 
 export function tutorialEvent(event: string, amount = 1) {

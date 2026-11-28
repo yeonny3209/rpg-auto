@@ -30,3 +30,13 @@ describe("가상 조이스틱", () => {
     expect(wantsTouchUi(true, "?notouch")).toBe(false);
   });
 });
+
+describe("터치용 튜토리얼 문구", () => {
+  it("모든 단계에 터치 문구가 있고 키보드 키 이름이 없다", async () => {
+    const t = (await import("../data/tutorial.json")).default as { steps: { id: string; touchText?: string }[] };
+    for (const s of t.steps) {
+      expect(s.touchText, s.id).toBeTruthy();
+      expect(s.touchText).not.toMatch(/WASD|Space|좌클릭|우클릭|\bF\b|\bJ\b|\bK\b/);
+    }
+  });
+});
