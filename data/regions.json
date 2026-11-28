@@ -18,7 +18,8 @@
         "#8a8a78"
       ],
       "fog": "#1a2230",
-      "recommendedLevel": 1
+      "recommendedLevel": 1,
+      "relief": 1
     },
     {
       "id": "sunkenForest",
@@ -38,7 +39,8 @@
         "#73966f"
       ],
       "fog": "#12241f",
-      "recommendedLevel": 7
+      "recommendedLevel": 7,
+      "relief": 1.7
     },
     {
       "id": "glassDesert",
@@ -63,7 +65,8 @@
         "name": "열기",
         "desc": "스태미나 회복 -30%",
         "staminaRegen": 0.7
-      }
+      },
+      "relief": 2.3
     }
   ],
   "bridges": [

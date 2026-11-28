@@ -1,5 +1,6 @@
 // 지형 높이 (렌더링 무관). 값 노이즈 3옥타브 × 평탄화 마스크(마을·봉화 주변은 평지).
 import w from "../../data/world.json";
+import { reliefAt } from "./regions";
 
 export type TerrainCfg = typeof w.terrain;
 type Flat = { x: number; z: number; inner: number; outer: number };
@@ -50,5 +51,5 @@ export function roughness(x: number, z: number, zones: Flat[] = ZONES): number {
 export function heightAt(x: number, z: number, c: TerrainCfg = w.terrain): number {
   const m = c === w.terrain ? roughness(x, z) : roughness(x, z, flatZones(c, w.beacons));
   if (m === 0) return 0;
-  return fbm(x, z, c) * c.amplitude * m;
+  return fbm(x, z, c) * c.amplitude * m * (c === w.terrain ? reliefAt(x, z) : 1);
 }

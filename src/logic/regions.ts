@@ -1,7 +1,7 @@
 // 지역 정의(원형 지역 + 두 지역을 잇는 통로). 렌더링 무관: 이동 가능 범위, 지역 판정, 지역별 적 풀.
 import data from "../../data/regions.json";
 
-export interface Region { id: string; name: string; x: number; z: number; r: number; enemies: string[]; count: number; ground: string[]; fog: string; recommendedLevel: number; trait?: { name: string; desc: string; staminaRegen?: number } }
+export interface Region { id: string; name: string; x: number; z: number; r: number; enemies: string[]; count: number; ground: string[]; fog: string; recommendedLevel: number; relief: number; trait?: { name: string; desc: string; staminaRegen?: number } }
 export const REGIONS = data.regions as Region[];
 export const BRIDGES = data.bridges as { from: string; to: string; halfWidth: number }[];
 export const BRIDGE = BRIDGES[0]; // 첫 통로(하위 호환)
@@ -65,4 +65,15 @@ export function dangerOf(rg: Region, level: number): "safe" | "risky" | "deadly"
 /** 지역 특성이 스태미나 회복 속도에 주는 배율(없으면 1) */
 export function staminaRegenMul(rg: Region | undefined): number {
   return rg?.trait?.staminaRegen ?? 1;
+}
+
+/** 지형 기복 배율: 지역마다 다르고 가장자리(±6m)에서 부드럽게 섞인다. 1이면 기본 */
+export function reliefAt(x: number, z: number): number {
+  let m = 1;
+  for (const r of REGIONS) {
+    const d = Math.hypot(x - r.x, z - r.z);
+    const w = Math.min(1, Math.max(0, (r.r + 6 - d) / 12));
+    m += (r.relief - 1) * w * w * (3 - 2 * w);
+  }
+  return m;
 }

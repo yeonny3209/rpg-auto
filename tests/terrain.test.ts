@@ -32,3 +32,20 @@ describe("terrain", () => {
     }
   });
 });
+
+describe("지역별 기복", () => {
+  it("숲·사막은 초원보다 기복이 크다", async () => {
+    const { regionById } = await import("../src/logic/regions");
+    const range = (id: string) => {
+      const r = regionById(id); let lo = 1e9, hi = -1e9;
+      for (let a = 0; a < 6.28; a += 0.1) for (let d = 10; d < r.r - 10; d += 4) { const h = heightAt(r.x + Math.cos(a) * d, r.z + Math.sin(a) * d); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+      return hi - lo;
+    };
+    expect(range("sunkenForest")).toBeGreaterThan(range("ashenPlains") * 1.2);
+    expect(range("glassDesert")).toBeGreaterThan(range("sunkenForest"));
+  });
+  it("마을과 봉화 주변은 여전히 평지, 지역 경계에서 높이가 갑자기 뛰지 않는다", async () => {
+    expect(heightAt(0, 0)).toBe(0);
+    for (const x of [100, 101, 102, 232, 233, 234, 258, 259]) expect(Math.abs(heightAt(x, 3) - heightAt(x + 1, 3))).toBeLessThan(1.5);
+  });
+});
