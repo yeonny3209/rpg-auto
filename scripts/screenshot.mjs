@@ -538,6 +538,16 @@ try {
   });
   console.log("desert:", JSON.stringify(desertOut));
   await shot(page, "36-desert-boss.png");
+  // 설정 창: 열고, 품질 낮음으로 바꾸면 그림자가 꺼지고 값이 저장되는지
+  await page.keyboard.press("KeyO");
+  await page.waitForTimeout(300);
+  await page.selectOption("#setQual", "low");
+  await page.evaluate(() => { const v = document.getElementById("setVol"); v.value = "40"; v.dispatchEvent(new Event("input")); const sn = document.getElementById("setSens"); sn.value = "150"; sn.dispatchEvent(new Event("input")); });
+  const setOut = await page.evaluate(() => ({ open: document.getElementById("setModal").classList.contains("open"), shadows: window.__game.renderer ? window.__game.renderer.shadowMap.enabled : null, saved: localStorage.getItem("emberlands.settings") }));
+  console.log("settings:", JSON.stringify(setOut));
+  await shot(page, "37-settings.png");
+  await page.selectOption("#setQual", "high");
+  await page.keyboard.press("Escape");
   // 빠른이동: 숲 어귀 봉화 점화 → T → 마지막 등불로
   const trav = await page.evaluate(async () => {
     const g = window.__game, b = g.beacons.find((x) => x.def.id === "bridgeLamp"), home = g.beacons.find((x) => x.def.id === "lastLight");

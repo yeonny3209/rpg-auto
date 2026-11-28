@@ -180,3 +180,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1218; fon
 #chatLog .cl.old { opacity: 0; }
 #chatInput { position: fixed; left: 12px; bottom: 14px; width: 340px; z-index: 30; display: none; background: #0e0d11ee; border: 1px solid #ffb347; border-radius: 5px; color: #fff; padding: 6px 10px; font-size: 14px; }
 #chatInput.open { display: block; }
+
+#setBtn { position: fixed; right: 12px; bottom: 12px; z-index: 25; background: #1b1a1fcc; color: #cfc6b4; border: 1px solid #5a5040; border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+#setBtn:hover { border-color: #ffb347; color: #ffb347; }
+#setModal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #0a0b0fcc; z-index: 40; }
+#setModal.open { display: flex; }
+.set-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13px; color: #dcd3c0; align-items: center; }
+.set-row input[type=range], .set-row select { grid-column: 1 / -1; }
+.set-row select { background: #0e0d11; border: 1px solid #4a4235; border-radius: 5px; color: #eee; padding: 6px 8px; font-size: 13px; }
+.set-row span { color: #ffb347; }

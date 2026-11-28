@@ -1,13 +1,16 @@
+import { masterGain } from "../logic/settings";
 // WebAudio 절차적 효과음. 외부 오디오 파일 없음.
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let masterVol = 0.35; // 설정의 음량(masterGain)을 반영한 기본 게인
+export function setMasterVolume(v: number) { masterVol = masterGain(v); if (master) master.gain.value = masterVol; }
 
 function ac(): AudioContext | null {
   if (!ctx) {
     try {
       ctx = new AudioContext();
       master = ctx.createGain();
-      master.gain.value = 0.35;
+      master.gain.value = masterVol;
       master.connect(ctx.destination);
     } catch {
       return null;

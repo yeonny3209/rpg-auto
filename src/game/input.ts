@@ -5,8 +5,9 @@ import { castSkill, releaseCharge, startCharge, toggleLockOn, tryAttack, tryDodg
 import { interact } from "./sanctuary";
 import { dialogOpen, dialogPrimary, closeDialog, openTravel } from "./dialog";
 import { toggleCharPanel, toggleInvPanel } from "./panels";
+import { settings } from "./settings";
 
-const selecting = () => $("classSelect").classList.contains("open") || dialogOpen() || !!document.getElementById("acctModal")?.classList.contains("open");
+const selecting = () => $("classSelect").classList.contains("open") || dialogOpen() || !!document.getElementById("acctModal")?.classList.contains("open") || !!document.getElementById("setModal")?.classList.contains("open");
 addEventListener("keydown", (e) => {
   if ((e.target as HTMLElement | null)?.tagName === "INPUT") return; // 로그인 창에 글자를 칠 때는 게임 키를 무시
   if (dialogOpen()) {
@@ -46,7 +47,7 @@ addEventListener("mouseup", (e) => {
   if (e.button === 1) dragging = false;
 });
 addEventListener("mousemove", (e) => {
-  if (dragging) { cam.yaw -= e.movementX * 0.006; cam.target = null; }
+  if (dragging) { cam.yaw -= e.movementX * 0.006 * settings.cameraSens; cam.target = null; }
 });
 canvas.addEventListener("wheel", (e) => {
   cam.dist = THREE.MathUtils.clamp(cam.dist + e.deltaY * 0.01, 9, 24);
