@@ -95,7 +95,7 @@ export function updateDarkness(dt: number) {
     if (scene.fog instanceof THREE.Fog) scene.fog.color.lerp(fogTarget, Math.min(1, dt * 1.5));
     if (scene.background instanceof THREE.Color) scene.background.lerp(fogTarget, Math.min(1, dt * 1.5));
     if (rg.name !== regionNow) {
-      const first = regionNow === ""; regionNow = rg.name; $("zoneTag").textContent = `${rg.name} · 권장 Lv ${rg.recommendedLevel}`;
+      const first = regionNow === ""; regionNow = rg.name; $("zoneTag").textContent = `${rg.name} · 권장 Lv ${rg.recommendedLevel}${rg.trait ? ` · ${rg.trait.name}(${rg.trait.desc})` : ""}`;
       const dg = dangerOf(rg, player.lv.level);
       if (!first && dg !== "safe") toast(dg === "deadly" ? `${rg.name}: 권장 Lv ${rg.recommendedLevel} — 지금은 매우 위험해` : `${rg.name}: 권장 Lv ${rg.recommendedLevel} — 조금 버거울 수 있어`);
     }

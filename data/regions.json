@@ -58,7 +58,12 @@
         "#d7c595"
       ],
       "fog": "#2b2417",
-      "recommendedLevel": 13
+      "recommendedLevel": 13,
+      "trait": {
+        "name": "열기",
+        "desc": "스태미나 회복 -30%",
+        "staminaRegen": 0.7
+      }
     }
   ],
   "bridges": [

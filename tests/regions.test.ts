@@ -89,3 +89,13 @@ describe("지역 3 유리 사막", () => {
     for (const id of regionById("glassDesert").enemies) expect(E[id].level).toBeGreaterThan(maxForest);
   });
 });
+
+describe("지역 특성", () => {
+  it("사막만 스태미나 회복이 느리다", async () => {
+    const { staminaRegenMul } = await import("../src/logic/regions");
+    expect(staminaRegenMul(regionById("glassDesert"))).toBeCloseTo(0.7);
+    expect(staminaRegenMul(regionById("sunkenForest"))).toBe(1);
+    expect(staminaRegenMul(regionById("ashenPlains"))).toBe(1);
+    expect(staminaRegenMul(undefined)).toBe(1);
+  });
+});

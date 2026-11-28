@@ -105,7 +105,7 @@ if (new URLSearchParams(location.search).has("demo")) {
 }
 
 // ---------- 투사체 ----------
-export interface Projectile { mesh: THREE.Mesh; vel: THREE.Vector3; life: number; dmg: number }
+export interface Projectile { mesh: THREE.Mesh; vel: THREE.Vector3; life: number; dmg: number; shooter?: { id: string } /* 담당 클라이언트가 쏜 보스 탄: 다른 접속자도 맞힌다 */ }
 export const projectiles: Projectile[] = [];
 export const projGeo = new THREE.SphereGeometry(0.22, 10, 8);
 export const projMat = new THREE.MeshStandardMaterial({ color: "#9cff6c", emissive: "#6cff3c", emissiveIntensity: 2 });
@@ -129,6 +129,11 @@ export function updateProjectiles(dt: number) {
       if (playerInvulnerable()) floater(player.pos.clone().setY(player.pos.y + (2)), "회피!", "exp");
       else hurtPlayer(p.dmg);
       gone = true;
+    }
+    if (!gone && p.shooter && coop.connected) {
+      for (const o of coop.others()) {
+        if (Math.hypot(p.mesh.position.x - o.x, p.mesh.position.z - o.z) < 0.7) { coop.send({ t: "phit", to: o.name, amount: p.dmg, enemy: p.shooter.id }); gone = true; break; }
+      }
     }
     for (const o of world.obstacles) {
       const ox = p.mesh.position.x - o.x, oz = p.mesh.position.z - o.z;
@@ -162,7 +167,7 @@ function fireBossShot(e: Enemy, angle: number, mul: number) {
   mesh.position.copy(e.pos).setY(e.pos.y + 1.4);
   const dir = new THREE.Vector3(Math.sin(e.mesh.root.rotation.y + angle), 0, Math.cos(e.mesh.root.rotation.y + angle));
   scene.add(mesh);
-  projectiles.push({ mesh, vel: dir.multiplyScalar(e.def.projectileSpeed ?? 10), life: 2.2, dmg: computeDamage({ atk: e.def.atk * mul, def: player.def }).amount });
+  projectiles.push({ mesh, vel: dir.multiplyScalar(e.def.projectileSpeed ?? 10), life: 2.2, dmg: computeDamage({ atk: e.def.atk * mul, def: player.def }).amount, shooter: coop.connected && e.owner === coop.me ? { id: e.id } : undefined });
 }
 function bossHit(e: Enemy, mul: number) {
   if (playerInvulnerable()) floater(player.pos.clone().setY(player.pos.y + 2), "회피!", "exp");

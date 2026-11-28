@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { heightAt } from "../logic/terrain";
 import prog from "../../data/progression.json";
 import combatCfg from "../../data/combat.json";
-import { clampWalkable } from "../logic/regions";
+import { clampWalkable, regionAt, staminaRegenMul } from "../logic/regions";
 import { onDeath } from "../logic/embers";
 import { sfx } from "./sfx";
 import { scaledList } from "../logic/skillLevel";
@@ -287,7 +287,7 @@ export function updatePlayer(dt: number) {
   player.attackCd = Math.max(0, player.attackCd - dt);
   player.hurtT = Math.max(0, player.hurtT - dt);
   if (player.dead) return;
-  regen(player.stamina, player.charging ? 0 : dt, combatCfg.stamina);
+  regen(player.stamina, player.charging ? 0 : dt * staminaRegenMul(regionAt(player.pos.x, player.pos.z)), combatCfg.stamina);
   ui.stFlash = Math.max(0, ui.stFlash - dt);
   player.dodgeCd = Math.max(0, player.dodgeCd - dt);
   if (player.charging) player.chargeT = Math.min(HC.maxCharge, player.chargeT + dt);
