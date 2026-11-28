@@ -65,13 +65,26 @@ if (wantsTouchUi(matchMedia("(pointer: coarse)").matches, location.search)) {
     if (i >= 0) { e.preventDefault(); castSkill(i); }
   });
 
-  // 화면을 끌어서 카메라 회전(조이스틱·버튼 밖의 터치)
+  // 화면을 끌어서 카메라 회전(조이스틱·버튼 밖의 터치), 두 손가락 핀치로 줌
   let camId = -1, lastX = 0;
-  canvas.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") return; camId = e.pointerId; lastX = e.clientX; });
+  const fingers = new Map<number, { x: number; y: number }>();
+  let pinch = 0;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") return;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size >= 2) { const [a, b] = [...fingers.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); camId = -1; return; }
+    camId = e.pointerId; lastX = e.clientX;
+  });
   canvas.addEventListener("pointermove", (e) => {
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size >= 2) {
+      const [a, b] = [...fingers.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch > 0) { cam.dist = Math.min(24, Math.max(9, cam.dist - (d - pinch) * 0.05)); cam.height = cam.dist * 0.68; }
+      pinch = d; return;
+    }
     if (e.pointerId !== camId) return;
     cam.yaw -= (e.clientX - lastX) * 0.008; cam.target = null; lastX = e.clientX;
   });
-  const endCam = (e: PointerEvent) => { if (e.pointerId === camId) camId = -1; };
+  const endCam = (e: PointerEvent) => { fingers.delete(e.pointerId); pinch = 0; if (e.pointerId === camId) camId = -1; };
   canvas.addEventListener("pointerup", endCam); canvas.addEventListener("pointercancel", endCam);
 }
