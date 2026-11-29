@@ -105,7 +105,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1218; fon
 #classSelect .cards { align-items: stretch; }
 
 /* NPC 대화 · 퀘스트 목록 */
-#dialog { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); width: 560px; padding: 16px 20px; background: #141a24f4; border: 1px solid #5a4a30; border-radius: 10px; pointer-events: auto; display: none; z-index: 15; }
+#dialog { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); width: 560px; padding: 16px 20px; background: #141a24f4; border: 1px solid #5a4a30; border-radius: 10px; pointer-events: auto; display: none; z-index: 15; max-height: calc(100vh - 190px); overflow-y: auto; }
 #dialog.open { display: block; }
 #dialog .dn { font-size: 18px; font-weight: 800; color: #ffb347; margin-bottom: 6px; }
 #dialog .dr { font-size: 12px; font-weight: 400; color: #8f98a6; margin-left: 6px; }

@@ -566,7 +566,9 @@ try {
   await page.evaluate(() => { const g = window.__game; g.player.pos.set(-6, 0, -1); g.player.hp = g.player.maxHp; g.talk("riftkeeper"); });
   await page.waitForTimeout(300);
   await page.click('#dialog [data-act="rift"]'); await page.waitForTimeout(200);
+  await page.click('#dialog [data-heat="venom"]'); await page.waitForTimeout(150);
   await shot(page, "38-rift-menu.png");
+  await page.click('#dialog [data-heat="venom"]'); await page.waitForTimeout(100);
   const riftBefore = await page.evaluate(() => ({ gold: window.__game.player.gold, exp: window.__game.player.lv.exp ?? null }));
   await page.click('#dialog [data-act="go"]'); await page.waitForTimeout(400);
   const rSeen = []; let rShotRoom = false, rShotBoss = false, rLast = null;
@@ -589,6 +591,19 @@ try {
   await page.waitForTimeout(6500);
   const riftOut = await page.evaluate(() => { const g = window.__game; return { state: g.rift.state(), record: g.rift.record(), stored: localStorage.getItem("emberlands.rift"), x: Math.round(g.player.pos.x), z: Math.round(g.player.pos.z), riftEnemiesLeft: g.enemies.filter((e) => e.rift).length }; });
   console.log("rift:", JSON.stringify({ riftBefore, rSeen, rLast, riftOut }));
+  // 열기: 강철 피부 + 속전속결로 시작 → 적 체력 ×1.5·제한시간 확인 → 포기하면 마을로 복귀
+  const heatOut = await page.evaluate(async () => {
+    const g = window.__game;
+    g.player.pos.set(-6, 0, -1);
+    g.rift.start(2, ["ironSkin", "rush"]);
+    for (let i = 0; i < 60 && !g.enemies.some((e) => e.rift); i++) await new Promise((r) => setTimeout(r, 250));
+    const alive = g.enemies.filter((e) => e.rift);
+    const hp = alive[0] && alive[0].def.hp, base = alive[0] && alive[0].def.name;
+    const st = g.rift.state();
+    g.rift.abandon();
+    return { n: alive.length, hp, base, st, after: g.rift.state(), left: g.enemies.filter((e) => e.rift).length, x: Math.round(g.player.pos.x) };
+  });
+  console.log("heat:", JSON.stringify(heatOut));
 
   const state = await page.evaluate(() => {
     const g = window.__game, p = g.player;

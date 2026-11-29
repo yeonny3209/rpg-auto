@@ -9,6 +9,14 @@ export interface Scaled { hp: number; atk: number; level: number; exp: number; g
 export interface RiftRecord { best: number; unlocked: number; bestTime: Record<string, number>; clears: number }
 
 export const emptyRecord = (): RiftRecord => ({ best: 0, unlocked: 1, bestTime: {}, clears: 0 });
+export interface Heat { id: string; name: string; desc: string; hpMul: number; atkMul: number; countMul: number; reward: number; timeLimit?: number }
+export const HEATS = cfg.heats as Heat[];
+export const heatOf = (ids: string[]): Heat[] => ids.map((id) => HEATS.find((h) => h.id === id)).filter((h): h is Heat => !!h);
+/** 열기 조합의 배율: 곱셈 효과 + 보상은 합산, 제한 시간은 가장 짧은 값 */
+export function heatMods(ids: string[]) {
+  const hs = heatOf([...new Set(ids)]);
+  return { hpMul: hs.reduce((a, h) => a * h.hpMul, 1), atkMul: hs.reduce((a, h) => a * h.atkMul, 1), countMul: hs.reduce((a, h) => a * h.countMul, 1), reward: hs.reduce((a, h) => a + h.reward, 0), timeLimit: hs.reduce((a, h) => (h.timeLimit ? Math.min(a, h.timeLimit) : a), Infinity) };
+}
 export const clampTier = (t: number) => Math.max(1, Math.min(cfg.maxTier, Math.floor(Number.isFinite(t) ? t : 1)));
 
 function rngOf(seed: number) {
@@ -17,8 +25,9 @@ function rngOf(seed: number) {
 }
 
 type Def = { ai: string };
-export function generateRift(seed: number, tier: number): RiftPlan {
+export function generateRift(seed: number, tier: number, heats: string[] = []): RiftPlan {
   tier = clampTier(tier);
+  const cm = heatMods(heats).countMul;
   const r = rngOf(seed * 31 + tier);
   // 1~10단계는 초원, 이후 숲·사막이 섞인다 (단계가 높을수록 센 테마 확률↑)
   const maxTheme = tier < 10 ? 0 : tier < 25 ? 1 : 2;
@@ -28,7 +37,7 @@ export function generateRift(seed: number, tier: number): RiftPlan {
   for (let i = 0; i < cfg.rooms; i++) {
     const kind = i === cfg.rooms - 1 ? "elite" : kinds[Math.floor(r() * (kinds.length - 1))]; // 마지막 방은 항상 정예, 나머지는 elite 제외
     const k = (cfg.roomKinds as Record<string, { count: number[]; mix: string[]; eliteMul?: number }>)[kind];
-    const n = k.count[0] + Math.floor(r() * (k.count[1] - k.count[0] + 1));
+    const n = Math.round((k.count[0] + Math.floor(r() * (k.count[1] - k.count[0] + 1))) * (k.eliteMul ? 1 : cm)); // 정예방은 수를 늘리지 않는다
     const list: string[] = [];
     for (let j = 0; j < n; j++) {
       const ai = k.mix[Math.floor(r() * k.mix.length)];
@@ -41,9 +50,10 @@ export function generateRift(seed: number, tier: number): RiftPlan {
 }
 
 /** 단계에 따른 능력치. 1단계 = 원본의 대략 1.0배, 100단계에서 HP ×18.8 / 공격 ×10.9. */
-export function scaleStats(base: { hp: number; atk: number; level: number; exp: number; gold: number[] }, tier: number, eliteMul = 1): Scaled {
+export function scaleStats(base: { hp: number; atk: number; level: number; exp: number; gold: number[] }, tier: number, eliteMul = 1, heats: string[] = []): Scaled {
+  const hm0 = heatMods(heats);
   tier = clampTier(tier);
-  const hm = (1 + cfg.hpPerTier * (tier - 1)) * eliteMul, am = (1 + cfg.atkPerTier * (tier - 1)) * (eliteMul > 1 ? 1.2 : 1);
+  const hm = (1 + cfg.hpPerTier * (tier - 1)) * eliteMul * hm0.hpMul, am = (1 + cfg.atkPerTier * (tier - 1)) * (eliteMul > 1 ? 1.2 : 1) * hm0.atkMul;
   return {
     hp: Math.round(base.hp * hm), atk: Math.round(base.atk * am),
     level: Math.max(base.level, cfg.baseLevel + Math.floor(cfg.levelPerTier * tier)),
@@ -54,11 +64,11 @@ export function scaleStats(base: { hp: number; atk: number; level: number; exp: 
 
 export interface RiftReward { gold: number; exp: number; book: number }
 /** 클리어 보상: 단계에 비례, 빨리 깰수록 최대 +50%, 죽을 때마다 −15%(최소 40%). */
-export function riftReward(tier: number, timeSec: number, deaths: number): RiftReward {
+export function riftReward(tier: number, timeSec: number, deaths: number, heats: string[] = []): RiftReward {
   tier = clampTier(tier);
   const rw = cfg.reward;
   const speed = 1 + 0.5 * Math.max(0, Math.min(1, 1 - timeSec / (rw.timeParSec * 2)));
-  const pen = Math.max(0.4, 1 - rw.deathPenalty * deaths);
+  const pen = Math.max(0.4, 1 - rw.deathPenalty * deaths) * (1 + heatMods(heats).reward);
   return { gold: Math.round(rw.goldPerTier * tier * speed * pen), exp: Math.round(rw.expPerTier * tier * speed * pen), book: tier % rw.bookEvery === 0 ? 1 : 0 };
 }
 

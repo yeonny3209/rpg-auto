@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import enemies from "../data/enemies.json";
-import { generateRift, scaleStats, riftReward, recordClear, sanitizeRecord, emptyRecord, parseRecord, RIFT, clampTier } from "../src/logic/rift";
+import { generateRift, scaleStats, riftReward, recordClear, heatMods, HEATS, sanitizeRecord, emptyRecord, parseRecord, RIFT, clampTier } from "../src/logic/rift";
 
 describe("rift generator", () => {
   it("같은 시드·단계면 같은 결과, 방 5개 + 마지막은 정예", () => {
@@ -53,5 +53,22 @@ describe("rift record", () => {
     const s = sanitizeRecord({ best: 500, unlocked: -3, bestTime: { "3": 50, "999": 1, x: 2, "4": -1 }, clears: 2.7 });
     expect(s.best).toBe(100); expect(s.unlocked).toBe(100); expect(s.bestTime).toEqual({ "3": 50 }); expect(s.clears).toBe(2);
     expect(clampTier(NaN)).toBe(1);
+  });
+});
+describe("rift heat", () => {
+  const base = { hp: 100, atk: 10, level: 5, exp: 20, gold: [4, 8] };
+  it("열기 효과가 능력치·수·보상에 반영", () => {
+    expect(scaleStats(base, 5, 1, ["ironSkin"]).hp).toBe(Math.round(scaleStats(base, 5).hp * 1.5));
+    expect(scaleStats(base, 5, 1, ["venom"]).atk).toBeGreaterThan(scaleStats(base, 5).atk);
+    const plain = generateRift(3, 4), horde = generateRift(3, 4, ["horde"]);
+    expect(horde.rooms[0].enemies.length).toBeGreaterThan(plain.rooms[0].enemies.length);
+    expect(horde.rooms[4].enemies.length).toBe(plain.rooms[4].enemies.length);
+    expect(riftReward(5, 300, 0, ["venom", "rush"]).gold).toBe(Math.round(riftReward(5, 300, 0).gold * 1.7));
+  });
+  it("중복·모르는 id는 무시, 제한 시간은 가장 짧은 값", () => {
+    expect(heatMods(["venom", "venom", "nope"]).atkMul).toBeCloseTo(1.4);
+    expect(heatMods([]).timeLimit).toBe(Infinity);
+    expect(heatMods(["rush"]).timeLimit).toBe(360);
+    expect(HEATS.length).toBeGreaterThanOrEqual(4);
   });
 });

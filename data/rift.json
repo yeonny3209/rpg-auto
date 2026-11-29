@@ -102,5 +102,44 @@
     "timeParSec": 420,
     "deathPenalty": 0.15,
     "bookEvery": 5
-  }
+  },
+  "heats": [
+    {
+      "id": "ironSkin",
+      "name": "강철 피부",
+      "desc": "적 체력 ×1.5",
+      "hpMul": 1.5,
+      "atkMul": 1,
+      "countMul": 1,
+      "reward": 0.3
+    },
+    {
+      "id": "venom",
+      "name": "맹독",
+      "desc": "적 공격 ×1.4",
+      "hpMul": 1,
+      "atkMul": 1.4,
+      "countMul": 1,
+      "reward": 0.3
+    },
+    {
+      "id": "horde",
+      "name": "몰려드는 무리",
+      "desc": "방마다 적 ×1.5",
+      "hpMul": 1,
+      "atkMul": 1,
+      "countMul": 1.5,
+      "reward": 0.25
+    },
+    {
+      "id": "rush",
+      "name": "속전속결",
+      "desc": "제한 시간 6분",
+      "hpMul": 1,
+      "atkMul": 1,
+      "countMul": 1,
+      "reward": 0.4,
+      "timeLimit": 360
+    }
+  ]
 }

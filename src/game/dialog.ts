@@ -25,7 +25,7 @@ import { travelTargets } from "../logic/travel";
 import { nearBeacon } from "./sanctuary";
 import { beacons } from "./core";
 import { record as riftRec, startRift } from "./rift";
-import { RIFT, scaleStats } from "../logic/rift";
+import { RIFT, HEATS, heatMods, scaleStats } from "../logic/rift";
 import enemyDataR from "../../data/enemies.json";
 
 let current: Npc | null = null;
@@ -38,6 +38,7 @@ let specMode = false;
 let boardMode = false;
 let riftMode = false;
 let riftTier = 0;
+let riftHeats: string[] = [];
 let pendingClass: ClassId | null = null;
 let shopLevel = 1;
 export const dialogOpen = () => $("dialog").classList.contains("open");
@@ -285,20 +286,27 @@ function renderBoard() {
 function renderRift() {
   const tier = Math.max(1, Math.min(riftRec.unlocked, riftTier || 1));
   riftTier = tier;
-  const sample = scaleStats((enemyDataR as Record<string, { hp: number; atk: number; level: number; exp: number; gold: number[] }>).ashCharger, tier);
+  const sample = scaleStats((enemyDataR as Record<string, { hp: number; atk: number; level: number; exp: number; gold: number[] }>).ashCharger, tier, 1, riftHeats), hm = heatMods(riftHeats);
   const bt = riftRec.bestTime[String(tier)];
   $("dialog").innerHTML = `<div class="dn">${current!.def.name} <span class="dr">재의 균열 · 최고 ${riftRec.best}단계 · 클리어 ${riftRec.clears}회</span></div>
     <div class="shop-h">방 ${RIFT.rooms}개를 차례로 돌파하고 보스를 쓰러뜨린다. 쓰러지면 보상 없이 쫓겨난다. 단계가 오를수록 적이 강해지고 보상이 늘어난다.</div>
     <div class="shop-cols" style="grid-template-columns:1fr">
       <div class="shop-row" style="border-color:#ffb347"><span><b>${tier}단계</b> / 해금 ${riftRec.unlocked}<br><span class="craft-need">돌격병 기준 적 Lv ${sample.level} · 체력 ${sample.hp} · 공격 ${sample.atk}${bt ? ` · 최단 ${Math.floor(bt / 60)}:${String(bt % 60).padStart(2, "0")}` : ""}</span></span><span class="sp"><button data-act="dn">▼</button> <button data-act="up">▲</button> <button data-act="go">입장</button></span></div>
+      <div class="shop-h" style="margin-top:6px">열기(선택) — 켤수록 어려워지고 보상 +${Math.round(hm.reward * 100)}%${riftHeats.length ? " (최단 기록에는 반영되지 않음)" : ""}</div>
+      ${HEATS.map((h) => `<div class="shop-row" data-heat="${h.id}" style="border-color:${riftHeats.includes(h.id) ? "#ff7a3a" : "#4a5160"}"><span><b>${riftHeats.includes(h.id) ? "● " : "○ "}${h.name}</b> <span class="craft-need">${h.desc}</span></span><span class="sp">+${Math.round(h.reward * 100)}%</span></div>`).join("")}
     </div>
     <div class="db"><button data-act="back">돌아가기 <kbd>Esc</kbd></button></div>`;
+  $("dialog").querySelectorAll<HTMLElement>("[data-heat]").forEach((el) => el.addEventListener("click", () => {
+    const id = el.dataset.heat!;
+    riftHeats = riftHeats.includes(id) ? riftHeats.filter((x) => x !== id) : [...riftHeats, id];
+    renderRift();
+  }));
   $("dialog").querySelectorAll<HTMLElement>("button").forEach((b) => b.addEventListener("click", () => {
     const a = b.dataset.act;
     if (a === "dn") riftTier = Math.max(1, tier - 1);
     else if (a === "up") riftTier = Math.min(riftRec.unlocked, tier + 1);
     else if (a === "back") { riftMode = false; return render(); }
-    else if (a === "go") { closeDialog(); if (!startRift(tier)) toast("지금은 들어갈 수 없다"); return; }
+    else if (a === "go") { closeDialog(); if (!startRift(tier, riftHeats)) toast("지금은 들어갈 수 없다"); return; }
     renderRift();
   }));
 }
