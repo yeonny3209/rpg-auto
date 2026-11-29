@@ -6,6 +6,7 @@ import { REGIONS, regionAt, regionById, pointInRegion } from "../logic/regions";
 import wdata from "../../data/world.json";
 import { buildForestDecor } from "./forestDecor";
 import { buildDesertDecor } from "./desertDecor";
+import { buildRiftDecor } from "./riftDecor";
 
 /** 결정론적 난수 (월드 배치 재현용) */
 export function mulberry32(seed: number) {
@@ -115,6 +116,7 @@ export function buildWorld(scene: THREE.Scene): World {
   buildForestDecor(scene, obstacles, clearR);
   const dRg = regionById("glassDesert");
   buildDesertDecor(scene, obstacles, (x, z) => clearR(x, z) || Math.hypot(x - (dRg.x - dRg.r), z) < 10);
+  buildRiftDecor(scene, obstacles);
 
   // 바위와 폐허 기둥
   const rockMat = new THREE.MeshStandardMaterial({ color: "#6b6f75", roughness: 0.95, flatShading: true });

@@ -1,0 +1,57 @@
+import { describe, it, expect } from "vitest";
+import enemies from "../data/enemies.json";
+import { generateRift, scaleStats, riftReward, recordClear, sanitizeRecord, emptyRecord, parseRecord, RIFT, clampTier } from "../src/logic/rift";
+
+describe("rift generator", () => {
+  it("같은 시드·단계면 같은 결과, 방 5개 + 마지막은 정예", () => {
+    const a = generateRift(7, 3), b = generateRift(7, 3);
+    expect(a).toEqual(b);
+    expect(a.rooms).toHaveLength(RIFT.rooms);
+    expect(a.rooms[4].elite).toBe(true);
+    expect(a.rooms.slice(0, 4).every((r) => !r.elite)).toBe(true);
+  });
+  it("모든 적 id가 실제 데이터에 있고 보스가 있다", () => {
+    for (let s = 1; s < 60; s++) for (const t of [1, 12, 40, 100]) {
+      const p = generateRift(s, t);
+      for (const r of p.rooms) { expect(r.enemies.length).toBeGreaterThan(0); for (const id of r.enemies) expect(enemies).toHaveProperty(id); }
+      expect((enemies as Record<string, { ai: string }>)[p.boss].ai).toBe("boss");
+    }
+  });
+  it("낮은 단계는 초원 테마만", () => {
+    for (let s = 1; s < 40; s++) expect(generateRift(s, 5).theme).toBe("plains");
+    const themes = new Set(Array.from({ length: 80 }, (_, s) => generateRift(s, 50).theme));
+    expect(themes.size).toBe(3);
+  });
+});
+describe("rift scaling & rewards", () => {
+  const base = { hp: 100, atk: 10, level: 5, exp: 20, gold: [4, 8] };
+  it("단계가 오를수록 단조 증가", () => {
+    let p = scaleStats(base, 1);
+    for (let t = 2; t <= 100; t++) { const n = scaleStats(base, t); expect(n.hp).toBeGreaterThan(p.hp); expect(n.atk).toBeGreaterThanOrEqual(p.atk); expect(n.level).toBeGreaterThanOrEqual(p.level); p = n; }
+    expect(scaleStats(base, 100).hp).toBeGreaterThan(base.hp * 15);
+  });
+  it("정예는 더 강하다", () => { expect(scaleStats(base, 5, 1.8).hp).toBeGreaterThan(scaleStats(base, 5).hp); });
+  it("보상: 단계 비례, 빠를수록 많고, 죽으면 줄지만 40% 아래로는 안 간다", () => {
+    expect(riftReward(10, 300, 0).gold).toBeGreaterThan(riftReward(5, 300, 0).gold);
+    expect(riftReward(5, 100, 0).gold).toBeGreaterThan(riftReward(5, 2000, 0).gold);
+    expect(riftReward(5, 300, 2).gold).toBeLessThan(riftReward(5, 300, 0).gold);
+    expect(riftReward(5, 300, 99).gold).toBe(Math.round(riftReward(5, 300, 0).gold * 0.4));
+    expect(riftReward(5, 300, 0).book).toBe(1); expect(riftReward(6, 300, 0).book).toBe(0);
+  });
+});
+describe("rift record", () => {
+  it("클리어하면 다음 단계 해금, 최단 기록만 갱신", () => {
+    let r = recordClear(emptyRecord(), 1, 300);
+    expect(r.unlocked).toBe(2); expect(r.best).toBe(1);
+    r = recordClear(r, 1, 400); expect(r.bestTime["1"]).toBe(300);
+    r = recordClear(r, 1, 200); expect(r.bestTime["1"]).toBe(200); expect(r.clears).toBe(3);
+    r = recordClear(r, 100, 900); expect(r.unlocked).toBe(100);
+  });
+  it("망가진 저장값 정리", () => {
+    expect(sanitizeRecord(null)).toEqual(emptyRecord());
+    expect(parseRecord("{bad")).toEqual(emptyRecord());
+    const s = sanitizeRecord({ best: 500, unlocked: -3, bestTime: { "3": 50, "999": 1, x: 2, "4": -1 }, clears: 2.7 });
+    expect(s.best).toBe(100); expect(s.unlocked).toBe(100); expect(s.bestTime).toEqual({ "3": 50 }); expect(s.clears).toBe(2);
+    expect(clampTier(NaN)).toBe(1);
+  });
+});

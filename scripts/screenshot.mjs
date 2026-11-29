@@ -562,6 +562,34 @@ try {
   console.log("travel:", JSON.stringify({ trav, rows, afterTravel }));
   await page.evaluate(() => window.__game.player.pos.set(0, 0, 3));
 
+  // 재의 균열: 균열지기 대화 → 입장 → 방 5개 + 보스를 (디버그 킬로) 돌파 → 클리어 보상·기록·귀환
+  await page.evaluate(() => { const g = window.__game; g.player.pos.set(-6, 0, -1); g.player.hp = g.player.maxHp; g.talk("riftkeeper"); });
+  await page.waitForTimeout(300);
+  await page.click('#dialog [data-act="rift"]'); await page.waitForTimeout(200);
+  await shot(page, "38-rift-menu.png");
+  const riftBefore = await page.evaluate(() => ({ gold: window.__game.player.gold, exp: window.__game.player.lv.exp ?? null }));
+  await page.click('#dialog [data-act="go"]'); await page.waitForTimeout(400);
+  const rSeen = []; let rShotRoom = false, rShotBoss = false, rLast = null;
+  for (let i = 0; i < 160; i++) {
+    const rSt = await page.evaluate(() => {
+      const g = window.__game; g.player.hp = g.player.maxHp;
+      const s = g.rift.state(); if (!s) return null;
+      const alive = g.enemies.filter((e) => e.rift && e.state !== "dead");
+      return { ...s, n: alive.length, ids: alive.slice(0, 3).map((e) => e.def.name + ":" + e.def.hp), x: Math.round(g.player.pos.x), z: Math.round(g.player.pos.z), reg: g.player.pos.x };
+    });
+    if (!rSt) break;
+    rLast = rSt;
+    if (!rSeen.includes(rSt.room)) rSeen.push(rSt.room);
+    if (rSt.room === 2 && rSt.n > 2 && !rShotRoom) { rShotRoom = true; await shot(page, "39-rift-room.png"); }
+    if (rSt.room === rSt.rooms && rSt.n > 0 && !rShotBoss) { rShotBoss = true; await page.waitForTimeout(600); await shot(page, "40-rift-boss.png"); }
+    if (rSt.room === rSt.rooms && rSt.n > 0 && !rShotBoss) continue;
+    await page.evaluate(() => { const g = window.__game; for (const e of g.enemies) if (e.rift && e.state !== "dead") { g.kill(e); } });
+    await page.waitForTimeout(350);
+  }
+  await page.waitForTimeout(6500);
+  const riftOut = await page.evaluate(() => { const g = window.__game; return { state: g.rift.state(), record: g.rift.record(), stored: localStorage.getItem("emberlands.rift"), x: Math.round(g.player.pos.x), z: Math.round(g.player.pos.z), riftEnemiesLeft: g.enemies.filter((e) => e.rift).length }; });
+  console.log("rift:", JSON.stringify({ riftBefore, rSeen, rLast, riftOut }));
+
   const state = await page.evaluate(() => {
     const g = window.__game, p = g.player;
     const ch = g.enemies.find((e) => e.id === "ashCharger" && e.hp < e.def.hp);

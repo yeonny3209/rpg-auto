@@ -209,3 +209,6 @@ body.touch #touchUi button, body.touch #tStick { touch-action: none; }
 #tMenu button { position: static; border-radius: 8px; padding: 7px 12px; }
 body.touch #help, body.touch #chatLog { display: none; }
 body.touch #skillbar { bottom: calc(150px + env(safe-area-inset-bottom)); }
+
+#riftBar { position: absolute; top: 86px; left: 50%; transform: translateX(-50%); display: none; gap: 12px; align-items: center; background: rgba(30,12,14,.82); border: 1px solid #a8452f; border-radius: 4px; padding: 5px 12px; color: #ffd9b0; font-size: 13px; z-index: 5; }
+#riftBar button { background: #3a1a18; color: #ffb090; border: 1px solid #7a3a2a; border-radius: 3px; padding: 2px 8px; cursor: pointer; font-size: 12px; }

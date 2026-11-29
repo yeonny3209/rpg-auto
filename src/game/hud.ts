@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { darknessAt, fogFarAt } from "../logic/darkness";
 import { regionAt, dangerOf } from "../logic/regions";
 import { enemies } from "./enemies";
+import { riftActive } from "./rift";
 import { nearBeacon } from "./sanctuary";
 import { loots } from "./loot";
 import { nearNpc } from "./npcs";
@@ -86,7 +87,7 @@ const fogTarget = new THREE.Color();
 let regionNow = "";
 export function updateDarkness(dt: number) {
   const lit = beacons.filter((b) => b.lit).map((b) => b.def);
-  const target = darknessAt(player.pos.x, player.pos.z, lit);
+  const target = riftActive() ? 0.1 : darknessAt(player.pos.x, player.pos.z, lit); // 균열 안은 봉화와 상관없이 어둠 없음
   env.dark += (target - env.dark) * Math.min(1, dt * 2); // 부드럽게 변화
   if (scene.fog instanceof THREE.Fog) scene.fog.far = fogFarAt(env.dark);
   { // 지역 분위기: 안개·배경색이 지역 색으로 천천히 바뀐다

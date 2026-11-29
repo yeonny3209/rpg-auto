@@ -67,6 +67,23 @@
         "staminaRegen": 0.7
       },
       "relief": 2.3
+    },
+    {
+      "id": "emberRift",
+      "name": "재의 균열",
+      "x": -250,
+      "z": 0,
+      "r": 40,
+      "enemies": [],
+      "count": 0,
+      "ground": [
+        "#3a2a2a",
+        "#4a3028",
+        "#5a3a30"
+      ],
+      "fog": "#2a1214",
+      "recommendedLevel": 8,
+      "relief": 0.4
     }
   ],
   "bridges": [

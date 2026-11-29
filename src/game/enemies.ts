@@ -43,6 +43,7 @@ export interface Enemy {
   contrib: Set<string>;
   kills: number;
   claimSent: boolean;
+  rift?: boolean; // 재의 균열의 적: 함께 사냥 대상이 아니다(idx −1, 담당·전송 없음)
   boss?: BossRt;
 }
 export interface BossRt { pattern: PatternId | null; prev: PatternId | null; combo: number; phase: Phase; home: THREE.Vector3; ring: THREE.Mesh; locked: boolean }
@@ -57,8 +58,8 @@ export function spawnPoint(region = "ashenPlains", rng: () => number = Math.rand
 
 export const hpBarGeo = new THREE.PlaneGeometry(1, 0.09);
 hpBarGeo.translate(0.5, 0, 0); // 왼쪽 끝 기준으로 줄어들도록
-export function createEnemy(id: EnemyId, pos: THREE.Vector3): Enemy {
-  const def = enemyData[id] as EnemyDef;
+export function createEnemy(id: EnemyId, pos: THREE.Vector3, opt: { def?: EnemyDef; rift?: boolean } = {}): Enemy {
+  const def = opt.def ?? (enemyData[id] as EnemyDef);
   const mesh = makeEnemyMesh(def.color, def.eyeColor, def.size, def.ai === "boss" ? "charger" : def.ai);
   const hpBar = new THREE.Mesh(hpBarGeo, new THREE.MeshBasicMaterial({ color: "#e2553c", depthTest: false, transparent: true }));
   hpBar.renderOrder = 10;
@@ -67,7 +68,7 @@ export function createEnemy(id: EnemyId, pos: THREE.Vector3): Enemy {
   const e: Enemy = {
     id, def, mesh, pos: pos.clone(), hp: def.hp, poise: makePoise({ ...PC, max: def.poise }), state: "wander", t: 0,
     wanderDir: Math.random() * 6.28, attackCd: 0, flashT: 0, respawnT: 0, chargeDir: new THREE.Vector3(), hitPlayer: false, hpBar, home: pos.clone(),
-    idx: enemies.length, owner: null, mirror: null, contrib: new Set(), kills: 0, claimSent: false,
+    idx: opt.rift ? -1 : enemies.length, owner: null, mirror: null, contrib: new Set(), kills: 0, claimSent: !!opt.rift, rift: opt.rift,
   };
   if (def.ai === "boss") {
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 56), new THREE.MeshBasicMaterial({ color: "#ff3a1a", transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false }));
@@ -80,7 +81,12 @@ export function createEnemy(id: EnemyId, pos: THREE.Vector3): Enemy {
   enemies.push(e);
   return e;
 }
+/** 균열 정리: 균열의 적을 모두 치운다 */
+export function clearRiftEnemies() {
+  for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i]; if (!e.rift) continue; scene.remove(e.mesh.root, e.hpBar); if (e.boss) scene.remove(e.boss.ring); enemies.splice(i, 1); }
+}
 export function respawn(e: Enemy) {
+  if (e.rift) { e.respawnT = Infinity; return; }
   if (e.boss) { e.contrib.clear(); e.owner = null; e.mirror = null; e.claimSent = false; resetBoss(e); e.mesh.root.visible = true; e.mesh.root.scale.setScalar(1); return; }
   e.pos.copy(spawnPoint(regionAt(e.home.x, e.home.z).id, rng32(e.idx * 131 + e.kills * 7 + 1))); // 같은 번호·같은 횟수면 모두 같은 자리
   e.contrib.clear(); e.owner = null; e.mirror = null; e.claimSent = false;

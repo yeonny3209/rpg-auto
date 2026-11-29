@@ -1,0 +1,106 @@
+{
+  "maxTier": 100,
+  "rooms": 5,
+  "hpPerTier": 0.18,
+  "atkPerTier": 0.1,
+  "baseLevel": 8,
+  "levelPerTier": 0.8,
+  "expMul": 0.6,
+  "goldMul": 0.8,
+  "arena": {
+    "x": -250,
+    "z": 0,
+    "r": 40
+  },
+  "themes": [
+    {
+      "id": "plains",
+      "name": "잿빛 균열",
+      "pool": [
+        "ashCrawler",
+        "ashSpitter",
+        "ashCharger"
+      ],
+      "boss": "boarKing"
+    },
+    {
+      "id": "forest",
+      "name": "썩은 균열",
+      "pool": [
+        "mireLeech",
+        "sporeCaster",
+        "bogBrute"
+      ],
+      "boss": "mireMother"
+    },
+    {
+      "id": "desert",
+      "name": "유리 균열",
+      "pool": [
+        "glassScuttler",
+        "shardSpitter",
+        "duneRusher"
+      ],
+      "boss": "glassColossus"
+    }
+  ],
+  "roomKinds": {
+    "swarm": {
+      "count": [
+        6,
+        8
+      ],
+      "mix": [
+        "melee"
+      ]
+    },
+    "ranged": {
+      "count": [
+        4,
+        6
+      ],
+      "mix": [
+        "ranged",
+        "melee"
+      ]
+    },
+    "charger": {
+      "count": [
+        3,
+        5
+      ],
+      "mix": [
+        "charger",
+        "melee"
+      ]
+    },
+    "mixed": {
+      "count": [
+        5,
+        7
+      ],
+      "mix": [
+        "melee",
+        "ranged",
+        "charger"
+      ]
+    },
+    "elite": {
+      "count": [
+        2,
+        3
+      ],
+      "mix": [
+        "charger"
+      ],
+      "eliteMul": 1.8
+    }
+  },
+  "reward": {
+    "goldPerTier": 120,
+    "expPerTier": 160,
+    "timeParSec": 420,
+    "deathPenalty": 0.15,
+    "bookEvery": 5
+  }
+}

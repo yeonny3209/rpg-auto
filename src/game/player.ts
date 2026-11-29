@@ -198,14 +198,14 @@ export function hitEnemy(e: Enemy, amount: number, crit: boolean, heavy: boolean
 /** reward=false면 연출만(함께 사냥에서 기여하지 않은 사람). silent=true면 서버에 알리지 않는다(서버가 알려 준 처치). */
 export function killEnemy(e: Enemy, opt: { reward?: boolean; silent?: boolean } = {}) {
   const reward = opt.reward ?? true;
-  if (coop.connected && !opt.silent) { // 내가 처치를 확정: 담당이 아니면 먼저 담당을 잡고(같은 연결이라 순서 보장) 기여자와 함께 알린다
+  if (coop.connected && !opt.silent && !e.rift) { // 내가 처치를 확정: 담당이 아니면 먼저 담당을 잡고(같은 연결이라 순서 보장) 기여자와 함께 알린다
     if (e.owner !== coop.me) coop.send({ t: "claim", i: e.idx });
     coop.send({ t: "kill", i: e.idx, by: [...new Set([...e.contrib, coop.me])] });
   }
   e.kills++; e.contrib.clear(); e.owner = null; e.mirror = null; e.claimSent = false;
   e.state = "dead";
   e.t = 0;
-  e.respawnT = e.boss ? bossCfg(e.id as BossId).respawnSec : 8;
+  e.respawnT = e.rift ? Infinity : e.boss ? bossCfg(e.id as BossId).respawnSec : 8;
   e.hpBar.visible = false;
   if (cam.target === e) cam.target = null;
   fx.burst(e.pos.clone().setY(e.pos.y + (0.6)), e.def.eyeColor, 18, 5);

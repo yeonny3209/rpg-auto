@@ -21,6 +21,7 @@ import "./game/touch";
 import { updateRemotes, remoteInfo, onlineCount } from "./game/net";
 import { tutorialState } from "./game/tutorial";
 import { updateNpcs, npcs } from "./game/npcs";
+import { updateRift, startRift, riftState, record as riftRecord } from "./game/rift";
 import { renderQuestLog } from "./game/questflow";
 import { dialogPrimary, openDialog, closeDialog } from "./game/dialog";
 import { killEnemy, hitEnemy } from "./game/player";
@@ -41,6 +42,7 @@ function frame() {
   }
   updatePlayer(dt);
   updateEnemies(dt);
+  updateRift(dt);
   updateProjectiles(dt);
   updateLoot(dt);
   updateBeacon(dt);
@@ -67,6 +69,7 @@ if (loaded) toast(`이어하기 — Lv ${player.lv.level}`);
 
 // 테스트·스크린샷용 디버그 핸들 (게임 플레이에 영향 없음)
 (window as any).__game = {
+  rift: { start: startRift, state: riftState, record: () => riftRecord },
   player,
   enemies,
   cam,

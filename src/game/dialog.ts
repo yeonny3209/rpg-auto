@@ -24,6 +24,9 @@ import { tutorialEvent } from "./tutorial";
 import { travelTargets } from "../logic/travel";
 import { nearBeacon } from "./sanctuary";
 import { beacons } from "./core";
+import { record as riftRec, startRift } from "./rift";
+import { RIFT, scaleStats } from "../logic/rift";
+import enemyDataR from "../../data/enemies.json";
 
 let current: Npc | null = null;
 let shopMode = false;
@@ -33,6 +36,8 @@ let trainMode = false;
 let classMode = false;
 let specMode = false;
 let boardMode = false;
+let riftMode = false;
+let riftTier = 0;
 let pendingClass: ClassId | null = null;
 let shopLevel = 1;
 export const dialogOpen = () => $("dialog").classList.contains("open");
@@ -277,10 +282,32 @@ function renderBoard() {
   $("dialog").querySelector<HTMLElement>('[data-act="back"]')!.addEventListener("click", () => { boardMode = false; render(); });
 }
 
+function renderRift() {
+  const tier = Math.max(1, Math.min(riftRec.unlocked, riftTier || 1));
+  riftTier = tier;
+  const sample = scaleStats((enemyDataR as Record<string, { hp: number; atk: number; level: number; exp: number; gold: number[] }>).ashCharger, tier);
+  const bt = riftRec.bestTime[String(tier)];
+  $("dialog").innerHTML = `<div class="dn">${current!.def.name} <span class="dr">재의 균열 · 최고 ${riftRec.best}단계 · 클리어 ${riftRec.clears}회</span></div>
+    <div class="shop-h">방 ${RIFT.rooms}개를 차례로 돌파하고 보스를 쓰러뜨린다. 쓰러지면 보상 없이 쫓겨난다. 단계가 오를수록 적이 강해지고 보상이 늘어난다.</div>
+    <div class="shop-cols" style="grid-template-columns:1fr">
+      <div class="shop-row" style="border-color:#ffb347"><span><b>${tier}단계</b> / 해금 ${riftRec.unlocked}<br><span class="craft-need">돌격병 기준 적 Lv ${sample.level} · 체력 ${sample.hp} · 공격 ${sample.atk}${bt ? ` · 최단 ${Math.floor(bt / 60)}:${String(bt % 60).padStart(2, "0")}` : ""}</span></span><span class="sp"><button data-act="dn">▼</button> <button data-act="up">▲</button> <button data-act="go">입장</button></span></div>
+    </div>
+    <div class="db"><button data-act="back">돌아가기 <kbd>Esc</kbd></button></div>`;
+  $("dialog").querySelectorAll<HTMLElement>("button").forEach((b) => b.addEventListener("click", () => {
+    const a = b.dataset.act;
+    if (a === "dn") riftTier = Math.max(1, tier - 1);
+    else if (a === "up") riftTier = Math.min(riftRec.unlocked, tier + 1);
+    else if (a === "back") { riftMode = false; return render(); }
+    else if (a === "go") { closeDialog(); if (!startRift(tier)) toast("지금은 들어갈 수 없다"); return; }
+    renderRift();
+  }));
+}
+
 function render() {
   if (!current) return;
   if (specMode) return renderSpec();
   if (boardMode) return renderBoard();
+  if (riftMode) return renderRift();
   if (classMode) return renderClass();
   if (trainMode) return renderTrain();
   if (craftMode) return renderCraft();
@@ -295,7 +322,7 @@ function render() {
       `<div class="dqr">보상: ${rewardText(q)}</div></div>` : "";
   $("dialog").innerHTML = `<div class="dn">${current.def.name} <span class="dr">${current.def.role}</span></div>
     <div class="dt">${d.text}</div>${objectives}
-    <div class="db">${current.def.id === "merchant" ? `<button data-act="shop">거래</button>` : ""}${current.def.id === "captain" ? `<button data-act="board">의뢰 게시판</button>` : ""}${current.def.id === "priest" ? `<button data-act="train">수련</button><button data-act="spec">전문화</button><button data-act="class">클래스 변경</button>` : ""}${current.def.id === "smith" ? `<button data-act="enh">강화</button><button data-act="craft">제작</button>` : ""}<button data-act="primary">${primary} <kbd>F</kbd></button>${d.kind === "offer" ? `<button data-act="close">다음에 <kbd>Esc</kbd></button>` : ""}</div>`;
+    <div class="db">${current.def.id === "merchant" ? `<button data-act="shop">거래</button>` : ""}${current.def.id === "riftkeeper" ? `<button data-act="rift">균열 입장</button>` : ""}${current.def.id === "captain" ? `<button data-act="board">의뢰 게시판</button>` : ""}${current.def.id === "priest" ? `<button data-act="train">수련</button><button data-act="spec">전문화</button><button data-act="class">클래스 변경</button>` : ""}${current.def.id === "smith" ? `<button data-act="enh">강화</button><button data-act="craft">제작</button>` : ""}<button data-act="primary">${primary} <kbd>F</kbd></button>${d.kind === "offer" ? `<button data-act="close">다음에 <kbd>Esc</kbd></button>` : ""}</div>`;
   $("dialog").querySelectorAll<HTMLElement>("button").forEach((b) =>
     b.addEventListener("click", () => {
       if (b.dataset.act === "shop") { shopMode = true; shopLevel = player.lv.level; render(); }
@@ -304,6 +331,7 @@ function render() {
       else if (b.dataset.act === "train") { trainMode = true; render(); }
       else if (b.dataset.act === "spec") { specMode = true; render(); }
       else if (b.dataset.act === "board") { boardMode = true; render(); }
+      else if (b.dataset.act === "rift") { riftMode = true; riftTier = riftRec.unlocked; render(); }
       else if (b.dataset.act === "class") { classMode = true; pendingClass = null; render(); }
       else if (b.dataset.act === "primary") dialogPrimary();
       else closeDialog();
@@ -350,12 +378,13 @@ export function closeDialog() {
   classMode = false;
   specMode = false;
   boardMode = false;
+  riftMode = false;
   pendingClass = null;
   $("dialog").classList.remove("open");
 }
 export function dialogPrimary() {
   if (!current) return;
-  if (shopMode || enhMode || craftMode || trainMode || classMode || specMode || boardMode) { shopMode = enhMode = craftMode = trainMode = classMode = specMode = boardMode = false; pendingClass = null; render(); return; }
+  if (shopMode || enhMode || craftMode || trainMode || classMode || specMode || boardMode || riftMode) { shopMode = enhMode = craftMode = trainMode = classMode = specMode = boardMode = riftMode = false; pendingClass = null; render(); return; }
   const d = dialogFor(current.def, player.quests);
   if (d.kind === "offer" && d.quest) {
     const next = accept(player.quests, d.quest.id);
