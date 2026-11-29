@@ -24,4 +24,12 @@ try {
     await page.evaluate(() => { for (const sl of window.__game.fx.slashes) { sl.life = 0.5; sl.max = 3; } });
     await page.screenshot({ path: join(out, `${cls}.png`) });
   }
+  // 스킬 연출: 전사 1(호) · 2(고리) · 4(버프)
+  for (const key of ["1", "2", "4"]) {
+    await page.evaluate(() => { const g = window.__game; g.setClass("vanguard", false); g.player.pos.set(0, 0, 40); g.player.facing = 0.4; g.player.sk.ember = 100; g.player.attackCd = 0; g.player.skillCd = {}; });
+    await page.waitForTimeout(600);
+    await page.keyboard.press(key);
+    await page.evaluate(() => { for (const sl of window.__game.fx.slashes) { sl.life = 0.5; sl.max = 3; } });
+    await page.screenshot({ path: join(out, `skill-${key}.png`) });
+  }
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }

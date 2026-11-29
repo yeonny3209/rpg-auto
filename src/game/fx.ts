@@ -47,6 +47,15 @@ export class Fx {
     this.slashes.push({ mesh, life: look.life, max: look.life, grow: heavy ? 0.25 : 0.12 });
   }
 
+  /** 퍼지는 고리: 광역 스킬·버프 연출. radius에서 시작해 grow배까지 커지며 사라진다. */
+  ring(pos: THREE.Vector3, radius: number, color: string, grow = 1.5, life = 0.35) {
+    const mesh = new THREE.Mesh(new THREE.RingGeometry(radius * 0.82, radius, 36), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(pos.x, pos.y + 0.12, pos.z);
+    this.scene.add(mesh);
+    this.slashes.push({ mesh, life, max: life, grow: grow - 1 });
+  }
+
   addShake(a: number) { this.shake = Math.max(this.shake, a); }
   addHitstop(t: number) { this.hitstop = Math.max(this.hitstop, t); }
 

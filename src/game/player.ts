@@ -153,11 +153,13 @@ export function castSkill(slot: number) {
   switch (sk.type) {
     case "arc":
       sfx.heavySwing();
+      fx.slash(player.pos, player.facing, sk.range!, sk.arcDeg!, { color: sk.color, thick: 0.7, life: 0.28 }, true);
       fx.burst(player.pos.clone().addScaledVector(fwd, sk.range! * 0.5).setY(player.pos.y + 1), sk.color, 18, 6);
       strike(sk.range!, sk.arcDeg!, sk.mul!, sk.poise!, HC.hitstop, true, opts);
       break;
     case "ring":
       sfx.heavySwing();
+      fx.ring(player.pos, sk.range! * 0.5, sk.color, 2, 0.4);
       fx.burst(player.pos.clone().setY(player.pos.y + (0.5)), sk.color, 44, 8);
       fx.addShake(0.5);
       strike(sk.range!, 360, sk.mul!, sk.poise!, HC.hitstop, true, opts);
@@ -180,6 +182,7 @@ export function castSkill(slot: number) {
         floater(player.pos.clone().setY(player.pos.y + (2.1)), `+${Math.round(player.hp - before)}`, "exp");
       }
       applyBuff(player.buff, sk);
+      fx.ring(player.pos, 0.9, sk.color, 1.8, 0.5);
       fx.burst(player.pos.clone().setY(player.pos.y + (1)), sk.color, 26, 5);
       break;
   }
