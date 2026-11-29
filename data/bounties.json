@@ -139,6 +139,42 @@
       "goldPer": 34,
       "expPer": 28,
       "minLevel": 12
+    },
+    {
+      "id": "huntHound",
+      "type": "kill",
+      "target": "rimeHound",
+      "name": "서리 사냥개 소탕",
+      "text": "서리 사냥개 {goal}마리 처치",
+      "base": 5,
+      "perLevel": 0.3,
+      "goldPer": 34,
+      "expPer": 60,
+      "minLevel": 18
+    },
+    {
+      "id": "huntArcher",
+      "type": "kill",
+      "target": "icicleArcher",
+      "name": "고드름 궁수 사냥",
+      "text": "고드름 궁수 {goal}마리 처치",
+      "base": 4,
+      "perLevel": 0.25,
+      "goldPer": 40,
+      "expPer": 72,
+      "minLevel": 18
+    },
+    {
+      "id": "gatherFrost",
+      "type": "collect",
+      "target": "frostShard",
+      "name": "서리 결정 납품",
+      "text": "서리 결정 {goal}개 납품",
+      "base": 4,
+      "perLevel": 0.3,
+      "goldPer": 46,
+      "expPer": 40,
+      "minLevel": 18
     }
   ],
   "goldLevelMul": 0.08,

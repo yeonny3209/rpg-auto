@@ -207,5 +207,59 @@
         "rarity": "epic"
       }
     }
+  },
+  {
+    "id": "frostWeapon",
+    "name": "서리 단조 무기 (영웅)",
+    "needs": {
+      "frostShard": 8,
+      "emberCore": 2
+    },
+    "gold": 650,
+    "gives": {
+      "item": {
+        "kinds": [
+          "weapon"
+        ],
+        "rarity": "epic"
+      }
+    }
+  },
+  {
+    "id": "frostArmor",
+    "name": "서리 단조 방어구 (영웅)",
+    "needs": {
+      "frostShard": 6,
+      "emberCore": 2
+    },
+    "gold": 580,
+    "gives": {
+      "item": {
+        "kinds": [
+          "head",
+          "body",
+          "hands",
+          "feet"
+        ],
+        "rarity": "epic"
+      }
+    }
+  },
+  {
+    "id": "lordRing",
+    "name": "성주의 반지 (전설)",
+    "needs": {
+      "frostShard": 10,
+      "lordCore": 1
+    },
+    "gold": 1200,
+    "gives": {
+      "item": {
+        "kinds": [
+          "ring"
+        ],
+        "rarity": "legendary"
+      }
+    }
   }
 ]

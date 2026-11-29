@@ -69,6 +69,32 @@
       "relief": 2.3
     },
     {
+      "id": "frozenCitadel",
+      "name": "얼어붙은 성채",
+      "x": 320,
+      "z": -150,
+      "r": 58,
+      "enemies": [
+        "rimeHound",
+        "icicleArcher",
+        "frostKnight"
+      ],
+      "count": 12,
+      "ground": [
+        "#8da2b4",
+        "#a9bccb",
+        "#dbe6ee"
+      ],
+      "fog": "#16202e",
+      "recommendedLevel": 19,
+      "trait": {
+        "name": "혹한",
+        "desc": "이동 속도 -8%",
+        "moveSpeed": 0.92
+      },
+      "relief": 2.0
+    },
+    {
       "id": "emberRift",
       "name": "재의 균열",
       "x": -250,
@@ -95,6 +121,11 @@
     {
       "from": "sunkenForest",
       "to": "glassDesert",
+      "halfWidth": 8
+    },
+    {
+      "from": "glassDesert",
+      "to": "frozenCitadel",
       "halfWidth": 8
     }
   ]

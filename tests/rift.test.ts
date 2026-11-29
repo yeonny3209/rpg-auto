@@ -20,7 +20,7 @@ describe("rift generator", () => {
   it("낮은 단계는 초원 테마만", () => {
     for (let s = 1; s < 40; s++) expect(generateRift(s, 5).theme).toBe("plains");
     const themes = new Set(Array.from({ length: 80 }, (_, s) => generateRift(s, 50).theme));
-    expect(themes.size).toBe(3);
+    expect(themes.size).toBe(4);
   });
 });
 describe("rift scaling & rewards", () => {

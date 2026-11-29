@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { heightAt } from "../logic/terrain";
 import prog from "../../data/progression.json";
 import combatCfg from "../../data/combat.json";
-import { clampWalkable, regionAt, staminaRegenMul } from "../logic/regions";
+import { clampWalkable, moveSpeedMul, regionAt, staminaRegenMul } from "../logic/regions";
 import { onDeath } from "../logic/embers";
 import { sfx } from "./sfx";
 import { scaledList } from "../logic/skillLevel";
@@ -352,7 +352,7 @@ export function updatePlayer(dt: number) {
   const moving = dir.lengthSq() > 0;
   if (moving) {
     dir.normalize();
-    let speed = prog.base.moveSpeed * player.moveMul;
+    let speed = prog.base.moveSpeed * player.moveMul * moveSpeedMul(regionAt(player.pos.x, player.pos.z));
     if (player.attackT > 0) speed *= 0.35;
     if (player.charging) speed *= HC.moveSlow;
     player.pos.addScaledVector(dir, speed * dt);

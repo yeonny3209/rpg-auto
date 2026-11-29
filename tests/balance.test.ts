@@ -109,3 +109,21 @@ describe("지역 3(유리 사막) 난이도", () => {
     expect(kills).toBeLessThan(150);
   });
 });
+
+describe("지역 4(얼어붙은 성채) 난이도", () => {
+  const CITADEL = ["rimeHound", "icicleArcher", "frostKnight"];
+  it("레벨 20 기준 일반 적 처치가 100초를 넘지 않고, 보스는 레벨 25에서 평타만으로 10분 안에 잡힌다", () => {
+    const rows = CITADEL.map((k) => ({ k, t: CLASS_IDS.map((id) => Math.round(secondsToKill(id, 20, E[k]))) }));
+    const boss = CLASS_IDS.map((id) => Math.round(secondsToKill(id, 25, E.frozenLord)));
+    console.log("citadel ttk:", JSON.stringify({ rows, boss }));
+    for (const r of rows) for (const t of r.t) expect(t).toBeLessThan(100);
+    for (const t of boss) expect(t).toBeLessThan(600);
+  });
+  it("성채 적 한 마리가 주는 경험치로 한 레벨(20→21)에 20~200마리가 필요하다", () => {
+    const w = CITADEL.map((k) => E[k].spawnWeight), sum = w.reduce((a, b) => a + b, 0);
+    const kills = expToNext(20) / CITADEL.reduce((s, k, i) => s + E[k].exp * (w[i] / sum), 0);
+    console.log("citadel kills per level 20:", Math.round(kills));
+    expect(kills).toBeGreaterThan(20);
+    expect(kills).toBeLessThan(200);
+  });
+});

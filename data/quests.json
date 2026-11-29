@@ -516,6 +516,111 @@
         "progress": "거상은 땅을 내려치고, 돌진을 몰아치고, 파편을 흩뿌리네. 화가 나면 돌진이 세 번 이어진다더군.",
         "done": "사막에도 불이 돌아왔어. 자네는 이 땅의 진정한 점화자일세. 다음 길은 북쪽 얼어붙은 성채 쪽이 되겠지."
       }
+    },
+    {
+      "id": "main12",
+      "chapter": "4장 · 얼어붙은 성채",
+      "name": "북쪽 얼음 길",
+      "giver": "priest",
+      "turnIn": "priest",
+      "requires": [
+        "main11"
+      ],
+      "objectives": [
+        {
+          "type": "beacon",
+          "target": "citadelGate",
+          "count": 1,
+          "label": "성채 관문 봉화 점화"
+        }
+      ],
+      "rewards": {
+        "exp": 5200,
+        "gold": 1500
+      },
+      "text": {
+        "offer": "사막 북쪽에 얼어붙은 성이 있다네. 불이 꺼진 지 오래라 바람부터 다르지. 관문에 봉화를 밝혀 길을 열어 주게.",
+        "progress": "사막 북쪽 끝 통로를 지나면 관문 봉화가 있다네. 혹한 속에선 걸음이 느려지니 서두르지 말게.",
+        "done": "관문에 불이 들어왔군. 이제 성 안의 것들이 자네를 알아볼 걸세."
+      }
+    },
+    {
+      "id": "main13",
+      "chapter": "4장 · 얼어붙은 성채",
+      "name": "서리 병사들",
+      "giver": "smith",
+      "turnIn": "smith",
+      "requires": [
+        "main12"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "rimeHound",
+          "count": 4,
+          "label": "서리 사냥개 4마리 처치"
+        },
+        {
+          "type": "kill",
+          "target": "icicleArcher",
+          "count": 3,
+          "label": "고드름 궁수 3마리 처치"
+        },
+        {
+          "type": "kill",
+          "target": "frostKnight",
+          "count": 2,
+          "label": "서리 기사 2마리 처치"
+        }
+      ],
+      "rewards": {
+        "exp": 6600,
+        "gold": 1800,
+        "item": {
+          "rarity": "epic"
+        }
+      },
+      "text": {
+        "offer": "성채의 서리 결정은 유리 파편보다 단단하다더군. 사냥개, 궁수, 기사 순으로 잡아서 결정을 모아 오게.",
+        "progress": "사냥개는 떼로 달려들고, 궁수는 멀리서 쏘고, 기사는 방패를 앞세워 들이받는다네. 각자 다르게 상대하게.",
+        "done": "이 결정 좀 보게. 불에 달궈도 식지 않는 푸른빛이야. 근사한 걸 만들어 주지."
+      }
+    },
+    {
+      "id": "main14",
+      "chapter": "4장 · 얼어붙은 성채",
+      "name": "서리 성주",
+      "giver": "priest",
+      "turnIn": "priest",
+      "requires": [
+        "main13"
+      ],
+      "objectives": [
+        {
+          "type": "beacon",
+          "target": "frozenShrine",
+          "count": 1,
+          "label": "얼어붙은 제단 봉화 점화"
+        },
+        {
+          "type": "kill",
+          "target": "frozenLord",
+          "count": 1,
+          "label": "서리 성주 처치"
+        }
+      ],
+      "rewards": {
+        "exp": 9000,
+        "gold": 3000,
+        "item": {
+          "rarity": "legendary"
+        }
+      },
+      "text": {
+        "offer": "성 한가운데 얼어붙은 제단에 대봉화가 있고, 서리 성주가 그곳을 지키고 있네. 지금까지 만난 가장 차가운 적이지. 준비를 철저히 하게.",
+        "progress": "성주는 얼음 파편을 흩뿌리고, 땅을 내려치고, 화가 나면 돌진을 거듭한다네. 얼음 기둥 사이로 움직이게.",
+        "done": "성에도 불이 돌아왔군. 하지만 더 깊은 곳, 재의 심연에서 이 모든 잿불이 시작됐다네. 아직 끝이 아니야."
+      }
     }
   ]
 }

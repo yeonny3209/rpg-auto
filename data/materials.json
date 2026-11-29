@@ -56,5 +56,19 @@
     "max": 10,
     "price": 0,
     "desc": "유리 거상이 남기는 맑은 결정. 최상급 장비 제작 재료"
+  },
+  "frostShard": {
+    "name": "서리 결정",
+    "type": "material",
+    "max": 99,
+    "price": 18,
+    "desc": "성채의 적에게서만 나오는 시린 결정. 성채 단조 재료"
+  },
+  "lordCore": {
+    "name": "성주의 서리핵",
+    "type": "material",
+    "max": 10,
+    "price": 0,
+    "desc": "서리 성주가 남기는 얼지 않는 핵. 최상급 장비 제작 재료"
   }
 }
