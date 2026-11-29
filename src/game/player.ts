@@ -59,6 +59,17 @@ export function tryDodge() {
   sfx.dodge();
 }
 
+const SLASH_LOOK: Record<string, { color: string; thick: number; life: number }> = {
+  vanguard: { color: "#ffd38a", thick: 0.55, life: 0.22 },
+  tracker: { color: "#a8ecff", thick: 0.22, life: 0.14 },
+  igniter: { color: "#ff8a3c", thick: 0.4, life: 0.2 },
+};
+function slashFx(range: number, arcDeg: number, heavy: boolean) {
+  const look = SLASH_LOOK[player.cls ?? "vanguard"] ?? SLASH_LOOK.vanguard;
+  fx.slash(player.pos, player.facing, range, arcDeg, look, heavy);
+  if (player.cls === "igniter") fx.burst(new THREE.Vector3(player.pos.x + Math.sin(player.facing) * range * 0.7, player.pos.y + 1, player.pos.z + Math.cos(player.facing) * range * 0.7), "#ff9a3c", heavy ? 9 : 4, 3);
+}
+
 export function tryAttack() {
   if (player.dead || player.attackCd > 0 || player.dodgeT !== null || player.charging) return;
   const cm = player.atkMod;
@@ -69,6 +80,7 @@ export function tryAttack() {
   player.attackT = AC.time;
   player.attackCd = AC.cooldown * cm.cooldownMul;
   sfx.swing();
+  slashFx(AC.range * cm.rangeMul, AC.arcDeg * cm.arcMul, false);
   if (strike(AC.range * cm.rangeMul, AC.arcDeg * cm.arcMul, 1, AC.poiseDamage, AC.hitstop, false) > 0) gainEmber(player.sk, EMBER.gainLight);
 }
 
@@ -91,6 +103,7 @@ export function releaseCharge() {
   player.attackT = HC.time;
   player.attackCd = HC.cooldown;
   sfx.heavySwing();
+  slashFx(HC.range * player.atkMod.rangeMul, HC.arcDeg * player.atkMod.arcMul, true);
   if (strike(HC.range * player.atkMod.rangeMul, HC.arcDeg * player.atkMod.arcMul, dmgMul, poiseDmg, HC.hitstop, true) > 0) gainEmber(player.sk, EMBER.gainHeavy);
 }
 

@@ -8,6 +8,7 @@ export class Fx {
   private particles: Particle[] = [];
   private geo = new THREE.TetrahedronGeometry(0.09, 0);
   private mats = new Map<string, THREE.MeshStandardMaterial>();
+  private slashes: { mesh: THREE.Mesh; life: number; max: number; grow: number }[] = [];
   shake = 0;
   hitstop = 0;
 
@@ -33,11 +34,32 @@ export class Fx {
     }
   }
 
+  /** 공격 궤적: 바닥과 평행한 부채꼴 호가 순간 번쩍이고 사라진다. look으로 직업별 굵기·색을 정한다. */
+  slash(pos: THREE.Vector3, facing: number, range: number, arcDeg: number, look: { color: string; thick: number; life: number }, heavy: boolean) {
+    const arc = (arcDeg * Math.PI) / 180, c = facing - Math.PI / 2;
+    const outer = range, inner = Math.max(0.2, range * (1 - look.thick * (heavy ? 1.25 : 1)));
+    const geo = new THREE.RingGeometry(inner, outer, 20, 1, c - arc / 2, arc);
+    const mat = new THREE.MeshBasicMaterial({ color: look.color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(pos.x, pos.y + 0.95, pos.z);
+    this.scene.add(mesh);
+    this.slashes.push({ mesh, life: look.life, max: look.life, grow: heavy ? 0.25 : 0.12 });
+  }
+
   addShake(a: number) { this.shake = Math.max(this.shake, a); }
   addHitstop(t: number) { this.hitstop = Math.max(this.hitstop, t); }
 
   update(dt: number) {
     this.shake = Math.max(0, this.shake - dt * 2.5);
+    for (let i = this.slashes.length - 1; i >= 0; i--) {
+      const sl = this.slashes[i];
+      sl.life -= dt;
+      const k = 1 - sl.life / sl.max;
+      (sl.mesh.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.85 * (1 - k));
+      sl.mesh.scale.setScalar(1 + k * sl.grow);
+      if (sl.life <= 0) { this.scene.remove(sl.mesh); sl.mesh.geometry.dispose(); (sl.mesh.material as THREE.Material).dispose(); this.slashes.splice(i, 1); }
+    }
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.life -= dt;

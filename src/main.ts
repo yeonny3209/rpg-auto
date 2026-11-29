@@ -73,6 +73,7 @@ if (loaded) toast(`이어하기 — Lv ${player.lv.level}`);
 // 테스트·스크린샷용 디버그 핸들 (게임 플레이에 영향 없음)
 (window as any).__game = {
   setClass,
+  fx,
   makeNpc: (id: string, x: number, z: number) => { const d = (npcJson as any).npcs.find((n: any) => n.id === id); const m = makeNpcMesh(d.color, d.style, id); m.position.set(x, heightAt(x, z), z); scene.add(m); return m; },
   playerMesh,
   makeModel: (id: string, x: number, z: number) => { const d = (enemyJson as any)[id]; const m = makeEnemyMesh(d.color, d.eyeColor, d.size, d.ai === "boss" ? "charger" : d.ai, id); m.root.position.set(x, heightAt(x, z), z); scene.add(m.root); return m.root; },
