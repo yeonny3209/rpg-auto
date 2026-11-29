@@ -1,0 +1,10 @@
+{
+  "max": 5,
+  "unlockQuest": "main11",
+  "hpPerNg": 0.6,
+  "atkPerNg": 0.35,
+  "expPerNg": 0.25,
+  "goldPerNg": 0.25,
+  "levelPerNg": 2,
+  "luckPerNg": 0.5
+}

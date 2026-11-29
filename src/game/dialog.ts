@@ -25,6 +25,7 @@ import { travelTargets } from "../logic/travel";
 import { nearBeacon } from "./sanctuary";
 import { beacons } from "./core";
 import { record as riftRec, startRift, startWeekly, weeklyDone, thisWeek } from "./rift";
+import { canStartNg } from "../logic/ng";
 import { RIFT, HEATS, heatMods, scaleStats, weeklyPlan, heatOf } from "../logic/rift";
 import enemyDataR from "../../data/enemies.json";
 
@@ -283,6 +284,15 @@ function renderBoard() {
   $("dialog").querySelector<HTMLElement>('[data-act="back"]')!.addEventListener("click", () => { boardMode = false; render(); });
 }
 
+/** 새 회차: 메인 퀘스트만 처음부터(레벨·장비·가방은 유지), 적이 강해진다 */
+function startNgPlus() {
+  if (!canStartNg(player.quests.done, player.ng)) return;
+  player.ng += 1;
+  player.quests = { active: {}, done: [] };
+  closeDialog();
+  toast(`${player.ng}회차 시작 — 적이 더 강해지고 전설 드롭이 늘어난다`);
+  saveGame();
+}
 function renderRift() {
   const tier = Math.max(1, Math.min(riftRec.unlocked, riftTier || 1));
   riftTier = tier;
@@ -332,7 +342,7 @@ function render() {
       `<div class="dqr">보상: ${rewardText(q)}</div></div>` : "";
   $("dialog").innerHTML = `<div class="dn">${current.def.name} <span class="dr">${current.def.role}</span></div>
     <div class="dt">${d.text}</div>${objectives}
-    <div class="db">${current.def.id === "merchant" ? `<button data-act="shop">거래</button>` : ""}${current.def.id === "riftkeeper" ? `<button data-act="rift">균열 입장</button>` : ""}${current.def.id === "captain" ? `<button data-act="board">의뢰 게시판</button>` : ""}${current.def.id === "priest" ? `<button data-act="train">수련</button><button data-act="spec">전문화</button><button data-act="class">클래스 변경</button>` : ""}${current.def.id === "smith" ? `<button data-act="enh">강화</button><button data-act="craft">제작</button>` : ""}<button data-act="primary">${primary} <kbd>F</kbd></button>${d.kind === "offer" ? `<button data-act="close">다음에 <kbd>Esc</kbd></button>` : ""}</div>`;
+    <div class="db">${current.def.id === "merchant" ? `<button data-act="shop">거래</button>` : ""}${current.def.id === "riftkeeper" ? `<button data-act="rift">균열 입장</button>` : ""}${current.def.id === "captain" ? `<button data-act="board">의뢰 게시판</button>${canStartNg(player.quests.done, player.ng) ? `<button data-act="ng">새 회차 (${player.ng + 1}회차)</button>` : ""}` : ""}${current.def.id === "priest" ? `<button data-act="train">수련</button><button data-act="spec">전문화</button><button data-act="class">클래스 변경</button>` : ""}${current.def.id === "smith" ? `<button data-act="enh">강화</button><button data-act="craft">제작</button>` : ""}<button data-act="primary">${primary} <kbd>F</kbd></button>${d.kind === "offer" ? `<button data-act="close">다음에 <kbd>Esc</kbd></button>` : ""}</div>`;
   $("dialog").querySelectorAll<HTMLElement>("button").forEach((b) =>
     b.addEventListener("click", () => {
       if (b.dataset.act === "shop") { shopMode = true; shopLevel = player.lv.level; render(); }
@@ -341,6 +351,7 @@ function render() {
       else if (b.dataset.act === "train") { trainMode = true; render(); }
       else if (b.dataset.act === "spec") { specMode = true; render(); }
       else if (b.dataset.act === "board") { boardMode = true; render(); }
+      else if (b.dataset.act === "ng") { startNgPlus(); }
       else if (b.dataset.act === "rift") { riftMode = true; riftTier = riftRec.unlocked; render(); }
       else if (b.dataset.act === "class") { classMode = true; pendingClass = null; render(); }
       else if (b.dataset.act === "primary") dialogPrimary();

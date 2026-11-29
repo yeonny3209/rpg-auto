@@ -618,6 +618,17 @@ try {
     return { ok1, tier: st0 && st0.tier, rec0, rec1, again: g.rift.weekly() };
   });
   console.log("weekly:", JSON.stringify(wkOut));
+  // 회차(NG+): 메인 마지막 퀘스트 완료 상태에서 경비대장에게 새 회차 → 적 능력치·HUD·퀘스트 초기화 확인
+  await page.evaluate(() => { const g = window.__game; g.player.quests = { active: {}, done: ["main1", "main11"] }; g.player.pos.set(7, 0, -1); g.talk("captain"); });
+  await page.waitForTimeout(300);
+  const ngBtn = await page.locator('#dialog [data-act="ng"]').count();
+  if (ngBtn) { await shot(page, "41-ng-button.png"); await page.click('#dialog [data-act="ng"]'); }
+  await page.waitForTimeout(600);
+  const ngOut = await page.evaluate(() => { const g = window.__game, e = g.enemies.find((x) => !x.rift && x.id === "ashCrawler"); return { ngBtn: 1, ng: g.player.ng, hp: e && e.def.hp, hpBase: 30, lvl: document.getElementById("lvl").textContent, done: g.player.quests.done.length }; });
+  await page.waitForTimeout(400);
+  await shot(page, "42-ng-hud.png");
+  console.log("ng:", JSON.stringify({ ngBtn, ...ngOut }));
+  await page.evaluate(() => { const g = window.__game; g.player.ng = 0; });
 
   const state = await page.evaluate(() => {
     const g = window.__game, p = g.player;

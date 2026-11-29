@@ -1,3 +1,4 @@
+import { ngLuck } from "../logic/ng";
 import { coop } from "./coop";
 import * as THREE from "three";
 import { heightAt } from "../logic/terrain";
@@ -223,7 +224,7 @@ export function killEnemy(e: Enemy, opt: { reward?: boolean; silent?: boolean } 
   player.embers = { ...player.embers, held: player.embers.held + e.def.embers };
   floater(e.pos.clone().setY(e.pos.y + (2.2)), `+${e.def.exp} EXP  ◆${gold}  ✦${e.def.embers}`, "exp");
   if (r.levelsGained > 0) onLevelUp();
-  const drop = e.boss ? generateItem(Math.random, e.def.level + 2, { rarity: bossCfg(e.id as BossId).guaranteedRarity as RarityId }) : rollDrop(Math.random, e.def.level, e.def.dropChance);
+  const drop = e.boss ? generateItem(Math.random, e.def.level + 2, { rarity: bossCfg(e.id as BossId).guaranteedRarity as RarityId }) : rollDrop(Math.random, e.def.level, e.def.dropChance, e.rift ? 0 : ngLuck(player.ng));
   if (drop) spawnLoot(drop, e.pos);
   const got: string[] = [];
   for (const m of rollMatDrops(Math.random, { level: e.def.level, ai: e.def.ai, embers: e.def.embers, matDrops: (e.def as { matDrops?: Record<string, number> }).matDrops })) {

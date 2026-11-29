@@ -1,3 +1,4 @@
+import { ngScale } from "../logic/ng";
 import * as THREE from "three";
 import { heightAt } from "../logic/terrain";
 import enemyData from "../../data/enemies.json";
@@ -361,7 +362,18 @@ export function ownedStates(): [number, number, number, number, string, number, 
 }
 export function releaseAll() { for (const e of enemies) { e.owner = null; e.mirror = null; e.claimSent = false; } }
 
+let appliedNg = 0;
+/** 회차에 맞춰 (균열이 아닌) 모든 적의 능력치를 다시 정한다. 살아 있는 적은 체력을 가득 채운다. */
+function applyNg() {
+  appliedNg = player.ng;
+  for (const e of enemies) {
+    if (e.rift) continue;
+    e.def = ngScale(enemyData[e.id] as EnemyDef, appliedNg);
+    e.hp = e.def.hp;
+  }
+}
 export function updateEnemies(dt: number) {
+  if (appliedNg !== player.ng) applyNg();
   for (const e of enemies) {
     const m = e.mesh;
     e.pos.y = heightAt(e.pos.x, e.pos.z);

@@ -133,7 +133,7 @@ export function updateHud() {
   if (player.buff.t > 0) bt.textContent = `🔥 강화 ${player.buff.t.toFixed(1)}s`;
   $("stFill").style.width = `${(player.stamina.value / player.stamina.max) * 100}%`;
   $("stFill").parentElement!.classList.toggle("empty", ui.stFlash > 0);
-  $("lvl").textContent = String(player.lv.level);
+  $("lvl").textContent = String(player.lv.level) + (player.ng ? ` · ${player.ng}회차` : "");
   $("hpFill").style.width = `${(player.hp / player.maxHp) * 100}%`;
   $("hpText").textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
   const need = expToNext(player.lv.level);
