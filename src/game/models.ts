@@ -200,6 +200,79 @@ const B: Record<string, Builder> = {
     eyesAt(g, em, [[-0.2, 3.25, 0.5, 0.1], [0.2, 3.25, 0.5, 0.1]]);
     return g;
   },
+  // ---------- 얼어붙은 성채 ----------
+  rimeHound(mat, em) { // 서리 사냥개: 마른 사냥개 몸 + 길쭉한 주둥이 + 등의 얼음 가시 + 고드름 꼬리
+    const g = new THREE.Group(), ice = std("#cfeefa", { roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.9 }), fang = std("#f2fbff");
+    g.add(M(ico(0.5, 1), mat, [0, 0.82, -0.15], [0.78, 0.82, 1.45])); // 몸통
+    g.add(M(ico(0.42, 1), mat, [0, 0.95, 0.42], [0.95, 0.95, 0.9])); // 가슴
+    g.add(M(ico(0.3, 1), mat, [0, 1.05, 0.95], [0.9, 0.85, 1])); // 머리
+    g.add(M(cyl(0.12, 0.17, 0.5, 6), mat, [0, 0.95, 1.32], [1, 1, 1], [Math.PI / 2, 0, 0])); // 주둥이
+    g.add(M(cone(0.025, 0.12, 4), fang, [-0.07, 0.84, 1.52], [1, 1, 1], [Math.PI, 0, 0])); g.add(M(cone(0.025, 0.12, 4), fang, [0.07, 0.84, 1.52], [1, 1, 1], [Math.PI, 0, 0]));
+    for (const x of [-1, 1]) {
+      g.add(M(cone(0.1, 0.34, 4), mat, [x * 0.16, 1.4, 0.82], [1, 1, 1], [-0.25, 0, -x * 0.25])); // 귀
+      leg(g, mat, x * 0.2, 0.62, 0.9, 0.09, 0.12); leg(g, mat, x * 0.22, -0.55, 0.9, 0.1, 0.12);
+    }
+    for (let i = 0; i < 6; i++) g.add(M(cone(0.07 + (i % 2) * 0.02, 0.38 + (i % 3) * 0.1, 4), ice, [0, 1.25 - i * 0.04, 0.7 - i * 0.28], [1, 1, 1], [-0.2, 0, 0])); // 등 가시
+    for (let i = 0; i < 3; i++) g.add(M(cone(0.05, 0.4 - i * 0.08, 4), ice, [0, 0.9 - i * 0.12, -0.78 - i * 0.2], [1, 1, 1], [-1.35 - i * 0.2, 0, 0])); // 꼬리
+    eyesAt(g, em, [[-0.12, 1.12, 1.2, 0.05], [0.12, 1.12, 1.2, 0.05]]);
+    return g;
+  },
+  icicleArcher(mat, em) { // 고드름 궁수: 후드 쓴 마른 형체 + 얼음 활 + 등의 고드름 화살통
+    const g = new THREE.Group(), ice = std("#cfeefa", { roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.9 }), cloth = std("#30445a"), core = glow("#9fe8ff", 1.4);
+    for (const x of [-1, 1]) g.add(S(M(cyl(0.09, 0.07, 0.8, 5), cloth, [x * 0.16, 0.4, 0]), x));
+    g.add(M(cone(0.42, 1.0, 7), cloth, [0, 0.95, 0], [1, 1, 0.9])); // 로브
+    g.add(M(cyl(0.2, 0.28, 0.6, 6), mat, [0, 1.4, 0])); // 가슴
+    g.add(M(ico(0.2, 1), mat, [0, 1.85, 0.03])); // 머리
+    g.add(M(cone(0.26, 0.55, 6), cloth, [0, 2.0, -0.08], [1, 1, 1], [-0.25, 0, 0])); // 후드
+    for (const x of [-1, 1]) g.add(M(cone(0.08, 0.32, 4), ice, [x * 0.32, 1.7, -0.02], [1, 1, 1], [0, 0, -x * 0.9])); // 어깨 고드름
+    arm(g, [-0.3, 1.55, 0.05], [M(cyl(0.065, 0.055, 0.7, 5), mat, [-0.34, 1.2, 0.3], [1, 1, 1], [-0.9, 0, 0.1])], 1); // 활 든 팔
+    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 5, 14, Math.PI), ice);
+    bow.position.set(-0.34, 1.3, 0.62); bow.rotation.set(0, 0, Math.PI / 2); bow.castShadow = true; g.add(bow); // 활
+    g.add(M(cyl(0.008, 0.008, 1.0, 3), std("#ffffff"), [-0.34, 1.3, 0.62]));
+    g.add(M(cone(0.04, 0.4, 4), core, [-0.34, 1.3, 0.78], [1, 1, 1], [Math.PI / 2, 0, 0])); // 시위에 건 화살
+    arm(g, [0.3, 1.55, 0.05], [M(cyl(0.065, 0.055, 0.7, 5), mat, [0.34, 1.2, 0.2], [1, 1, 1], [-0.5, 0, -0.1])], -1);
+    for (let i = 0; i < 5; i++) g.add(M(cone(0.045, 0.55 + (i % 2) * 0.12, 4), ice, [(i - 2) * 0.07, 1.75 + (i % 2) * 0.05, -0.3], [1, 1, 1], [-0.15, 0, (i - 2) * 0.1])); // 화살통
+    eyesAt(g, em, [[-0.08, 1.87, 0.22, 0.04], [0.08, 1.87, 0.22, 0.04]]);
+    return g;
+  },
+  frostKnight(mat, em) { // 서리 기사: 두꺼운 판금 + 뿔 투구 + 큰 방패 + 얼음 대검
+    const g = new THREE.Group(), plate = std("#8aa0b8", { roughness: 0.4, metalness: 0.5 }), ice = std("#cfeefa", { roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.9 }), cape = std("#243349");
+    for (const x of [-1, 1]) { g.add(S(M(box(0.42, 0.9, 0.46), mat, [x * 0.3, 0.45, 0]), x)); g.add(M(box(0.5, 0.18, 0.64), plate, [x * 0.3, 0.09, 0.08])); }
+    g.add(M(box(0.95, 0.95, 0.62), mat, [0, 1.35, 0])); // 몸통
+    g.add(M(box(0.8, 0.5, 0.1), plate, [0, 1.4, 0.34])); // 가슴판
+    g.add(M(box(0.98, 0.14, 0.66), plate, [0, 0.9, 0])); // 허리띠
+    g.add(M(box(0.8, 1.1, 0.06), cape, [0, 1.25, -0.36], [1, 1, 1], [0.12, 0, 0])); // 망토
+    g.add(M(ico(0.3, 0), plate, [0, 2.05, 0], [1, 1.05, 1])); // 투구
+    g.add(M(box(0.34, 0.07, 0.06), em, [0, 2.05, 0.28])); // 눈 틈
+    for (const x of [-1, 1]) {
+      g.add(M(cone(0.07, 0.5, 5), ice, [x * 0.28, 2.3, 0], [1, 1, 1], [0, 0, -x * 0.55])); // 뿔
+      g.add(M(ico(0.3, 0), plate, [x * 0.62, 1.85, 0], [1, 0.7, 1])); // 어깨
+      g.add(M(cone(0.08, 0.35, 4), ice, [x * 0.7, 2.15, 0], [1, 1, 1], [0, 0, -x * 0.5])); // 어깨 가시
+    }
+    arm(g, [-0.62, 1.8, 0], [M(box(0.28, 0.9, 0.3), mat, [-0.68, 1.3, 0.1]), M(box(0.2, 1.3, 0.85), plate, [-0.9, 1.25, 0.28]), M(cone(0.1, 0.3, 4), ice, [-0.9, 1.25, 0.76], [1, 1, 1], [Math.PI / 2, 0, 0])], 1); // 방패 팔
+    arm(g, [0.62, 1.8, 0], [M(box(0.28, 0.9, 0.3), mat, [0.68, 1.3, 0.1]), M(box(0.12, 1.9, 0.2), ice, [0.74, 1.4, 0.7], [1, 1, 1], [0.7, 0, 0]), M(box(0.4, 0.1, 0.1), plate, [0.74, 0.85, 0.4])], -1); // 대검 팔
+    return g;
+  },
+  frozenLord(mat, em) { // 서리 성주: 얼음 왕관 + 서리 망토 + 가슴의 푸른 핵 + 거대한 얼음 주먹 + 맴도는 얼음 조각
+    const g = new THREE.Group(), ice = std("#cfeefa", { roughness: 0.15, metalness: 0.15, transparent: true, opacity: 0.9 }), cloth = std("#1f2f45"), core = glow("#9fe8ff", 2.0), plate = std("#7d97b3", { roughness: 0.4, metalness: 0.5 });
+    g.add(M(cone(0.95, 1.7, 8), cloth, [0, 0.85, 0], [1, 1, 0.9])); // 로브 하의
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; g.add(M(cone(0.12, 0.55 + (i % 3) * 0.15, 4), ice, [Math.cos(a) * 0.85, 0.28, Math.sin(a) * 0.85], [1, 1, 1], [Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3])); } // 얼어붙은 옷단
+    g.add(M(ico(0.78, 1), mat, [0, 2.1, 0], [1.1, 1.15, 0.85])); // 몸통
+    g.add(M(new THREE.SphereGeometry(0.26, 10, 8), core, [0, 2.1, 0.58])); // 푸른 핵
+    g.add(M(box(1.5, 0.14, 0.9), plate, [0, 2.65, 0])); // 어깨 갑옷띠
+    g.add(M(ico(0.4, 1), mat, [0, 3.1, 0.04])); // 머리
+    for (let i = 0; i < 7; i++) { const a = -0.9 + i * 0.3; g.add(M(cone(0.09, 0.5 + (i % 2 ? 0.25 : 0), 4), ice, [Math.sin(a) * 0.42, 3.45 + (i % 2) * 0.05, Math.cos(a) * 0.1 - 0.1], [1, 1, 1], [0, 0, -Math.sin(a) * 0.6])); } // 왕관
+    g.add(M(box(0.8, 1.9, 0.08), cloth, [0, 2.0, -0.58], [1, 1, 1], [0.1, 0, 0])); // 망토
+    for (let i = 0; i < 5; i++) g.add(M(cone(0.1, 0.8 - Math.abs(i - 2) * 0.12, 4), ice, [(i - 2) * 0.3, 3.0 - Math.abs(i - 2) * 0.25, -0.65], [1, 1, 1], [-0.5, 0, (i - 2) * 0.15])); // 망토 가시
+    for (const x of [-1, 1]) {
+      g.add(M(ico(0.5, 0), plate, [x * 1.1, 2.75, 0], [1, 0.75, 1]));
+      g.add(M(cone(0.14, 0.7, 4), ice, [x * 1.25, 3.2, 0], [1, 1, 1], [0, 0, -x * 0.5]));
+      arm(g, [x * 1.1, 2.7, 0], [M(cyl(0.3, 0.22, 1.5, 6), mat, [x * 1.3, 1.95, 0.2], [1, 1, 1], [0.15, 0, -x * 0.15]), M(ico(0.5, 0), ice, [x * 1.4, 1.1, 0.35], [1, 1.2, 1]), M(cone(0.14, 0.7, 4), ice, [x * 1.4, 0.55, 0.55], [1, 1, 1], [Math.PI, 0, 0])], -x);
+    }
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; g.add(M(cone(0.15, 0.9, 4), ice, [Math.cos(a) * 2.3, 2.2 + Math.sin(i * 2) * 0.7, Math.sin(a) * 2.3], [1, 1, 1], [0.3, a, 0.2])); } // 맴도는 얼음 조각
+    eyesAt(g, em, [[-0.16, 3.13, 0.35, 0.08], [0.16, 3.13, 0.35, 0.08]]);
+    return g;
+  },
 };
 
 export const hasModel = (id: string) => id in B;
