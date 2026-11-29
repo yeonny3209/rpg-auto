@@ -21,7 +21,7 @@ try {
   await page.waitForTimeout(800);
   const list = (process.argv[3] || "").split(",").filter(Boolean).length ? process.argv[3].split(",") : ["ashCrawler", "ashSpitter", "ashCharger", "boarKing", "cinderWarden", "mireLeech", "sporeCaster", "bogBrute", "mireMother", "glassScuttler", "shardSpitter", "duneRusher", "glassColossus"];
   await page.evaluate(() => { let n = document.querySelector("canvas"); while (n && n !== document.body) { for (const sib of n.parentElement.children) if (sib !== n) sib.style.display = "none"; n = n.parentElement; } });
-  await page.evaluate((o) => { window.__sizes = o; }, {"ashCrawler": 0.7, "ashSpitter": 0.55, "ashCharger": 1.05, "boarKing": 2.1, "cinderWarden": 1.6, "mireLeech": 0.75, "sporeCaster": 0.6, "bogBrute": 1.15, "mireMother": 2.3, "glassScuttler": 0.85, "shardSpitter": 0.65, "duneRusher": 1.25, "glassColossus": 2.6, "rimeHound": 0.9, "icicleArcher": 0.75, "frostKnight": 1.3, "frozenLord": 2.7});
+  await page.evaluate((o) => { window.__sizes = o; }, {"ashCrawler": 0.7, "ashSpitter": 0.55, "ashCharger": 1.05, "boarKing": 2.1, "cinderWarden": 1.6, "mireLeech": 0.75, "sporeCaster": 0.6, "bogBrute": 1.15, "mireMother": 2.3, "glassScuttler": 0.85, "shardSpitter": 0.65, "duneRusher": 1.25, "glassColossus": 2.6, "rimeHound": 0.9, "icicleArcher": 0.75, "frostKnight": 1.3, "frozenLord": 2.7, "cinderRevenant": 1.0, "ashSeer": 0.85, "abyssWarden": 1.5, "ashLord": 3.0});
   for (const id of list) {
     await page.evaluate((id) => {
       const g = window.__game;
