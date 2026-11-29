@@ -604,6 +604,20 @@ try {
     return { n: alive.length, hp, base, st, after: g.rift.state(), left: g.enemies.filter((e) => e.rift).length, x: Math.round(g.player.pos.x) };
   });
   console.log("heat:", JSON.stringify(heatOut));
+  // 이번 주 균열: 시작 → 디버그 킬로 클리어 → 주 번호 기록, 단계 해금은 그대로, 두 번째 도전은 거절
+  const wkOut = await page.evaluate(async () => {
+    const g = window.__game, rec0 = JSON.parse(JSON.stringify(g.rift.record()));
+    g.player.pos.set(-6, 0, -1);
+    const ok1 = g.rift.weekly(); let st0 = null, guard = 0;
+    while (g.rift.state() && guard++ < 400) {
+      g.player.hp = g.player.maxHp; st0 = st0 || g.rift.state();
+      for (const e of g.enemies) if (e.rift && e.state !== "dead") g.kill(e);
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    const rec1 = g.rift.record();
+    return { ok1, tier: st0 && st0.tier, rec0, rec1, again: g.rift.weekly() };
+  });
+  console.log("weekly:", JSON.stringify(wkOut));
 
   const state = await page.evaluate(() => {
     const g = window.__game, p = g.player;

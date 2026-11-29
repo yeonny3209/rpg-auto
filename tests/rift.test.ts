@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import enemies from "../data/enemies.json";
-import { generateRift, scaleStats, riftReward, recordClear, heatMods, HEATS, sanitizeRecord, emptyRecord, parseRecord, RIFT, clampTier } from "../src/logic/rift";
+import { generateRift, scaleStats, riftReward, recordClear, weekId, weeklyPlan, weeklyReward, heatMods, HEATS, sanitizeRecord, emptyRecord, parseRecord, RIFT, clampTier } from "../src/logic/rift";
 
 describe("rift generator", () => {
   it("같은 시드·단계면 같은 결과, 방 5개 + 마지막은 정예", () => {
@@ -70,5 +70,27 @@ describe("rift heat", () => {
     expect(heatMods([]).timeLimit).toBe(Infinity);
     expect(heatMods(["rush"]).timeLimit).toBe(360);
     expect(HEATS.length).toBeGreaterThanOrEqual(4);
+  });
+});
+describe("weekly rift", () => {
+  const mon = Date.parse("2026-11-29T15:00:00Z"); // 일요일 24:00 KST = 월요일 00:00 KST
+  it("월요일 00시(KST)에 주가 바뀐다", () => {
+    expect(weekId(mon)).toBe(weekId(mon - 1) + 1);
+    expect(weekId(mon + 6 * 24 * 3600 * 1000)).toBe(weekId(mon));
+    expect(weekId(mon + 7 * 24 * 3600 * 1000 - 1)).toBe(weekId(mon));
+  });
+  it("같은 주는 같은 계획, 단계 6~30·열기 2개(중복 없음)", () => {
+    for (let w = 2900; w < 3100; w++) {
+      const a = weeklyPlan(w); expect(a).toEqual(weeklyPlan(w));
+      expect(a.tier).toBeGreaterThanOrEqual(6); expect(a.tier).toBeLessThanOrEqual(30);
+      expect(new Set(a.heats).size).toBe(2);
+    }
+    expect(new Set(Array.from({ length: 50 }, (_, i) => weeklyPlan(2900 + i).tier)).size).toBeGreaterThan(5);
+  });
+  it("주간 보상은 일반 보상보다 크고 기록 주 번호가 저장·정리된다", () => {
+    const p = weeklyPlan(3000);
+    expect(weeklyReward(p.tier, 300, p.heats).gold).toBeGreaterThan(riftReward(p.tier, 300, 0, p.heats).gold * 2);
+    expect(emptyRecord().weekly).toBe(-1);
+    expect(sanitizeRecord({ weekly: 2987.9 }).weekly).toBe(2987);
   });
 });

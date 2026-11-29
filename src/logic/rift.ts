@@ -6,9 +6,9 @@ export const RIFT = cfg;
 export interface RiftRoom { kind: string; enemies: string[]; elite: boolean }
 export interface RiftPlan { seed: number; tier: number; theme: string; themeName: string; rooms: RiftRoom[]; boss: string }
 export interface Scaled { hp: number; atk: number; level: number; exp: number; gold: [number, number] }
-export interface RiftRecord { best: number; unlocked: number; bestTime: Record<string, number>; clears: number }
+export interface RiftRecord { best: number; unlocked: number; bestTime: Record<string, number>; clears: number; weekly: number }
 
-export const emptyRecord = (): RiftRecord => ({ best: 0, unlocked: 1, bestTime: {}, clears: 0 });
+export const emptyRecord = (): RiftRecord => ({ best: 0, unlocked: 1, bestTime: {}, clears: 0, weekly: -1 });
 export interface Heat { id: string; name: string; desc: string; hpMul: number; atkMul: number; countMul: number; reward: number; timeLimit?: number }
 export const HEATS = cfg.heats as Heat[];
 export const heatOf = (ids: string[]): Heat[] => ids.map((id) => HEATS.find((h) => h.id === id)).filter((h): h is Heat => !!h);
@@ -76,7 +76,7 @@ export function recordClear(rec: RiftRecord, tier: number, timeSec: number): Rif
   tier = clampTier(tier);
   const prev = rec.bestTime[tier];
   return {
-    best: Math.max(rec.best, tier), unlocked: Math.min(cfg.maxTier, Math.max(rec.unlocked, tier + 1)), clears: rec.clears + 1,
+    weekly: rec.weekly, best: Math.max(rec.best, tier), unlocked: Math.min(cfg.maxTier, Math.max(rec.unlocked, tier + 1)), clears: rec.clears + 1,
     bestTime: { ...rec.bestTime, [tier]: prev === undefined ? Math.round(timeSec) : Math.min(prev, Math.round(timeSec)) },
   };
 }
@@ -89,6 +89,23 @@ export function sanitizeRecord(x: unknown): RiftRecord {
     const t = Number(k); if (Number.isInteger(t) && t >= 1 && t <= cfg.maxTier && typeof v === "number" && v > 0 && v < 1e6) bestTime[String(t)] = Math.round(v);
   }
   const best = clampTier(num(o.best, 0)) * (num(o.best, 0) >= 1 ? 1 : 0);
-  return { best, unlocked: clampTier(Math.max(num(o.unlocked, 1), best + 1)), bestTime, clears: Math.max(0, Math.floor(num(o.clears, 0))) };
+  return { best, unlocked: clampTier(Math.max(num(o.unlocked, 1), best + 1)), bestTime, clears: Math.max(0, Math.floor(num(o.clears, 0))), weekly: Math.floor(num(o.weekly, -1)) };
 }
 export function parseRecord(raw: string | null): RiftRecord { try { return sanitizeRecord(raw ? JSON.parse(raw) : null); } catch { return emptyRecord(); } }
+
+// ---- 주간 균열(M6-3): 주마다 모두에게 같은 방·같은 열기. 한 주에 한 번 클리어하면 큰 보상 ----
+export const WEEK_MS = 7 * 24 * 3600 * 1000;
+/** 월요일 00:00 KST에 바뀌는 주 번호. (1970-01-01은 목요일이라 월요일 기준으로 4일 당긴다) */
+export const weekId = (ms: number) => Math.floor((ms + 9 * 3600 * 1000 - 4 * 24 * 3600 * 1000) / WEEK_MS);
+export function weeklyPlan(week: number) {
+  const r = rngOf(week * 7919 + 13);
+  const tier = 6 + Math.floor(r() * 25); // 6~30단계
+  const pool = HEATS.map((h) => h.id), heats: string[] = [];
+  while (heats.length < 2) { const id = pool[Math.floor(r() * pool.length)]; if (!heats.includes(id)) heats.push(id); }
+  return { week, tier, heats, seed: week * 101 + 7 };
+}
+/** 주간 보상: 일반 보상의 2.5배 + 비급 2개 */
+export function weeklyReward(tier: number, timeSec: number, heats: string[]): RiftReward {
+  const b = riftReward(tier, timeSec, 0, heats);
+  return { gold: Math.round(b.gold * 2.5), exp: Math.round(b.exp * 2.5), book: 2 };
+}

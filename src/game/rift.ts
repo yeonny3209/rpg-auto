@@ -3,7 +3,7 @@ import * as THREE from "three";
 import enemyData from "../../data/enemies.json";
 import { $, camera, cam, player, saveGame, toast } from "./core";
 import { createEnemy, clearRiftEnemies, enemies, type Enemy, type EnemyDef, type EnemyId } from "./enemies";
-import { generateRift, scaleStats, riftReward, recordClear, parseRecord, heatMods, heatOf, RIFT, type RiftPlan, type RiftRecord } from "../logic/rift";
+import { generateRift, scaleStats, riftReward, recordClear, parseRecord, heatMods, heatOf, weekId, weeklyPlan, weeklyReward, RIFT, type RiftPlan, type RiftRecord } from "../logic/rift";
 import { clampWalkable } from "../logic/regions";
 import { bagAdd } from "../logic/bag";
 import { grantRewards } from "./questflow";
@@ -13,7 +13,7 @@ const KEY = "emberlands.rift";
 export let record: RiftRecord = (() => { try { return parseRecord(localStorage.getItem(KEY)); } catch { return parseRecord(null); } })();
 const saveRecord = () => { try { localStorage.setItem(KEY, JSON.stringify(record)); } catch { /* 저장 불가 */ } };
 
-interface Run { heats: string[]; limit: number; plan: RiftPlan; room: number; t: number; wait: number; back: THREE.Vector3; ended: boolean }
+interface Run { weekly?: number; heats: string[]; limit: number; plan: RiftPlan; room: number; t: number; wait: number; back: THREE.Vector3; ended: boolean }
 let run: Run | null = null;
 export const riftActive = () => run !== null;
 export const riftState = () => (run ? { tier: run.plan.tier, theme: run.plan.theme, room: run.room, rooms: run.plan.rooms.length, t: run.t, alive: aliveCount() } : null);
@@ -39,17 +39,25 @@ function spawnWave(r: Run) {
   sfx.ignite();
 }
 
-export function startRift(tier: number, heats: string[] = []): boolean {
+export const thisWeek = () => weekId(Date.now());
+export const weeklyDone = () => record.weekly === thisWeek();
+/** 이번 주 균열: 모두에게 같은 방·열기, 주 1회 큰 보상 */
+export function startWeekly(): boolean {
+  if (weeklyDone()) return false;
+  const w = weeklyPlan(thisWeek());
+  return startRift(w.tier, w.heats, w);
+}
+export function startRift(tier: number, heats: string[] = [], weekly?: { week: number; seed: number }): boolean {
   if (run || player.dead) return false;
-  tier = Math.max(1, Math.min(record.unlocked, tier));
+  tier = weekly ? tier : Math.max(1, Math.min(record.unlocked, tier));
   heats = heatOf(heats).map((h) => h.id);
-  const plan = generateRift((Math.random() * 1e6) | 0, tier, heats);
-  run = { heats, limit: heatMods(heats).timeLimit, plan, room: 0, t: 0, wait: 1.5, back: player.pos.clone(), ended: false };
+  const plan = generateRift(weekly ? weekly.seed : (Math.random() * 1e6) | 0, tier, heats);
+  run = { weekly: weekly?.week, heats, limit: heatMods(heats).timeLimit, plan, room: 0, t: 0, wait: 1.5, back: player.pos.clone(), ended: false };
   const a = RIFT.arena;
   player.pos.set(a.x, 0, a.z + 8);
   player.hp = player.maxHp;
   cam.target = null;
-  toast(`재의 균열 ${tier}단계 — ${plan.themeName}${heats.length ? ` · 열기: ${heatOf(heats).map((h) => h.name).join(", ")}` : ""}`);
+  toast(`${weekly ? "주간 " : ""}재의 균열 ${tier}단계 — ${plan.themeName}${heats.length ? ` · 열기: ${heatOf(heats).map((h) => h.name).join(", ")}` : ""}`);
   ui();
   return true;
 }
@@ -67,10 +75,13 @@ export function abandonRift() { if (run && !run.ended) leave("균열에서 빠�
 
 function clear(r: Run) {
   r.ended = true;
-  const rw = riftReward(r.plan.tier, r.t, 0, r.heats);
-  const prev = record.bestTime;
-  record = recordClear(record, r.plan.tier, r.t);
-  if (r.heats.length) record = { ...record, bestTime: prev }; // 열기를 켠 판은 최단 기록에 넣지 않는다
+  const rw = r.weekly !== undefined ? weeklyReward(r.plan.tier, r.t, r.heats) : riftReward(r.plan.tier, r.t, 0, r.heats);
+  const prevRec = record;
+  if (r.weekly !== undefined) record = { ...prevRec, weekly: r.weekly, clears: prevRec.clears + 1 }; // 주간은 단계 해금·최고 단계·최단 기록에 반영하지 않는다
+  else {
+    record = recordClear(prevRec, r.plan.tier, r.t);
+    if (r.heats.length) record = { ...record, bestTime: prevRec.bestTime }; // 열기를 켠 판은 최단 기록에 넣지 않는다
+  }
   saveRecord();
   grantRewards({ gold: rw.gold, exp: rw.exp });
   if (rw.book) player.bag = bagAdd(player.bag, "skillBook", rw.book).bag;
@@ -113,7 +124,7 @@ function ui() {
   if (!run) return;
   const el = bar(); el.style.display = "flex";
   const r = run, boss = r.room >= r.plan.rooms.length;
-  $("riftTxt").textContent = r.ended ? `균열 ${r.plan.tier}단계 클리어 · ${fmt(r.t)}` : `재의 균열 ${r.plan.tier}단계 · ${boss ? "보스" : `방 ${Math.min(r.room + 1, r.plan.rooms.length)}/${r.plan.rooms.length}`} · 남은 적 ${aliveCount()} · ${r.limit < Infinity ? `남은 ${fmt(Math.max(0, r.limit - r.t))}` : fmt(r.t)}${r.heats.length ? ` · 열기 ${r.heats.length}` : ""}`;
+  $("riftTxt").textContent = r.ended ? `균열 ${r.plan.tier}단계 클리어 · ${fmt(r.t)}` : `${r.weekly !== undefined ? "주간 " : ""}재의 균열 ${r.plan.tier}단계 · ${boss ? "보스" : `방 ${Math.min(r.room + 1, r.plan.rooms.length)}/${r.plan.rooms.length}`} · 남은 적 ${aliveCount()} · ${r.limit < Infinity ? `남은 ${fmt(Math.max(0, r.limit - r.t))}` : fmt(r.t)}${r.heats.length ? ` · 열기 ${r.heats.length}` : ""}`;
   $("riftQuit").style.display = r.ended ? "none" : "";
 }
 function hide() { const el = document.getElementById("riftBar"); if (el) el.style.display = "none"; }
