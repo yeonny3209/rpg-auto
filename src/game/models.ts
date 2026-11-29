@@ -14,11 +14,14 @@ const cyl = (rt: number, rb: number, h: number, n = 6) => new THREE.CylinderGeom
 const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
 const oct = (r: number) => new THREE.OctahedronGeometry(r, 0);
 
+/** 걸음 연출 표시: 이동 중 이 부품이 ph(±1)에 따라 앞뒤로 흔들린다 */
+const S = <T extends THREE.Object3D>(o: T, ph: number): T => { o.userData.step = ph; return o; };
 /** 두 마디 다리: 몸에서 바깥·아래로 꺾여 발끝이 땅에 닿는다 */
 function leg(g: THREE.Group, m: THREE.Material, x: number, z: number, h: number, t = 0.07, out = 0.35) {
   const sd = Math.sign(x) || 1;
-  g.add(M(cyl(t, t * 0.8, h * 0.6), m, [x + sd * out * 0.5, h * 0.78, z], [1, 1, 1], [0, 0, -sd * 0.7]));
-  g.add(M(cyl(t * 0.8, t * 0.4, h * 0.7), m, [x + sd * out, h * 0.35, z], [1, 1, 1], [0, 0, sd * 0.12]));
+  const ph = sd * (z >= 0 ? 1 : -1);
+  g.add(S(M(cyl(t, t * 0.8, h * 0.6), m, [x + sd * out * 0.5, h * 0.78, z], [1, 1, 1], [0, 0, -sd * 0.7]), ph));
+  g.add(S(M(cyl(t * 0.8, t * 0.4, h * 0.7), m, [x + sd * out, h * 0.35, z], [1, 1, 1], [0, 0, sd * 0.12]), ph));
 }
 function eyesAt(g: THREE.Group, em: THREE.Material, pts: [number, number, number, number?][]) { for (const [x, y, z, r] of pts) g.add(M(new THREE.SphereGeometry(r ?? 0.07, 8, 6), em, [x, y, z])); }
 
@@ -60,7 +63,7 @@ const B: Record<string, Builder> = {
     for (const x of [-1, 1]) {
       g.add(M(cone(0.14, 0.95, 6), horn, [x * 0.5, 1.3, 1.1], [1, 1, 1], [0.9, 0, -x * 0.55]));
       g.add(M(cone(0.06, 0.32, 5), horn, [x * 0.2, 0.7, 1.55], [1, 1, 1], [-1.2, 0, -x * 0.5]));
-      g.add(M(cyl(0.14, 0.11, 0.8, 6), mat, [x * 0.45, 0.4, 0.7])); g.add(M(cyl(0.14, 0.11, 0.8, 6), mat, [x * 0.45, 0.4, -0.7]));
+      g.add(S(M(cyl(0.14, 0.11, 0.8, 6), mat, [x * 0.45, 0.4, 0.7]), x)); g.add(S(M(cyl(0.14, 0.11, 0.8, 6), mat, [x * 0.45, 0.4, -0.7]), -x));
     }
     for (let i = 0; i < 4; i++) g.add(M(cone(0.09, 0.4, 4), dark, [0, 1.65 - i * 0.12, 0.35 - i * 0.4], [1, 1, 1], [-0.2, 0, 0]));
     g.add(M(cone(0.07, 0.5, 4), mat, [0, 0.9, -1.35], [1, 1, 1], [-1.0, 0, 0]));
@@ -120,7 +123,7 @@ const B: Record<string, Builder> = {
     g.add(M(ico(0.9, 1), mat, [0, 1.15, -0.1], [1.15, 1.15, 1]));
     g.add(M(ico(0.5, 0), mat, [0, 1.45, 0.75], [1, 0.9, 1]));
     for (const x of [-1, 1]) {
-      g.add(M(cyl(0.2, 0.28, 0.9, 6), mat, [x * 0.4, 0.45, 0])); g.add(M(box(0.38, 0.14, 0.55), moss, [x * 0.4, 0.07, 0.1]));
+      g.add(S(M(cyl(0.2, 0.28, 0.9, 6), mat, [x * 0.4, 0.45, 0]), x)); g.add(M(box(0.38, 0.14, 0.55), moss, [x * 0.4, 0.07, 0.1]));
       g.add(M(cyl(0.17, 0.12, 1.3, 6), mat, [x * 1.0, 0.95, 0.35], [1, 1, 1], [0.5, 0, -x * 0.2]));
       g.add(M(ico(0.3, 0), mat, [x * 1.05, 0.38, 0.75]));
       g.add(M(cone(0.09, 0.4, 5), std("#d8cdb0"), [x * 0.28, 1.2, 1.1], [1, 1, 1], [-1.0, 0, 0]));
@@ -174,7 +177,7 @@ const B: Record<string, Builder> = {
     g.add(M(ico(0.5, 0), mat, [0, 0.95, 1.15], [0.85, 0.8, 1.15]));
     g.add(M(cone(0.4, 0.9, 5), mat, [0, 0.85, 1.9], [1, 1, 1], [Math.PI / 2, 0, 0]));
     for (let i = 0; i < 6; i++) g.add(M(box(0.06, 0.75 - Math.abs(i - 2) * 0.1, 0.4), fin, [0, 1.35 - Math.abs(i - 2) * 0.05, 0.9 - i * 0.4], [1, 1, 1], [0.15, 0, 0]));
-    for (const x of [-1, 1]) { for (const z of [0.7, -0.8]) { g.add(M(cyl(0.16, 0.12, 0.9, 5), mat, [x * 0.5, 0.45, z], [1, 1, 1], [0, 0, x * 0.2])); g.add(M(box(0.3, 0.1, 0.45), fin, [x * 0.58, 0.05, z + 0.1])); }
+    for (const x of [-1, 1]) { for (const z of [0.7, -0.8]) { g.add(S(M(cyl(0.16, 0.12, 0.9, 5), mat, [x * 0.5, 0.45, z], [1, 1, 1], [0, 0, x * 0.2]), x * Math.sign(z))); g.add(M(box(0.3, 0.1, 0.45), fin, [x * 0.58, 0.05, z + 0.1])); }
       g.add(M(cone(0.08, 0.55, 5), spike, [x * 0.28, 1.3, 1.45], [1, 1, 1], [0.9, 0, -x * 0.3])); }
     g.add(M(cone(0.15, 1.1, 5), mat, [0, 0.7, -1.7], [1, 1, 1], [-1.4, 0, 0]));
     eyesAt(g, em, [[-0.3, 1.05, 1.35, 0.08], [0.3, 1.05, 1.35, 0.08]]);
@@ -182,7 +185,7 @@ const B: Record<string, Builder> = {
   },
   glassColossus(mat, em) { // 유리 거상: 수정 몸통 + 기둥 다리 + 거대한 수정 팔 + 떠도는 파편
     const g = new THREE.Group(), gl = std("#bfe9f2", { roughness: 0.15, metalness: 0.15, transparent: true, opacity: 0.88 }), core = glow("#ffffff", 1.8);
-    for (const x of [-1, 1]) { g.add(M(cyl(0.38, 0.5, 1.5, 6), mat, [x * 0.55, 0.75, 0])); g.add(M(box(0.9, 0.2, 1.1), gl, [x * 0.55, 0.1, 0.1])); }
+    for (const x of [-1, 1]) { g.add(S(M(cyl(0.38, 0.5, 1.5, 6), mat, [x * 0.55, 0.75, 0]), x)); g.add(M(box(0.9, 0.2, 1.1), gl, [x * 0.55, 0.1, 0.1])); }
     g.add(M(oct(1.05), mat, [0, 2.0, 0], [1.25, 1.35, 0.95]));
     g.add(M(new THREE.SphereGeometry(0.34, 10, 8), core, [0, 2.0, 0.55]));
     for (const x of [-1, 1]) {

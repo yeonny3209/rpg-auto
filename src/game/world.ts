@@ -135,6 +135,8 @@ export function buildWorld(scene: THREE.Scene): World {
     if (size > 0.6) occluders.push(rock);
     if (size > 0.6) obstacles.push({ x: sp.x, z: sp.z, r: size * 0.85 });
     rock.rotation.set(rng() * 3, rng() * 3, rng() * 3);
+    rock.scale.set(0.9 + rng() * 0.5, 0.6 + rng() * 0.5, 0.9 + rng() * 0.4); // 납작하거나 길쭉한 바위
+    if (size > 0.7) for (let k = 0; k < 2; k++) { const pb = new THREE.Mesh(new THREE.DodecahedronGeometry(size * (0.3 + rng() * 0.2), 0), rockMat); pb.position.set((rng() - 0.5) * size * 2.2, -size * 0.2, (rng() - 0.5) * size * 2.2); pb.castShadow = true; rock.add(pb); } // 옆에 작은 돌
     rock.castShadow = rock.receiveShadow = true;
     scene.add(rock);
   }
@@ -146,30 +148,42 @@ export function buildWorld(scene: THREE.Scene): World {
   branchGeo.translate(0, 0.5, 0);
   const barkMat = new THREE.MeshStandardMaterial({ color: "#3e3630", roughness: 1, flatShading: true });
   const trunks = new THREE.InstancedMesh(trunkGeo, barkMat, treeSpots.length);
-  const branches = new THREE.InstancedMesh(branchGeo, barkMat, treeSpots.length * 2);
+  const NB = 6; // 가지 6개: 굵은 가지 2 + 곁가지 4
+  const branches = new THREE.InstancedMesh(branchGeo, barkMat, treeSpots.length * NB);
+  const rootGeo = new THREE.ConeGeometry(0.16, 1, 4); rootGeo.translate(0, 0.5, 0);
+  const roots = new THREE.InstancedMesh(rootGeo, barkMat, treeSpots.length * 3);
   const up = new THREE.Vector3(0, 1, 0);
   treeSpots.forEach((sp, i) => {
     const h = 2.4 + rng() * 2.2, y = heightAt(sp.x, sp.z);
     q.setFromAxisAngle(up, rng() * 6.28);
     trunks.setMatrixAt(i, m.compose(p.set(sp.x, y, sp.z), q, s.set(1, h, 1)));
-    for (let b = 0; b < 2; b++) {
-      const ay = rng() * 6.28, lean = 0.7 + rng() * 0.5, len = h * (0.35 + rng() * 0.25);
+    for (let b = 0; b < NB; b++) {
+      const big = b < 2, ay = rng() * 6.28, lean = big ? 0.7 + rng() * 0.5 : 0.9 + rng() * 0.6, len = h * (big ? 0.35 + rng() * 0.25 : 0.16 + rng() * 0.14);
       q.setFromEuler(new THREE.Euler(lean, ay, 0, "YXZ"));
-      branches.setMatrixAt(i * 2 + b, m.compose(p.set(sp.x, y + h * (0.55 + b * 0.2), sp.z), q, s.set(1, len, 1)));
+      const at = big ? 0.55 + b * 0.2 : 0.3 + rng() * 0.6, k = big ? 1 : 0.6;
+      branches.setMatrixAt(i * NB + b, m.compose(p.set(sp.x, y + h * at, sp.z), q, s.set(k, len, k)));
+    }
+    for (let r = 0; r < 3; r++) { // 뿌리 자락: 바닥에서 비스듬히 퍼진다
+      const ay = (r / 3) * 6.28 + rng(), rl = 0.5 + rng() * 0.5;
+      q.setFromEuler(new THREE.Euler(1.1, ay, 0, "YXZ"));
+      roots.setMatrixAt(i * 3 + r, m.compose(p.set(sp.x, y + 0.05, sp.z), q, s.set(1, rl, 1)));
     }
     obstacles.push({ x: sp.x, z: sp.z, r: 0.35 });
   });
-  trunks.castShadow = branches.castShadow = true;
-  scene.add(trunks, branches);
+  trunks.castShadow = branches.castShadow = roots.castShadow = true;
+  scene.add(trunks, branches, roots);
   const ruinMat = new THREE.MeshStandardMaterial({ color: "#8a8270", roughness: 0.9 });
   for (let i = 0; i < 9; i++) {
     const th = (i / 9) * Math.PI * 2;
     const h = 1.2 + rng() * 2.5;
-    const col = new THREE.Mesh(new THREE.BoxGeometry(0.8, h, 0.8), ruinMat);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, h, 8), ruinMat); // 홈 파인 기둥
     col.position.set(Math.cos(th) * 11, heightAt(Math.cos(th) * 11, Math.sin(th) * 11) + h / 2, Math.sin(th) * 11);
     obstacles.push({ x: col.position.x, z: col.position.z, r: 0.6 });
     col.rotation.z = (rng() - 0.5) * 0.2;
     col.castShadow = col.receiveShadow = true;
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.22, 1.0), ruinMat); plinth.position.y = -h / 2 + 0.11; plinth.castShadow = true; col.add(plinth);
+    if (i % 3 !== 0) { const cap = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.2, 0.95), ruinMat); cap.position.y = h / 2 + 0.1; cap.castShadow = true; col.add(cap); }
+    else { const chunk = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38, 0), ruinMat); chunk.position.set(0.7, -h / 2 + 0.25, 0.3); col.add(chunk); } // 부러진 기둥은 조각이 옆에 떨어져 있다
     scene.add(col);
     occluders.push(col);
   }

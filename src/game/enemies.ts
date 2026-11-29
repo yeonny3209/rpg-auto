@@ -517,6 +517,9 @@ export function updateEnemies(dt: number) {
     if (!e.boss || e.state === "chase" || e.state === "wander") {
       m.body.rotation.z = THREE.MathUtils.lerp(m.body.rotation.z, Math.sin(ex.ph) * 0.09 * mv, Math.min(1, dt * 12));
       m.body.rotation.x = THREE.MathUtils.lerp(m.body.rotation.x, Math.min(0.2, spd * 0.018), Math.min(1, dt * 8));
+      // 다리: 모델이 표시한 부품(userData.step)을 걸음 박자에 맞춰 엇갈려 흔든다
+      const legs = (m as { legs?: THREE.Object3D[] }).legs ?? ((m as { legs?: THREE.Object3D[] }).legs = (() => { const a: THREE.Object3D[] = []; m.body.traverse((o) => { if (o.userData.step) a.push(o); }); return a; })());
+      for (const l of legs) l.rotation.x = Math.sin(ex.ph! * 1.6 + (l.userData.step > 0 ? 0 : Math.PI)) * 0.55 * mv;
     }
 
     // 머리 위 HP 바 (피해를 입었을 때만)
