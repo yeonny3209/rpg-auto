@@ -17,7 +17,7 @@ import { activeSkills } from "../logic/specs";
 import { castBlock, spendCast, gainEmber, tickSkills, tickBuff, applyBuff, EMBER, CAST_LOCK } from "../logic/skills";
 import { resolveCircle } from "../logic/collision";
 import { hitPoise, isStaggered, heavyMultipliers } from "../logic/poise";
-import { $, AC, DC, HC, PC, PLAYER_RADIUS, applyDerived, beacons, cam, env, camForward, camera, flashStamina, floater, fx, keys, player, playerLight, playerMesh, saveGame, sword, toast, ui, world } from "./core";
+import { $, AC, DC, HC, PC, PLAYER_RADIUS, applyDerived, beacons, cam, env, camForward, camera, flashStamina, floater, fx, keys, player, playerLight, playerMesh, playerLimbs, saveGame, sword, toast, ui, world } from "./core";
 import { damageMulAt } from "../logic/darkness";
 import { enemies, type Enemy } from "./enemies";
 import { syncTrace } from "./sanctuary";
@@ -370,6 +370,12 @@ export function updatePlayer(dt: number) {
   playerMesh.position.copy(player.pos);
   playerMesh.position.y = player.pos.y + (moving ? Math.abs(Math.sin(performance.now() / 110)) * 0.06 : 0);
   playerMesh.rotation.y = player.facing;
+  // 걷기 연출: 다리·팔을 엇갈려 흔든다(멈추면 천천히 제자리로)
+  const sw = moving ? Math.sin(performance.now() / 120) * 0.75 : 0, k2 = Math.min(1, dt * 14);
+  playerLimbs.legL.rotation.x += (sw - playerLimbs.legL.rotation.x) * k2;
+  playerLimbs.legR.rotation.x += (-sw - playerLimbs.legR.rotation.x) * k2;
+  playerLimbs.armL.rotation.x += (-sw * 0.8 - playerLimbs.armL.rotation.x) * k2;
+  playerLimbs.armR.rotation.x += (sw * 0.3 - playerLimbs.armR.rotation.x) * k2;
 }
 
 export function hurtPlayer(rawAmount: number) {

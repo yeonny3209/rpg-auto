@@ -9,7 +9,7 @@ export interface Npc { def: NpcDef; root: THREE.Group; marker: THREE.Mesh; marke
 export const NPC_RANGE = 2.8;
 
 export const npcs: Npc[] = NPCS.map((def) => {
-  const root = makeNpcMesh(def.color, def.style);
+  const root = makeNpcMesh(def.color, def.style, def.id);
   const gy = heightAt(def.x, def.z);
   root.position.set(def.x, gy, def.z);
   root.rotation.y = Math.atan2(-def.x, 2 - def.z); // 처음엔 마을 광장 쪽을 본다

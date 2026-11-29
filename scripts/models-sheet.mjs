@@ -19,22 +19,24 @@ try {
   await page.waitForTimeout(1500);
   await page.click('.class-card[data-id="vanguard"]');
   await page.waitForTimeout(800);
-  const list = ["ashCrawler", "ashSpitter", "ashCharger", "boarKing", "cinderWarden", "mireLeech", "sporeCaster", "bogBrute", "mireMother", "glassScuttler", "shardSpitter", "duneRusher", "glassColossus"];
+  const list = (process.argv[3] || "").split(",").filter(Boolean).length ? process.argv[3].split(",") : ["ashCrawler", "ashSpitter", "ashCharger", "boarKing", "cinderWarden", "mireLeech", "sporeCaster", "bogBrute", "mireMother", "glassScuttler", "shardSpitter", "duneRusher", "glassColossus"];
   await page.evaluate(() => { let n = document.querySelector("canvas"); while (n && n !== document.body) { for (const sib of n.parentElement.children) if (sib !== n) sib.style.display = "none"; n = n.parentElement; } });
   await page.evaluate((o) => { window.__sizes = o; }, {"ashCrawler": 0.7, "ashSpitter": 0.55, "ashCharger": 1.05, "boarKing": 2.1, "cinderWarden": 1.6, "mireLeech": 0.75, "sporeCaster": 0.6, "bogBrute": 1.15, "mireMother": 2.3, "glassScuttler": 0.85, "shardSpitter": 0.65, "duneRusher": 1.25, "glassColossus": 2.6});
   for (const id of list) {
     await page.evaluate((id) => {
       const g = window.__game;
       for (const e of g.enemies) { e.mesh.root.visible = false; e.attackCd = 999; }
-      g.player.pos.set(0, 0, 40); g.player.hp = g.player.maxHp; g.playerMesh.visible = false;
+      const kind = id.split(":")[0], nid = id.split(":")[1];
+      g.player.pos.set(0, 0, 40); g.player.hp = g.player.maxHp; g.playerMesh.visible = kind === "player";
       if (window.__sheet) window.__sheet.parent.remove(window.__sheet);
-      const r = g.makeModel(id, 0, 40); window.__sheet = r;
-      r.rotation.y = 0.6;
+      if (kind === "player") { window.__sheet = { parent: { remove() {} } }; g.player.facing = Math.PI + 0.5; g.cam.dist = 5; g.cam.height = 2.6; g.cam.yaw = 0; return; }
+      const r = kind === "npc" ? g.makeNpc(nid, 0, 40) : g.makeModel(id, 0, 40); window.__sheet = r;
+      r.rotation.y = Math.PI + 0.5;
       const s = r.children[0] ? 1 : 1;
-      const sz = Math.max(0.7, window.__sizes[id]); g.cam.dist = 5 + sz * 4.2; g.cam.height = 2.2 + sz * 1.9; g.cam.yaw = 0;
+      const sz = kind === "npc" ? 0.3 : Math.max(0.7, window.__sizes[id]); g.cam.dist = 5 + sz * 4.2; g.cam.height = 2.2 + sz * 1.9; g.cam.yaw = 0;
     }, id);
     await page.waitForTimeout(700);
-    await page.screenshot({ path: join(out, `${id}.png`) });
+    await page.screenshot({ path: join(out, `${id.replace(":", "-")}.png`) });
   }
   console.log("errors:", errors.length ? errors.slice(0, 3) : "none");
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }

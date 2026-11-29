@@ -1,36 +1,64 @@
 import { hasModel, buildModel } from "./models";
+import { hasNpcModel, buildNpc } from "./npcModels";
 import * as THREE from "three";
 
-export function makePlayerMesh(): { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial } {
+export interface Limbs { legL: THREE.Group; legR: THREE.Group; armL: THREE.Group; armR: THREE.Group }
+/** 다리·팔 한 쌍: 어깨/엉덩이 기준 피벗 그룹 안에 위·아래 마디와 끝(손·장화)을 넣는다 */
+function limb(len: [number, number], r: number, mat: THREE.Material, endMat: THREE.Material, end: "boot" | "hand"): THREE.Group {
+  const g = new THREE.Group();
+  const up = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.85, len[0], 8), mat); up.position.y = -len[0] / 2;
+  const knee = new THREE.Mesh(new THREE.SphereGeometry(r * 0.85, 8, 6), mat); knee.position.y = -len[0];
+  const low = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r * 0.7, len[1], 8), mat); low.position.y = -len[0] - len[1] / 2;
+  const tip = end === "boot" ? new THREE.Mesh(new THREE.BoxGeometry(r * 2.3, r * 1.5, r * 3.6), endMat) : new THREE.Mesh(new THREE.SphereGeometry(r * 0.95, 8, 6), endMat);
+  tip.position.set(0, -len[0] - len[1] - (end === "boot" ? -r * 0.2 : 0), end === "boot" ? r * 0.7 : 0);
+  g.add(up, knee, low, tip);
+  g.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).castShadow = true; });
+  return g;
+}
+
+/** 플레이어: 머리카락·망토·허리띠·장화가 있는 사람 모양. cloth(옷 색)는 직업 색으로 바뀐다. */
+export function makePlayerMesh(): { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial; limbs: Limbs } {
   const root = new THREE.Group();
   const cloth = new THREE.MeshStandardMaterial({ color: "#4f6a94", roughness: 0.8 });
   const skin = new THREE.MeshStandardMaterial({ color: "#d9b38c", roughness: 0.7 });
+  const leather = new THREE.MeshStandardMaterial({ color: "#4a3426", roughness: 0.9 });
+  const pants = new THREE.MeshStandardMaterial({ color: "#2e3340", roughness: 0.9 });
+  const hairM = new THREE.MeshStandardMaterial({ color: "#2a1d18", roughness: 0.9 });
   const accent = new THREE.MeshStandardMaterial({ color: "#ffb347", emissive: "#ff7a1a", emissiveIntensity: 0.8 });
+  const add = (o: THREE.Object3D) => { root.add(o); return o; };
 
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.8, 4, 10), cloth);
-  body.position.y = 0.85;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 10), skin);
-  head.position.y = 1.6;
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 6, 14), accent);
-  scarf.rotation.x = Math.PI / 2;
-  scarf.position.y = 1.36;
-  const core = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), accent);
-  core.position.set(0, 1.05, 0.36);
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.24, 0.72, 8), cloth); torso.position.y = 1.18; add(torso);
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.3, 0.36), cloth); chest.position.y = 1.42; add(chest);
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.09, 8), leather); belt.position.y = 0.88; add(belt);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.04), accent); buckle.position.set(0, 0.88, 0.25); add(buckle);
+  const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.27, 0.22, 8), pants); hips.position.y = 0.76; add(hips);
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.065, 6, 14), accent); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.58; add(scarf);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.04), accent); tail.position.set(0.1, 1.38, -0.22); tail.rotation.set(0.25, 0, 0.1); add(tail);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 10), skin); head.position.y = 1.8; add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.235, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hairM); hair.position.set(0, 1.83, -0.015); hair.rotation.x = -0.25; add(hair);
+  const fringe = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.1), hairM); fringe.position.set(0, 1.9, 0.15); add(fringe);
+  for (const x of [-1, 1]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 5), new THREE.MeshBasicMaterial({ color: "#1a1410" })); eye.position.set(x * 0.08, 1.8, 0.205); add(eye); }
+  const cape = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.95, 0.05), cloth); cape.position.set(0, 1.0, -0.26); cape.rotation.x = 0.07; add(cape);
+  for (const x of [-1, 1]) { const pad = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), leather); pad.position.set(x * 0.38, 1.54, 0); pad.scale.set(1, 0.7, 1); add(pad); }
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), accent); core.position.set(0, 1.3, 0.2); add(core);
+
+  const legL = limb([0.42, 0.4], 0.1, pants, leather, "boot"), legR = limb([0.42, 0.4], 0.1, pants, leather, "boot");
+  legL.position.set(-0.14, 0.84, 0); legR.position.set(0.14, 0.84, 0); add(legL); add(legR);
+  const armL = limb([0.32, 0.3], 0.075, cloth, skin, "hand"), armR = limb([0.32, 0.3], 0.075, cloth, skin, "hand");
+  armL.position.set(-0.42, 1.5, 0); armR.position.set(0.42, 1.5, 0); add(armL); add(armR);
 
   const sword = new THREE.Group();
-  const blade = new THREE.Mesh(
-    new THREE.BoxGeometry(0.08, 0.06, 1.1),
-    new THREE.MeshStandardMaterial({ color: "#d8dde6", metalness: 0.8, roughness: 0.3 })
-  );
-  blade.position.z = 0.65;
-  const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.06, 0.08), accent);
-  hilt.position.z = 0.1;
-  sword.add(blade, hilt);
+  const bladeM = new THREE.MeshStandardMaterial({ color: "#d8dde6", metalness: 0.8, roughness: 0.3 });
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 1.0), bladeM); blade.position.z = 0.7;
+  const tipM = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.16, 4), bladeM); tipM.position.z = 1.28; tipM.rotation.x = Math.PI / 2; tipM.scale.set(1, 1, 0.6);
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.06, 0.07), accent); guard.position.z = 0.17;
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 6), leather); grip.rotation.x = Math.PI / 2; grip.position.z = 0.05;
+  const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), accent); pommel.position.z = -0.06;
+  sword.add(blade, tipM, guard, grip, pommel);
   sword.position.set(0.45, 1.0, 0.1);
-
-  for (const o of [body, head, scarf, core, blade]) o.castShadow = true;
-  root.add(body, head, scarf, core, sword);
-  return { root, sword, cloth };
+  for (const o of [blade, guard, grip]) o.castShadow = true;
+  root.add(sword);
+  return { root, sword, cloth, limbs: { legL, legR, armL, armR } };
 }
 
 export function makeEnemyMesh(color: string, eyeColor: string, size: number, ai = "melee", id = "") {
@@ -77,7 +105,8 @@ export function makeEnemyMesh(color: string, eyeColor: string, size: number, ai 
 }
 
 /** 마을 NPC 모형: 몸 색 + 복장 스타일(hood 사제 / apron 대장장이 / cap 상인) */
-export function makeNpcMesh(color: string, style: string): THREE.Group {
+export function makeNpcMesh(color: string, style: string, id = ""): THREE.Group {
+  if (hasNpcModel(id)) { const root = buildNpc(id, color); return root; }
   const root = new THREE.Group();
   const cloth = new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
   const skin = new THREE.MeshStandardMaterial({ color: "#d9b38c", roughness: 0.7 });
