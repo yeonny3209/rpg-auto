@@ -29,7 +29,7 @@ try {
       const kind = id.split(":")[0], nid = id.split(":")[1];
       g.player.pos.set(0, 0, 40); g.player.hp = g.player.maxHp; g.playerMesh.visible = kind === "player";
       if (window.__sheet) window.__sheet.parent.remove(window.__sheet);
-      if (kind === "player") { window.__sheet = { parent: { remove() {} } }; g.player.facing = Math.PI + 0.5; g.cam.dist = 5; g.cam.height = 2.6; g.cam.yaw = 0; return; }
+      if (kind === "player") { if (nid) g.setClass(nid, false); window.__sheet = { parent: { remove() {} } }; g.player.facing = Math.PI + 0.5; g.cam.dist = 5; g.cam.height = 2.6; g.cam.yaw = 0; return; }
       const r = kind === "npc" ? g.makeNpc(nid, 0, 40) : g.makeModel(id, 0, 40); window.__sheet = r;
       r.rotation.y = Math.PI + 0.5;
       const s = r.children[0] ? 1 : 1;

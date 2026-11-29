@@ -48,7 +48,7 @@ export const AC = combatCfg.attack, HC = combatCfg.heavy, DC = combatCfg.dodge, 
 
 
 // ---------- 플레이어 ----------
-export const { root: playerMesh, sword, cloth: playerCloth, limbs: playerLimbs } = makePlayerMesh();
+export const { root: playerMesh, sword, cloth: playerCloth, limbs: playerLimbs, look: setPlayerLook } = makePlayerMesh();
 scene.add(playerMesh);
 export const playerLight = new THREE.PointLight("#ffb366", 6, 7, 1.5);
 playerLight.position.y = 1.4;
@@ -108,6 +108,7 @@ export function setClass(id: ClassId | null, fresh: boolean) {
   player.spec = validSpec(id, player.spec); // 다른 클래스로 바뀌면 전문화는 사라진다
   if (id) {
     playerCloth.color.set(classDef(id).color);
+    setPlayerLook(id);
     sword.scale.z = classDef(id).attack.rangeMul; // 단검은 짧게, 지팡이는 길게
     if (fresh && ATTR_KEYS.every((k) => player.attrs[k] === 0)) player.attrs = classStartAttrs(id);
   }

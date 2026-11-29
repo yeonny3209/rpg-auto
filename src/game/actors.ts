@@ -2,6 +2,8 @@ import { hasModel, buildModel } from "./models";
 import { hasNpcModel, buildNpc } from "./npcModels";
 import * as THREE from "three";
 
+function P<T extends THREE.Object3D>(o: T, pos: [number, number, number], rot?: [number, number, number]): T { o.position.set(...pos); if (rot) o.rotation.set(...rot); return o; }
+function Pa<T extends THREE.Object3D>(o: T, p: { position: THREE.Vector3; rotation?: THREE.Euler }): T { o.position.copy(p.position); if (p.rotation) o.rotation.copy(p.rotation); return o; }
 export interface Limbs { legL: THREE.Group; legR: THREE.Group; armL: THREE.Group; armR: THREE.Group }
 /** 다리·팔 한 쌍: 어깨/엉덩이 기준 피벗 그룹 안에 위·아래 마디와 끝(손·장화)을 넣는다 */
 function limb(len: [number, number], r: number, mat: THREE.Material, endMat: THREE.Material, end: "boot" | "hand"): THREE.Group {
@@ -17,7 +19,7 @@ function limb(len: [number, number], r: number, mat: THREE.Material, endMat: THR
 }
 
 /** 플레이어: 머리카락·망토·허리띠·장화가 있는 사람 모양. cloth(옷 색)는 직업 색으로 바뀐다. */
-export function makePlayerMesh(): { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial; limbs: Limbs } {
+export function makePlayerMesh(): { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial; limbs: Limbs; look: (id: string | null) => void } {
   const root = new THREE.Group();
   const cloth = new THREE.MeshStandardMaterial({ color: "#4f6a94", roughness: 0.8 });
   const skin = new THREE.MeshStandardMaterial({ color: "#d9b38c", roughness: 0.7 });
@@ -58,7 +60,57 @@ export function makePlayerMesh(): { root: THREE.Group; sword: THREE.Group; cloth
   sword.position.set(0.45, 1.0, 0.1);
   for (const o of [blade, guard, grip]) o.castShadow = true;
   root.add(sword);
-  return { root, sword, cloth, limbs: { legL, legR, armL, armR } };
+
+  // ---- 직업별 외형: 직업마다 장비·복장이 다르다. look(id)가 해당 직업의 부품만 보이게 한다. ----
+  const steel = new THREE.MeshStandardMaterial({ color: "#aab2c0", metalness: 0.75, roughness: 0.35 });
+  const looks: Record<string, THREE.Object3D[]> = { vanguard: [], tracker: [], igniter: [] };
+  const L = (id: string, o: THREE.Object3D, parent: THREE.Object3D = root) => { o.traverse((c) => { if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).castShadow = true; }); parent.add(o); looks[id].push(o); return o; };
+  // 선봉: 철 투구(눈가리개 틈)·흉갑·큰 어깨갑·팔의 둥근 방패
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.255, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), steel); helm.position.set(0, 1.82, 0); L("vanguard", helm);
+  L("vanguard", Pa(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.05), steel), { position: new THREE.Vector3(0, 1.78, 0.24) }));
+  L("vanguard", P(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.18, 0.4), new THREE.MeshStandardMaterial({ color: "#c0392b" })), [0, 2.1, -0.02]));
+  L("vanguard", Pa(new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.46, 0.08), steel), { position: new THREE.Vector3(0, 1.36, 0.2) }));
+  for (const x of [-1, 1]) L("vanguard", Pa(new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.55), steel), { position: new THREE.Vector3(x * 0.4, 1.6, 0) }));
+  const shield = new THREE.Group();
+  const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.06, 12), steel); sd.rotation.z = Math.PI / 2; shield.add(sd);
+  const boss = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), accent); boss.position.x = -0.05; shield.add(boss);
+  shield.position.set(-0.1, -0.5, 0.05); L("vanguard", shield, armL);
+  // 추적자: 두건·가슴 가죽띠·등의 화살통·왼손 단검·허리 주머니
+  const hood = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.5, 10), cloth); hood.position.set(0, 2.02, -0.04); hood.rotation.x = -0.15; L("tracker", hood);
+  L("tracker", Pa(new THREE.Mesh(new THREE.SphereGeometry(0.245, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.62), cloth), { position: new THREE.Vector3(0, 1.8, -0.03) }));
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.05), leather); strap.position.set(0, 1.28, 0.2); strap.rotation.z = 0.7; L("tracker", strap);
+  const quiver = new THREE.Group();
+  quiver.add(Pa(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.6, 8), leather), { position: new THREE.Vector3(0, 0, 0) }));
+  for (let i = 0; i < 4; i++) quiver.add(Pa(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.3, 0.015), accent), { position: new THREE.Vector3((i - 1.5) * 0.04, 0.4, 0) }));
+  quiver.position.set(0.12, 1.35, -0.34); quiver.rotation.z = 0.3; L("tracker", quiver);
+  const dag = new THREE.Group();
+  dag.add(Pa(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.42), bladeM), { position: new THREE.Vector3(0, 0, 0.3) }));
+  dag.add(Pa(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.14, 6), leather), { position: new THREE.Vector3(0, 0, 0), rotation: new THREE.Euler(Math.PI / 2, 0, 0) }));
+  dag.position.set(0, -0.62, 0.05); dag.rotation.x = 0.5; L("tracker", dag, armL);
+  L("tracker", Pa(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.12), leather), { position: new THREE.Vector3(-0.27, 0.82, 0.1) }));
+  // 점화술사: 챙 있는 뾰족 모자·불씨 구슬이 달린 지팡이(칼 대신)·긴 소매 자락·어깨 위 떠도는 불씨
+  const hat = new THREE.Group();
+  hat.add(Pa(new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.42, 0.04, 14), cloth), { position: new THREE.Vector3(0, 0, 0) }));
+  hat.add(Pa(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.62, 10), cloth), { position: new THREE.Vector3(0, 0.33, 0), rotation: new THREE.Euler(-0.12, 0, 0.1) }));
+  hat.add(Pa(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.025, 4, 14), accent), { position: new THREE.Vector3(0, 0.07, 0), rotation: new THREE.Euler(Math.PI / 2, 0, 0) }));
+  hat.position.set(0, 1.96, 0); L("igniter", hat);
+  for (const x of [-1, 1]) L("igniter", Pa(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.45, 6), cloth), { position: new THREE.Vector3(x * 0.42, 1.0, 0.02), rotation: new THREE.Euler(Math.PI, 0, 0) }));
+  L("igniter", Pa(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 0.7, 10), cloth), { position: new THREE.Vector3(0, 0.62, 0) }));
+  const staff = new THREE.Group();
+  staff.add(Pa(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.5, 6), leather), { position: new THREE.Vector3(0, 0, 0.65), rotation: new THREE.Euler(Math.PI / 2, 0, 0) }));
+  { const orb = Pa(new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), accent), { position: new THREE.Vector3(0, 0, 1.45) }); orb.scale.z = 0.74; staff.add(orb); } // 점화술사는 sword.scale.z=1.35라 구슬이 눌리지 않게 보정
+  for (let i = 0; i < 3; i++) { const a = i * 2.1; staff.add(Pa(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.2, 4), leather), { position: new THREE.Vector3(Math.cos(a) * 0.1, Math.sin(a) * 0.1, 1.33), rotation: new THREE.Euler(Math.PI / 2 - Math.cos(a) * 0.5, 0, 0) })); }
+  L("igniter", staff, sword);
+  const swordParts = [blade, tipM, guard, grip, pommel];
+  const look = (id: string | null) => {
+    for (const k of Object.keys(looks)) for (const o of looks[k]) o.visible = k === id;
+    for (const o of swordParts) o.visible = id !== "igniter";
+    hair.visible = id !== "tracker" && id !== "vanguard" && id !== "igniter" ? true : id === "igniter";
+    fringe.visible = id === null || id === "igniter";
+    scarf.visible = id !== "vanguard";
+  };
+  look(null);
+  return { root, sword, cloth, limbs: { legL, legR, armL, armR }, look };
 }
 
 export function makeEnemyMesh(color: string, eyeColor: string, size: number, ai = "melee", id = "") {
