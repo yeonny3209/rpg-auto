@@ -127,3 +127,21 @@ describe("지역 4(얼어붙은 성채) 난이도", () => {
     expect(kills).toBeLessThan(200);
   });
 });
+
+describe("지역 5(재의 심연) 난이도", () => {
+  const ABYSS = ["cinderRevenant", "ashSeer", "abyssWarden"];
+  it("레벨 26 기준 일반 적 처치가 120초를 넘지 않고, 최종 보스는 레벨 31에서 평타만으로 15분 안에 잡힌다", () => {
+    const rows = ABYSS.map((k) => ({ k, t: CLASS_IDS.map((id) => Math.round(secondsToKill(id, 26, E[k]))) }));
+    const boss = CLASS_IDS.map((id) => Math.round(secondsToKill(id, 31, E.ashLord)));
+    console.log("abyss ttk:", JSON.stringify({ rows, boss }));
+    for (const r of rows) for (const t of r.t) expect(t).toBeLessThan(120);
+    for (const t of boss) expect(t).toBeLessThan(900);
+  });
+  it("심연 적 한 마리가 주는 경험치로 레벨 26→27에 20~250마리가 필요하다", () => {
+    const w = ABYSS.map((k) => E[k].spawnWeight), sum = w.reduce((a, b) => a + b, 0);
+    const kills = expToNext(26) / ABYSS.reduce((s, k, i) => s + E[k].exp * (w[i] / sum), 0);
+    console.log("abyss kills per level 26:", Math.round(kills));
+    expect(kills).toBeGreaterThan(20);
+    expect(kills).toBeLessThan(250);
+  });
+});

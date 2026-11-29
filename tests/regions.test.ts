@@ -65,7 +65,7 @@ describe("권장 레벨 위험도", () => {
 describe("지역 3 유리 사막", () => {
   it("숲과 사막을 잇는 통로가 있고 양쪽이 이어진다", async () => {
     const { BRIDGES } = await import("../src/logic/regions");
-    expect(BRIDGES).toHaveLength(3);
+    expect(BRIDGES).toHaveLength(4);
     const f = regionById("sunkenForest"), d = regionById("glassDesert");
     expect(walkable((f.x + d.x) / 2, 0)).toBe(true);
     expect(walkable((f.x + d.x) / 2, 7.5)).toBe(true);
@@ -116,5 +116,23 @@ describe("지역 4 얼어붙은 성채", () => {
     const lv = (r: string) => Math.min(...regionById(r).enemies.map((id) => (enemies as any)[id].level));
     expect(lv("frozenCitadel")).toBeGreaterThan(Math.max(...regionById("glassDesert").enemies.map((id) => (enemies as any)[id].level)));
     expect(regionAt(320, -84).id).toBe("frozenCitadel");
+  });
+});
+
+describe("지역 5 재의 심연", () => {
+  it("성채 북쪽 통로로 이어지고 서버 좌표 한계 안에 있다", async () => {
+    const { BRIDGES } = await import("../src/logic/regions");
+    const c = regionById("frozenCitadel"), a = regionById("ashAbyss");
+    expect(BRIDGES.some((b) => b.from === "frozenCitadel" && b.to === "ashAbyss")).toBe(true);
+    expect(walkable((c.x + a.x) / 2, (c.z + a.z) / 2)).toBe(true);
+    expect(Math.abs(a.x) + a.r).toBeLessThanOrEqual(400);
+    expect(Math.abs(a.z) + a.r).toBeLessThanOrEqual(400);
+    expect(regionAt(320, -229).id).not.toBe("frozenCitadel");
+    expect(regionAt(322, -272).id).toBe("ashAbyss");
+  });
+  it("심연 적은 성채 적보다 강하고 스태미나 회복 페널티가 있다", () => {
+    const lv = (r: string) => Math.min(...regionById(r).enemies.map((id) => (enemies as any)[id].level));
+    expect(lv("ashAbyss")).toBeGreaterThan(Math.max(...regionById("frozenCitadel").enemies.map((id) => (enemies as any)[id].level)));
+    expect(regionById("ashAbyss").trait?.staminaRegen).toBeLessThan(1);
   });
 });

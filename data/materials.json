@@ -70,5 +70,19 @@
     "max": 10,
     "price": 0,
     "desc": "서리 성주가 남기는 얼지 않는 핵. 최상급 장비 제작 재료"
+  },
+  "abyssAsh": {
+    "name": "심연의 재",
+    "type": "material",
+    "max": 99,
+    "price": 24,
+    "desc": "재의 심연에서만 쌓이는 검붉은 재. 심연 단조 재료"
+  },
+  "emberHeart": {
+    "name": "군주의 불씨",
+    "type": "material",
+    "max": 10,
+    "price": 0,
+    "desc": "재의 군주 안에서 마지막까지 타던 불씨. 최상급 장비 재료"
   }
 }

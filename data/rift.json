@@ -52,6 +52,16 @@
         "frostKnight"
       ],
       "boss": "frozenLord"
+    },
+    {
+      "id": "abyss",
+      "name": "심연 균열",
+      "pool": [
+        "cinderRevenant",
+        "ashSeer",
+        "abyssWarden"
+      ],
+      "boss": "ashLord"
     }
   ],
   "roomKinds": {

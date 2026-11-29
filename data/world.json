@@ -82,6 +82,21 @@
       "z": -122,
       "litAtStart": false,
       "major": true
+    },
+    {
+      "id": "abyssGate",
+      "name": "심연 관문 봉화",
+      "x": 320,
+      "z": -229,
+      "litAtStart": false
+    },
+    {
+      "id": "abyssShrine",
+      "name": "심연의 제단 봉화",
+      "x": 322,
+      "z": -272,
+      "litAtStart": false,
+      "major": true
     }
   ],
   "beacon": {

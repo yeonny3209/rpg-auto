@@ -175,6 +175,42 @@
       "goldPer": 46,
       "expPer": 40,
       "minLevel": 18
+    },
+    {
+      "id": "huntRevenant",
+      "type": "kill",
+      "target": "cinderRevenant",
+      "name": "재의 망령 소탕",
+      "text": "재의 망령 {goal}마리 처치",
+      "base": 5,
+      "perLevel": 0.3,
+      "goldPer": 58,
+      "expPer": 100,
+      "minLevel": 24
+    },
+    {
+      "id": "huntSeer",
+      "type": "kill",
+      "target": "ashSeer",
+      "name": "잔불 예언자 사냥",
+      "text": "잔불 예언자 {goal}마리 처치",
+      "base": 4,
+      "perLevel": 0.25,
+      "goldPer": 66,
+      "expPer": 112,
+      "minLevel": 24
+    },
+    {
+      "id": "gatherAbyss",
+      "type": "collect",
+      "target": "abyssAsh",
+      "name": "심연의 재 납품",
+      "text": "심연의 재 {goal}개 납품",
+      "base": 4,
+      "perLevel": 0.3,
+      "goldPer": 74,
+      "expPer": 70,
+      "minLevel": 24
     }
   ],
   "goldLevelMul": 0.08,

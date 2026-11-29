@@ -621,6 +621,111 @@
         "progress": "성주는 얼음 파편을 흩뿌리고, 땅을 내려치고, 화가 나면 돌진을 거듭한다네. 얼음 기둥 사이로 움직이게.",
         "done": "성에도 불이 돌아왔군. 하지만 더 깊은 곳, 재의 심연에서 이 모든 잿불이 시작됐다네. 아직 끝이 아니야."
       }
+    },
+    {
+      "id": "main15",
+      "chapter": "5장 · 재의 심연",
+      "name": "더 깊은 곳으로",
+      "giver": "priest",
+      "turnIn": "priest",
+      "requires": [
+        "main14"
+      ],
+      "objectives": [
+        {
+          "type": "beacon",
+          "target": "abyssGate",
+          "count": 1,
+          "label": "심연 관문 봉화 점화"
+        }
+      ],
+      "rewards": {
+        "exp": 9800,
+        "gold": 3200
+      },
+      "text": {
+        "offer": "성채 북쪽 끝에 땅이 갈라진 곳이 있네. 재의 심연이라 부르지. 모든 잿불이 거기서 시작됐어. 관문에 불을 밝혀 길을 확인해 주게.",
+        "progress": "성채 북쪽 통로 끝에 심연 관문이 있다네. 그곳에선 숨이 가빠지니 스태미나를 아껴 쓰게.",
+        "done": "관문이 밝혀졌군. 아래에서 올라오는 열기가 느껴지는가? 이제 돌아갈 곳은 없네."
+      }
+    },
+    {
+      "id": "main16",
+      "chapter": "5장 · 재의 심연",
+      "name": "재의 파수",
+      "giver": "smith",
+      "turnIn": "smith",
+      "requires": [
+        "main15"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "cinderRevenant",
+          "count": 5,
+          "label": "재의 망령 5마리 처치"
+        },
+        {
+          "type": "kill",
+          "target": "ashSeer",
+          "count": 4,
+          "label": "잔불 예언자 4마리 처치"
+        },
+        {
+          "type": "kill",
+          "target": "abyssWarden",
+          "count": 2,
+          "label": "심연 파수꾼 2마리 처치"
+        }
+      ],
+      "rewards": {
+        "exp": 12000,
+        "gold": 3800,
+        "item": {
+          "rarity": "legendary"
+        }
+      },
+      "text": {
+        "offer": "심연에 사는 것들은 한때 사람이었다더군. 망령은 빠르고, 예언자는 불을 던지고, 파수꾼은 문처럼 버티지. 재를 모아 오게. 마지막 장비를 만들어 주겠네.",
+        "progress": "파수꾼의 돌진은 방패로도 못 막아. 옆으로 빠지게. 예언자는 먼저 끊어 두는 게 좋고.",
+        "done": "이 재 좀 보게. 식은 줄 알았는데 아직 따뜻해. 곧 그 군주와 마주할 텐데, 준비는 됐나?"
+      }
+    },
+    {
+      "id": "main17",
+      "chapter": "5장 · 재의 심연",
+      "name": "재의 군주",
+      "giver": "priest",
+      "turnIn": "priest",
+      "requires": [
+        "main16"
+      ],
+      "objectives": [
+        {
+          "type": "beacon",
+          "target": "abyssShrine",
+          "count": 1,
+          "label": "심연의 제단 봉화 점화"
+        },
+        {
+          "type": "kill",
+          "target": "ashLord",
+          "count": 1,
+          "label": "재의 군주 처치"
+        }
+      ],
+      "rewards": {
+        "exp": 16000,
+        "gold": 6000,
+        "item": {
+          "rarity": "legendary"
+        }
+      },
+      "text": {
+        "offer": "심연 한가운데 제단의 대봉화를 밝히고, 그곳의 재의 군주를 쓰러뜨려 주게. 이 땅을 잿더미로 만든 불의 주인이네. 이게 마지막 부탁일세.",
+        "progress": "군주는 모든 패턴이 이전 보스들의 연장이면서 더 빠르고 더 아프다네. 얼음의 성주를 이긴 자네라면 할 수 있어.",
+        "done": "…불이 돌아왔네. 정말 끝났군. 고맙네, 불을 지키는 자여."
+      }
     }
   ]
 }

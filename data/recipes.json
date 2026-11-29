@@ -261,5 +261,59 @@
         "rarity": "legendary"
       }
     }
+  },
+  {
+    "id": "abyssWeapon",
+    "name": "심연 단조 무기 (전설)",
+    "needs": {
+      "abyssAsh": 10,
+      "emberCore": 3
+    },
+    "gold": 1200,
+    "gives": {
+      "item": {
+        "kinds": [
+          "weapon"
+        ],
+        "rarity": "legendary"
+      }
+    }
+  },
+  {
+    "id": "abyssArmor",
+    "name": "심연 단조 방어구 (전설)",
+    "needs": {
+      "abyssAsh": 8,
+      "emberCore": 3
+    },
+    "gold": 1100,
+    "gives": {
+      "item": {
+        "kinds": [
+          "head",
+          "body",
+          "hands",
+          "feet"
+        ],
+        "rarity": "legendary"
+      }
+    }
+  },
+  {
+    "id": "lordBrand",
+    "name": "군주의 낙인 반지 (전설)",
+    "needs": {
+      "abyssAsh": 12,
+      "emberHeart": 1
+    },
+    "gold": 2200,
+    "gives": {
+      "item": {
+        "kinds": [
+          "ring"
+        ],
+        "rarity": "legendary"
+      }
+    }
   }
 ]

@@ -14,8 +14,9 @@ describe("NG+ 회차", () => {
   });
   it("시작 조건: 메인 마지막 퀘스트 완료 + 최대 회차 미만", () => {
     expect(canStartNg([], 0)).toBe(false);
-    expect(canStartNg(["main11"], 0)).toBe(true);
-    expect(canStartNg(["main11"], NG.max)).toBe(false);
+    expect(canStartNg(["main11"], 0)).toBe(false); // 엔딩(main17) 전에는 새 회차 불가
+    expect(canStartNg(["main17"], 0)).toBe(true);
+    expect(canStartNg(["main17"], NG.max)).toBe(false);
     expect(clampNg(-3)).toBe(0); expect(clampNg("x")).toBe(0); expect(clampNg(2.9)).toBe(2);
   });
   it("회차가 오르면 전설 비율이 커진다", () => {

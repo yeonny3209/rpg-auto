@@ -95,6 +95,32 @@
       "relief": 2.0
     },
     {
+      "id": "ashAbyss",
+      "name": "재의 심연",
+      "x": 320,
+      "z": -300,
+      "r": 58,
+      "enemies": [
+        "cinderRevenant",
+        "ashSeer",
+        "abyssWarden"
+      ],
+      "count": 12,
+      "ground": [
+        "#2b1d1f",
+        "#3d2a2a",
+        "#5a3a2f"
+      ],
+      "fog": "#241014",
+      "recommendedLevel": 24,
+      "trait": {
+        "name": "재의 압박",
+        "desc": "스태미나 회복 -15%",
+        "staminaRegen": 0.85
+      },
+      "relief": 2.4
+    },
+    {
       "id": "emberRift",
       "name": "재의 균열",
       "x": -250,
@@ -126,6 +152,11 @@
     {
       "from": "glassDesert",
       "to": "frozenCitadel",
+      "halfWidth": 8
+    },
+    {
+      "from": "frozenCitadel",
+      "to": "ashAbyss",
       "halfWidth": 8
     }
   ]

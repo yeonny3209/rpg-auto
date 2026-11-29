@@ -254,5 +254,59 @@
         "mul": 0.9
       }
     }
+  },
+  "ashLord": {
+    "home": {
+      "x": 316,
+      "z": -334
+    },
+    "leash": 40,
+    "respawnSec": 420,
+    "phase2At": 0.5,
+    "guaranteedRarity": "epic",
+    "cooldown": {
+      "1": 1.3,
+      "2": 0.7
+    },
+    "patterns": {
+      "charge": {
+        "weight": 3,
+        "windup": {
+          "1": 0.85,
+          "2": 0.6
+        },
+        "count": {
+          "1": 1,
+          "2": 3
+        },
+        "mul": 1.5
+      },
+      "slam": {
+        "weight": 3,
+        "windup": {
+          "1": 0.95,
+          "2": 0.75
+        },
+        "radius": {
+          "1": 5.2,
+          "2": 7.2
+        },
+        "mul": 1.7,
+        "poise": 0
+      },
+      "spit": {
+        "weight": 2,
+        "windup": {
+          "1": 0.75,
+          "2": 0.55
+        },
+        "count": {
+          "1": 6,
+          "2": 10
+        },
+        "spread": 0.5,
+        "mul": 0.9
+      }
+    }
   }
 }

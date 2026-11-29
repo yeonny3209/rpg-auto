@@ -30,7 +30,7 @@ export function generateRift(seed: number, tier: number, heats: string[] = []): 
   const cm = heatMods(heats).countMul;
   const r = rngOf(seed * 31 + tier);
   // 1~10단계는 초원, 이후 숲·사막·성채가 섞인다 (단계가 높을수록 센 테마 확률↑)
-  const maxTheme = tier < 10 ? 0 : tier < 25 ? 1 : tier < 40 ? 2 : 3;
+  const maxTheme = tier < 10 ? 0 : tier < 25 ? 1 : tier < 40 ? 2 : tier < 55 ? 3 : 4;
   const theme = cfg.themes[Math.floor(r() * (maxTheme + 1))];
   const kinds = Object.keys(cfg.roomKinds);
   const rooms: RiftRoom[] = [];

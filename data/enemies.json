@@ -510,5 +510,129 @@
       "frostShard": 1.0,
       "lordCore": 1.0
     }
+  },
+  "cinderRevenant": {
+    "name": "재의 망령",
+    "ai": "melee",
+    "spawnWeight": 6,
+    "level": 24,
+    "hp": 330,
+    "atk": 62,
+    "def": 18,
+    "exp": 100,
+    "gold": [
+      28,
+      52
+    ],
+    "poise": 90,
+    "moveSpeed": 4.4,
+    "aggroRange": 13,
+    "attackRange": 1.9,
+    "attackCooldown": 1.0,
+    "windup": 0.34,
+    "recover": 0.4,
+    "color": "#5a4546",
+    "eyeColor": "#ff7a3a",
+    "size": 1.0,
+    "dropChance": 0.4,
+    "embers": 34,
+    "matDrops": {
+      "abyssAsh": 0.35
+    }
+  },
+  "ashSeer": {
+    "name": "잔불 예언자",
+    "ai": "ranged",
+    "spawnWeight": 4,
+    "level": 25,
+    "hp": 230,
+    "atk": 78,
+    "def": 14,
+    "exp": 115,
+    "gold": [
+      30,
+      56
+    ],
+    "poise": 60,
+    "moveSpeed": 2.4,
+    "aggroRange": 17,
+    "attackRange": 14,
+    "preferredRange": 11,
+    "attackCooldown": 1.8,
+    "windup": 0.65,
+    "recover": 0.45,
+    "projectileSpeed": 12,
+    "color": "#6b3f48",
+    "eyeColor": "#ffb04a",
+    "size": 0.85,
+    "dropChance": 0.45,
+    "embers": 40,
+    "matDrops": {
+      "abyssAsh": 0.4
+    }
+  },
+  "abyssWarden": {
+    "name": "심연 파수꾼",
+    "ai": "charger",
+    "spawnWeight": 2,
+    "level": 27,
+    "hp": 780,
+    "atk": 96,
+    "def": 34,
+    "exp": 205,
+    "gold": [
+      44,
+      88
+    ],
+    "poise": 240,
+    "moveSpeed": 2.3,
+    "aggroRange": 13,
+    "attackRange": 10,
+    "attackCooldown": 2.8,
+    "windup": 0.75,
+    "recover": 1.1,
+    "chargeSpeed": 17,
+    "chargeTime": 0.75,
+    "color": "#3a2a30",
+    "eyeColor": "#ff5a2a",
+    "size": 1.5,
+    "dropChance": 0.75,
+    "embers": 95,
+    "matDrops": {
+      "abyssAsh": 0.6
+    }
+  },
+  "ashLord": {
+    "name": "재의 군주",
+    "ai": "boss",
+    "spawnWeight": 0,
+    "level": 32,
+    "hp": 9800,
+    "atk": 98,
+    "def": 42,
+    "exp": 7200,
+    "gold": [
+      1200,
+      1800
+    ],
+    "poise": 1400,
+    "moveSpeed": 3.5,
+    "aggroRange": 20,
+    "attackRange": 5.5,
+    "attackCooldown": 1.25,
+    "windup": 0.8,
+    "recover": 0.8,
+    "color": "#4a2e32",
+    "eyeColor": "#ffd070",
+    "size": 3.0,
+    "dropChance": 1,
+    "embers": 2200,
+    "projectileSpeed": 14,
+    "chargeSpeed": 19,
+    "chargeTime": 0.7,
+    "matDrops": {
+      "abyssAsh": 1.0,
+      "emberHeart": 1.0
+    }
   }
 }

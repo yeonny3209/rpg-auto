@@ -23,7 +23,7 @@ describe("퀘스트 데이터 무결성", () => {
   });
   it("선행 퀘스트가 순환하지 않는다(모두 시작→완료 가능)", () => {
     let qs: QuestState = emptyQuests();
-    for (let guard = 0; guard < 20; guard++) {
+    for (let guard = 0; guard < 60; guard++) {
       const q = QUESTS.find((x) => isAvailable(qs, x));
       if (!q) break;
       qs = { active: {}, done: [...qs.done, q.id] };
