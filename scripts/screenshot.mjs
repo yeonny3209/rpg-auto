@@ -629,6 +629,10 @@ try {
   await shot(page, "42-ng-hud.png");
   console.log("ng:", JSON.stringify({ ngBtn, ...ngOut }));
   await page.evaluate(() => { const g = window.__game; g.player.ng = 0; });
+  // 마을 소품(대장간·천막·사당·초소·균열 틈) 전경
+  await page.evaluate(() => { const g = window.__game; g.player.pos.set(0, 0, 1); g.player.hp = g.player.maxHp; g.cam.yaw = 0; g.cam.dist = 21; g.cam.height = 17; });
+  await page.waitForTimeout(1800);
+  await shot(page, "44-village.png");
 
   const state = await page.evaluate(() => {
     const g = window.__game, p = g.player;

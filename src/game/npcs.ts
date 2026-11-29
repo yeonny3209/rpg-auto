@@ -42,6 +42,10 @@ export function updateNpcs(dt: number, t: number) {
       n.marker.position.set(n.pos.x, n.pos.y + 2.75 + Math.sin(t * 3 + n.pos.x) * 0.12, n.pos.z);
       n.marker.rotation.y += dt * 2;
     }
+    // 숨쉬기: 가슴이 아주 조금 오르내리고 몸이 살짝 흔들린다(NPC마다 박자가 다르다)
+    const br = Math.sin(t * 1.8 + n.pos.x * 1.7);
+    n.root.scale.y = 1 + br * 0.008;
+    n.root.scale.x = n.root.scale.z = 1 - br * 0.004;
     // 가까워지면 플레이어 쪽으로 천천히 몸을 돌린다
     const to = player.pos.clone().sub(n.pos).setY(0);
     if (to.lengthSq() < 7 * 7 && !player.dead) {

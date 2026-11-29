@@ -7,6 +7,7 @@ import wdata from "../../data/world.json";
 import { buildForestDecor } from "./forestDecor";
 import { buildDesertDecor } from "./desertDecor";
 import { buildRiftDecor } from "./riftDecor";
+import { buildVillage } from "./village";
 
 /** 결정론적 난수 (월드 배치 재현용) */
 export function mulberry32(seed: number) {
@@ -99,6 +100,8 @@ export function buildWorld(scene: THREE.Scene): World {
   const treeCount = 70;
   const fTrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.34, 1, 6).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: "#4a3a2c", roughness: 1, flatShading: true }), treeCount);
   const fCrown = new THREE.InstancedMesh(new THREE.ConeGeometry(1.1, 3.2, 7).translate(0, 1.6, 0), new THREE.MeshStandardMaterial({ color: "#25402f", roughness: 1, flatShading: true }), treeCount);
+  const fCrown2 = new THREE.InstancedMesh(new THREE.ConeGeometry(0.8, 2.4, 7).translate(0, 1.2, 0), new THREE.MeshStandardMaterial({ color: "#2d4d38", roughness: 1, flatShading: true }), treeCount);
+  const fCrown3 = new THREE.InstancedMesh(new THREE.ConeGeometry(0.5, 1.7, 7).translate(0, 0.85, 0), new THREE.MeshStandardMaterial({ color: "#35593f", roughness: 1, flatShading: true }), treeCount);
   let placed = 0;
   for (let tries = 0; placed < treeCount && tries < treeCount * 30; tries++) {
     const pt = pointInRegion(forest, frng, 8, 3);
@@ -106,17 +109,21 @@ export function buildWorld(scene: THREE.Scene): World {
     const h = 3 + frng() * 2.5, y = heightAt(pt.x, pt.z), k = 0.8 + frng() * 0.6;
     fTrunk.setMatrixAt(placed, m.compose(p.set(pt.x, y, pt.z), q.identity(), s.set(1, h, 1)));
     fCrown.setMatrixAt(placed, m.compose(p.set(pt.x, y + h * 0.7, pt.z), q.identity(), s.set(k, k * 0.9, k)));
+    fCrown2.setMatrixAt(placed, m.compose(p.set(pt.x, y + h * 0.7 + 1.9 * k, pt.z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.6), s.set(k, k * 0.9, k)));
+    fCrown3.setMatrixAt(placed, m.compose(p.set(pt.x, y + h * 0.7 + 3.4 * k, pt.z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), 1.2), s.set(k, k * 0.9, k)));
+    q.identity();
     obstacles.push({ x: pt.x, z: pt.z, r: 0.45 });
     placed++;
   }
-  fTrunk.count = fCrown.count = placed;
-  fTrunk.castShadow = fCrown.castShadow = true;
-  scene.add(fTrunk, fCrown);
+  fTrunk.count = fCrown.count = fCrown2.count = fCrown3.count = placed;
+  fTrunk.castShadow = fCrown.castShadow = fCrown2.castShadow = fCrown3.castShadow = true;
+  scene.add(fTrunk, fCrown, fCrown2, fCrown3);
 
   buildForestDecor(scene, obstacles, clearR);
   const dRg = regionById("glassDesert");
   buildDesertDecor(scene, obstacles, (x, z) => clearR(x, z) || Math.hypot(x - (dRg.x - dRg.r), z) < 10);
   buildRiftDecor(scene, obstacles);
+  buildVillage(scene, obstacles);
 
   // 바위와 폐허 기둥
   const rockMat = new THREE.MeshStandardMaterial({ color: "#6b6f75", roughness: 0.95, flatShading: true });

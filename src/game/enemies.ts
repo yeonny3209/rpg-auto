@@ -508,6 +508,17 @@ export function updateEnemies(dt: number) {
     m.root.rotation.y = yaw;
     m.root.position.set(e.pos.x, e.pos.y + (e.state === "chase" ? Math.abs(Math.sin(e.t * 10)) * 0.08 : 0), e.pos.z);
 
+    // 이동 연출: 실제 속도에 따라 좌우로 뒤뚱거리고 앞으로 기운다(서 있으면 제자리)
+    const ex = e as Enemy & { lx?: number; lz?: number; ph?: number };
+    const spd = ex.lx === undefined ? 0 : Math.hypot(e.pos.x - ex.lx, e.pos.z - (ex.lz ?? 0)) / Math.max(dt, 1e-3);
+    ex.lx = e.pos.x; ex.lz = e.pos.z;
+    const mv = Math.min(1, spd / 4);
+    ex.ph = (ex.ph ?? 0) + dt * (4 + Math.min(spd, 14) * 1.2);
+    if (!e.boss || e.state === "chase" || e.state === "wander") {
+      m.body.rotation.z = THREE.MathUtils.lerp(m.body.rotation.z, Math.sin(ex.ph) * 0.09 * mv, Math.min(1, dt * 12));
+      m.body.rotation.x = THREE.MathUtils.lerp(m.body.rotation.x, Math.min(0.2, spd * 0.018), Math.min(1, dt * 8));
+    }
+
     // 머리 위 HP 바 (피해를 입었을 때만)
     const hb = e.hpBar;
     hb.visible = e.hp < e.def.hp && !e.boss;

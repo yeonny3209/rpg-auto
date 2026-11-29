@@ -1,0 +1,85 @@
+// 마을 소품: NPC마다 자기 자리(대장간·천막·사당·깃발·균열 틈)를 손으로 만든다. 충돌 원을 함께 등록한다.
+import * as THREE from "three";
+import type { Circle } from "../logic/collision";
+import { heightAt } from "../logic/terrain";
+
+type V = [number, number, number];
+const std = (color: string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, flatShading: true, ...o });
+const glow = (color: string, k = 1.4) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: k });
+function M(g: THREE.BufferGeometry, m: THREE.Material, p: V, s: V = [1, 1, 1], r: V = [0, 0, 0]) { const o = new THREE.Mesh(g, m); o.position.set(...p); o.scale.set(...s); o.rotation.set(...r); o.castShadow = o.receiveShadow = true; return o; }
+const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
+const cyl = (a: number, b: number, h: number, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
+const wood = std("#5a3d22"), plank = std("#7a5a36"), stone = std("#6b6f75"), dark = std("#2a2a30"), cloth = (c: string) => std(c, { side: THREE.DoubleSide });
+
+function place(scene: THREE.Scene, x: number, z: number, rotY: number, g: THREE.Group) { g.position.set(x, heightAt(x, z), z); g.rotation.y = rotY; scene.add(g); return g; }
+
+/** 대장간: 돌 화덕(불씨 + 굴뚝) + 모루 + 풀무 + 무기 걸이 + 기둥 셋 달린 차양 */
+function smithy(): THREE.Group {
+  const g = new THREE.Group(), coal = glow("#ff6a1a", 1.6);
+  g.add(M(box(1.5, 1.1, 1.1), stone, [0, 0.55, -0.9]));
+  g.add(M(box(1.1, 0.12, 0.7), coal, [0, 1.12, -0.85]));
+  g.add(M(box(0.55, 1.8, 0.55), stone, [0.35, 1.9, -1.1]));
+  g.add(M(box(0.7, 0.2, 0.7), stone, [0.35, 2.85, -1.1]));
+  g.add(M(box(0.8, 0.45, 0.5), std("#4a3326"), [-1.25, 0.6, -0.9])); g.add(M(new THREE.ConeGeometry(0.28, 0.5, 4), std("#3a2a20"), [-1.25, 0.6, -0.55], [1, 1, 1], [Math.PI / 2, 0, 0]));
+  g.add(M(box(0.34, 0.5, 0.34), wood, [0.2, 0.25, 0.7])); g.add(M(box(0.8, 0.18, 0.3), std("#555a63", { metalness: 0.6 }), [0.2, 0.58, 0.7])); g.add(M(new THREE.ConeGeometry(0.14, 0.34, 4), std("#555a63", { metalness: 0.6 }), [0.78, 0.58, 0.7], [1, 1, 1], [0, 0, -Math.PI / 2]));
+  g.add(M(cyl(0.3, 0.26, 0.4, 8), std("#3a3f48"), [-0.6, 0.2, 0.7])); // 담금질 통
+  g.add(M(box(0.06, 1.2, 0.06), wood, [1.3, 0.6, 0.5])); g.add(M(box(0.06, 1.2, 0.06), wood, [1.3, 0.6, 1.1])); g.add(M(box(0.06, 0.06, 0.7), wood, [1.3, 1.15, 0.8]));
+  for (let i = 0; i < 3; i++) g.add(M(box(0.04, 0.5 + i * 0.1, 0.03), std("#aab2c0", { metalness: 0.7 }), [1.3, 0.85, 0.6 + i * 0.2]));
+  for (const x of [-1.5, 1.5]) g.add(M(cyl(0.07, 0.08, 2.2, 6), wood, [x, 1.1, 1.3]));
+  g.add(M(box(3.3, 0.08, 1.8), cloth("#6b4a30"), [0, 2.25, 0.55], [1, 1, 1], [0.18, 0, 0]));
+  return g;
+}
+/** 상인 천막: 줄무늬 차양 + 진열대 + 상자·통·자루 */
+function stall(): THREE.Group {
+  const g = new THREE.Group();
+  for (const x of [-1.6, 1.6]) for (const z of [-0.8, 0.8]) g.add(M(cyl(0.06, 0.07, 2.3, 6), wood, [x, 1.15, z]));
+  for (let i = 0; i < 6; i++) g.add(M(box(0.55, 0.05, 2.0), cloth(i % 2 ? "#c46a3a" : "#e8dcc0"), [-1.4 + i * 0.56, 2.35 - Math.abs(i - 2.5) * 0.04, 0], [1, 1, 1], [0.12, 0, 0]));
+  g.add(M(box(3.2, 0.9, 0.8), plank, [0, 0.45, 0.25]));
+  g.add(M(box(3.3, 0.08, 0.9), std("#8a6a40"), [0, 0.94, 0.25]));
+  for (let i = 0; i < 4; i++) g.add(M(new THREE.SphereGeometry(0.14, 8, 6), std(["#c0392b", "#d4a22a", "#4a7a6a", "#8a5aa0"][i]), [-1.1 + i * 0.7, 1.1, 0.25]));
+  g.add(M(box(0.12, 0.22, 0.12), glow("#ffcf70", 1.1), [1.35, 1.08, 0.1]));
+  g.add(M(box(0.7, 0.6, 0.6), plank, [-2.2, 0.3, 0.7])); g.add(M(box(0.6, 0.5, 0.55), plank, [-2.25, 0.85, 0.7], [1, 1, 1], [0, 0.3, 0]));
+  g.add(M(cyl(0.34, 0.34, 0.75, 10), wood, [2.3, 0.38, 0.6])); g.add(M(new THREE.TorusGeometry(0.34, 0.025, 4, 12), dark, [2.3, 0.5, 0.6], [1, 1, 1], [Math.PI / 2, 0, 0]));
+  g.add(M(new THREE.SphereGeometry(0.3, 8, 6), std("#c9b27a"), [2.0, 0.28, 1.1], [1, 0.9, 1]));
+  return g;
+}
+/** 사제 사당: 돌 아치 + 불 켜진 등 + 제단 + 작은 석상 */
+function shrine(): THREE.Group {
+  const g = new THREE.Group(), trim = std("#c9a24a", { metalness: 0.4 });
+  for (const x of [-1, 1]) { g.add(M(box(0.4, 2.6, 0.4), stone, [x * 1.1, 1.3, 0])); g.add(M(box(0.55, 0.2, 0.55), stone, [x * 1.1, 0.1, 0])); }
+  g.add(M(box(2.9, 0.4, 0.5), stone, [0, 2.75, 0])); g.add(M(box(3.2, 0.14, 0.7), stone, [0, 3.0, 0]));
+  g.add(M(new THREE.OctahedronGeometry(0.22, 0), glow("#ffcf70", 1.8), [0, 2.1, 0.05]));
+  g.add(M(cyl(0.01, 0.01, 0.6, 4), dark, [0, 2.4, 0.05]));
+  g.add(M(box(1.4, 0.5, 0.8), stone, [0, 0.25, 0.9])); g.add(M(box(1.5, 0.08, 0.9), trim, [0, 0.54, 0.9]));
+  g.add(M(box(0.12, 0.3, 0.12), glow("#ffb347", 1.5), [-0.4, 0.73, 0.9])); g.add(M(box(0.12, 0.3, 0.12), glow("#ffb347", 1.5), [0.4, 0.73, 0.9]));
+  return g;
+}
+/** 경비 초소: 깃발 기둥 + 무기 걸이 + 모래주머니 */
+function guardPost(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(M(cyl(0.07, 0.09, 4, 6), wood, [0, 2, 0]));
+  g.add(M(box(1.2, 0.8, 0.04), cloth("#a83a2a"), [0.65, 3.4, 0], [1, 1, 1], [0, 0, -0.03]));
+  g.add(M(new THREE.ConeGeometry(0.1, 0.28, 4), std("#aab2c0", { metalness: 0.7 }), [0, 4.15, 0]));
+  g.add(M(cyl(0.3, 0.4, 0.3, 8), stone, [0, 0.15, 0]));
+  for (let i = 0; i < 5; i++) { const a = i * 1.25; g.add(M(new THREE.SphereGeometry(0.28, 7, 5), std("#a8956a"), [Math.cos(a) * 1.3, 0.2, Math.sin(a) * 1.3 + 0.9], [1.2, 0.7, 1])); }
+  g.add(M(box(1.2, 0.08, 0.3), wood, [-1.6, 0.9, 0])); g.add(M(box(0.08, 0.9, 0.08), wood, [-2.15, 0.45, 0])); g.add(M(box(0.08, 0.9, 0.08), wood, [-1.05, 0.45, 0]));
+  for (let i = 0; i < 3; i++) g.add(M(cyl(0.025, 0.025, 1.7, 5), std("#aab2c0", { metalness: 0.6 }), [-2.0 + i * 0.4, 1.0, 0.05], [1, 1, 1], [0, 0, 0.1]));
+  return g;
+}
+/** 균열 틈: 땅이 갈라진 자리에서 불씨가 새어 나오고 검은 돌이 솟는다 */
+function riftGap(): THREE.Group {
+  const g = new THREE.Group(), ember = glow("#ff5a22", 1.4);
+  for (let i = 0; i < 5; i++) { const a = i * 1.3, len = 1.6 + (i % 3) * 0.8; g.add(M(box(0.14, 0.03, len), ember, [Math.cos(a) * 0.5, 0.03, Math.sin(a) * 0.5], [1, 1, 1], [0, a, 0])); }
+  for (let i = 0; i < 6; i++) { const a = i * 1.05, r = 1.6 + (i % 2) * 0.5; g.add(M(new THREE.ConeGeometry(0.25 + (i % 3) * 0.08, 1.2 + (i % 3) * 0.7, 5), std("#1c1416", { emissive: "#3a0e08", emissiveIntensity: 0.6 }), [Math.cos(a) * r, 0.5, Math.sin(a) * r], [1, 1, 1], [0.1 * (i % 2 ? 1 : -1), a, 0.12])); }
+  g.add(M(new THREE.TorusGeometry(1.1, 0.04, 4, 20), ember, [0, 0.05, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
+  return g;
+}
+
+export function buildVillage(scene: THREE.Scene, obstacles: Circle[]) {
+  const put = (g: THREE.Group, x: number, z: number, ry: number, circles: [number, number, number][]) => { place(scene, x, z, ry, g); for (const [dx, dz, r] of circles) obstacles.push({ x: x + dx, z: z + dz, r }); };
+  put(smithy(), -5.5, 6.5, Math.PI, [[0, 0.9, 1.0], [-1.2, 0.9, 0.6]]);
+  put(stall(), 0, -9, 0, [[0, 0.2, 1.8]]);
+  put(shrine(), 6.5, 7.5, Math.PI, [[-1.1, 0, 0.4], [1.1, 0, 0.4]]);
+  put(guardPost(), 10.5, -4, -Math.PI / 2, [[0, 0, 0.5]]);
+  put(riftGap(), -10.5, -4.5, 0, []);
+}
