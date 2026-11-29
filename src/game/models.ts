@@ -16,6 +16,12 @@ const oct = (r: number) => new THREE.OctahedronGeometry(r, 0);
 
 /** 걸음 연출 표시: 이동 중 이 부품이 ph(±1)에 따라 앞뒤로 흔들린다 */
 const S = <T extends THREE.Object3D>(o: T, ph: number): T => { o.userData.step = ph; return o; };
+/** 팔 묶음: 어깨 위치를 축으로 하는 그룹에 부품을 담아, 걸을 때 다리와 엇갈려 흔들리게 한다 */
+function arm(g: THREE.Group, shoulder: V, parts: THREE.Mesh[], ph: number) {
+  const a = new THREE.Group(); a.position.set(...shoulder); a.userData.step = ph;
+  for (const m of parts) { m.position.x -= shoulder[0]; m.position.y -= shoulder[1]; m.position.z -= shoulder[2]; a.add(m); }
+  g.add(a);
+}
 /** 두 마디 다리: 몸에서 바깥·아래로 꺾여 발끝이 땅에 닿는다 */
 function leg(g: THREE.Group, m: THREE.Material, x: number, z: number, h: number, t = 0.07, out = 0.35) {
   const sd = Math.sign(x) || 1;
@@ -86,9 +92,7 @@ const B: Record<string, Builder> = {
     g.add(M(box(0.7, 0.55, 0.12), ember, [0, 1.55, 0.5]));
     g.add(M(box(1.0, 0.25, 0.7), stone, [0, 2.2, 0]));
     for (const x of [-1, 1]) {
-      g.add(M(ico(0.42, 0), stone, [x * 0.95, 2.1, 0], [1, 0.8, 1]));
-      g.add(M(box(0.42, 1.2, 0.42), mat, [x * 1.1, 1.3, 0.1]));
-      g.add(M(box(0.6, 0.55, 0.6), stone, [x * 1.1, 0.55, 0.15]));
+      arm(g, [x * 0.95, 2.1, 0], [M(ico(0.42, 0), stone, [x * 0.95, 2.1, 0], [1, 0.8, 1]), M(box(0.42, 1.2, 0.42), mat, [x * 1.1, 1.3, 0.1]), M(box(0.6, 0.55, 0.6), stone, [x * 1.1, 0.55, 0.15])], -x);
     }
     g.add(M(box(0.6, 0.55, 0.6), mat, [0, 2.6, 0]));
     g.add(M(box(0.62, 0.1, 0.1), em, [0, 2.62, 0.32]));
@@ -124,8 +128,7 @@ const B: Record<string, Builder> = {
     g.add(M(ico(0.5, 0), mat, [0, 1.45, 0.75], [1, 0.9, 1]));
     for (const x of [-1, 1]) {
       g.add(S(M(cyl(0.2, 0.28, 0.9, 6), mat, [x * 0.4, 0.45, 0]), x)); g.add(M(box(0.38, 0.14, 0.55), moss, [x * 0.4, 0.07, 0.1]));
-      g.add(M(cyl(0.17, 0.12, 1.3, 6), mat, [x * 1.0, 0.95, 0.35], [1, 1, 1], [0.5, 0, -x * 0.2]));
-      g.add(M(ico(0.3, 0), mat, [x * 1.05, 0.38, 0.75]));
+      arm(g, [x * 0.8, 1.5, 0.1], [M(cyl(0.17, 0.12, 1.3, 6), mat, [x * 1.0, 0.95, 0.35], [1, 1, 1], [0.5, 0, -x * 0.2]), M(ico(0.3, 0), mat, [x * 1.05, 0.38, 0.75])], -x);
       g.add(M(cone(0.09, 0.4, 5), std("#d8cdb0"), [x * 0.28, 1.2, 1.1], [1, 1, 1], [-1.0, 0, 0]));
     }
     g.add(M(cyl(0.16, 0.22, 1.7, 6), wood, [1.15, 1.0, 1.0], [1, 1, 1], [0.9, 0, -0.2]));
@@ -189,10 +192,7 @@ const B: Record<string, Builder> = {
     g.add(M(oct(1.05), mat, [0, 2.0, 0], [1.25, 1.35, 0.95]));
     g.add(M(new THREE.SphereGeometry(0.34, 10, 8), core, [0, 2.0, 0.55]));
     for (const x of [-1, 1]) {
-      g.add(M(oct(0.5), gl, [x * 1.45, 2.8, 0], [1, 0.8, 1]));
-      g.add(M(cyl(0.3, 0.22, 1.5, 6), mat, [x * 1.7, 1.9, 0.15], [1, 1, 1], [0, 0, -x * 0.2]));
-      g.add(M(oct(0.5), gl, [x * 1.85, 0.95, 0.25], [1, 1.5, 1]));
-      g.add(M(cone(0.14, 0.8, 4), gl, [x * 1.85, 0.4, 0.5], [1, 1, 1], [Math.PI, 0, 0]));
+      arm(g, [x * 1.45, 2.8, 0], [M(oct(0.5), gl, [x * 1.45, 2.8, 0], [1, 0.8, 1]), M(cyl(0.3, 0.22, 1.5, 6), mat, [x * 1.7, 1.9, 0.15], [1, 1, 1], [0, 0, -x * 0.2]), M(oct(0.5), gl, [x * 1.85, 0.95, 0.25], [1, 1.5, 1]), M(cone(0.14, 0.8, 4), gl, [x * 1.85, 0.4, 0.5], [1, 1, 1], [Math.PI, 0, 0])], -x);
     }
     g.add(M(oct(0.55), mat, [0, 3.2, 0.05], [1, 1.1, 1]));
     for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; g.add(M(cone(0.16, 1.0, 4), gl, [Math.cos(a) * 0.5, 3.75, Math.sin(a) * 0.5], [1, 1, 1], [Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3])); }
