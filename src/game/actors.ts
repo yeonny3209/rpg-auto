@@ -1,3 +1,4 @@
+import { hasModel, buildModel } from "./models";
 import * as THREE from "three";
 
 export function makePlayerMesh(): { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial } {
@@ -32,7 +33,8 @@ export function makePlayerMesh(): { root: THREE.Group; sword: THREE.Group; cloth
   return { root, sword, cloth };
 }
 
-export function makeEnemyMesh(color: string, eyeColor: string, size: number, ai = "melee") {
+export function makeEnemyMesh(color: string, eyeColor: string, size: number, ai = "melee", id = "") {
+  if (hasModel(id)) { const m = buildModel(id, color, eyeColor, size); const root = new THREE.Group(); root.add(m.body); return { root, body: m.body as unknown as THREE.Mesh, eyeMat: m.eyeMat, mat: m.mat }; }
   const root = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9, flatShading: true });
   const body = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 0), mat);

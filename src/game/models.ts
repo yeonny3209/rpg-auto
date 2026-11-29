@@ -1,0 +1,209 @@
+// 적 13종의 손으로 짠 모델. 단위 크기(몸 반지름 ≈ 1)로 만들고 size를 곱한다. 앞쪽은 +z.
+// 반환한 body 그룹의 scale.y가 웅크림/눌림 연출에 쓰이므로 모든 부품은 body 안에 넣는다(발이 땅에 닿는 y=0 기준).
+import * as THREE from "three";
+
+type V = [number, number, number];
+const std = (color: string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, flatShading: true, ...o });
+const glow = (color: string, k = 1.4) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: k, roughness: 0.5 });
+function M(g: THREE.BufferGeometry, m: THREE.Material, p: V, s: V = [1, 1, 1], r: V = [0, 0, 0]) {
+  const o = new THREE.Mesh(g, m); o.position.set(...p); o.scale.set(...s); o.rotation.set(...r); o.castShadow = true; return o;
+}
+const ico = (r: number, d = 0) => new THREE.IcosahedronGeometry(r, d);
+const cone = (r: number, h: number, n = 5) => new THREE.ConeGeometry(r, h, n);
+const cyl = (rt: number, rb: number, h: number, n = 6) => new THREE.CylinderGeometry(rt, rb, h, n);
+const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
+const oct = (r: number) => new THREE.OctahedronGeometry(r, 0);
+
+/** 두 마디 다리: 몸에서 바깥·아래로 꺾여 발끝이 땅에 닿는다 */
+function leg(g: THREE.Group, m: THREE.Material, x: number, z: number, h: number, t = 0.07, out = 0.35) {
+  const sd = Math.sign(x) || 1;
+  g.add(M(cyl(t, t * 0.8, h * 0.6), m, [x + sd * out * 0.5, h * 0.78, z], [1, 1, 1], [0, 0, -sd * 0.7]));
+  g.add(M(cyl(t * 0.8, t * 0.4, h * 0.7), m, [x + sd * out, h * 0.35, z], [1, 1, 1], [0, 0, sd * 0.12]));
+}
+function eyesAt(g: THREE.Group, em: THREE.Material, pts: [number, number, number, number?][]) { for (const [x, y, z, r] of pts) g.add(M(new THREE.SphereGeometry(r ?? 0.07, 8, 6), em, [x, y, z])); }
+
+type Built = { body: THREE.Group; inner: THREE.Group };
+type Builder = (mat: THREE.MeshStandardMaterial, em: THREE.MeshStandardMaterial, accent: string) => THREE.Group;
+
+const B: Record<string, Builder> = {
+  // ---------- 잿빛 초원 ----------
+  ashCrawler(mat, em) { // 여섯 다리로 기는 재 벌레: 낮은 마디 몸통 + 큰 턱 + 등의 재 분출구
+    const g = new THREE.Group(), plate = std("#2a2430");
+    g.add(M(ico(0.8, 1), mat, [0, 0.55, 0.15], [1.05, 0.55, 1.25]));
+    g.add(M(ico(0.62, 0), mat, [0, 0.6, -0.85], [1, 0.6, 1.1]));
+    for (let i = 0; i < 3; i++) g.add(M(box(1.3 - i * 0.1, 0.1, 0.22), plate, [0, 0.92 - i * 0.04, 0.5 - i * 0.55], [1, 1, 1], [0.12 * (i - 1), 0, 0]));
+    g.add(M(ico(0.5, 0), mat, [0, 0.55, 1.05], [0.95, 0.75, 0.9]));
+    for (const x of [-1, 1]) { g.add(M(cone(0.1, 0.65, 5), plate, [x * 0.3, 0.38, 1.5], [1, 1, 1], [1.45, 0, x * 0.5])); }
+    for (const z of [0.7, 0.1, -0.5]) for (const x of [-0.7, 0.7]) leg(g, plate, x, z, 0.6, 0.06, 0.5);
+    for (let i = 0; i < 4; i++) g.add(M(cone(0.07, 0.3, 4), mat, [(i - 1.5) * 0.18, 1.0, -0.4 - (i % 2) * 0.3], [1, 1, 1], [-0.3, 0, 0]));
+    eyesAt(g, em, [[-0.2, 0.75, 1.42, 0.07], [0.2, 0.75, 1.42, 0.07], [0, 0.88, 1.38, 0.05]]);
+    return g;
+  },
+  ashSpitter(mat, em) { // 두꺼비꼴: 부푼 목주머니(발광) + 넓은 입 + 짧은 다리
+    const g = new THREE.Group(), sac = glow("#9cff6c", 0.7);
+    g.add(M(ico(0.85, 1), mat, [0, 0.75, 0], [1.1, 0.85, 1.05]));
+    g.add(M(ico(0.55, 0), mat, [0, 0.95, 0.75], [1.05, 0.8, 0.9]));
+    g.add(M(new THREE.SphereGeometry(0.5, 10, 8), Object.assign(sac.clone(), { transparent: true, opacity: 0.85 }), [0, 0.55, 0.85], [1, 0.9, 1]));
+    g.add(M(box(0.8, 0.07, 0.3), std("#1f2a1d"), [0, 0.72, 1.18]));
+    for (const x of [-1, 1]) { g.add(M(ico(0.3, 0), mat, [x * 0.75, 0.3, 0.45], [0.8, 0.9, 1.2])); g.add(M(ico(0.38, 0), mat, [x * 0.85, 0.34, -0.5], [0.8, 0.9, 1.3])); }
+    for (let i = 0; i < 5; i++) g.add(M(cone(0.08, 0.4, 4), mat, [(i - 2) * 0.22, 1.5 - Math.abs(i - 2) * 0.12, -0.2], [1, 1, 1], [-0.25, 0, (i - 2) * 0.15]));
+    for (const x of [-1, 1]) g.add(M(new THREE.SphereGeometry(0.17, 8, 6), mat, [x * 0.38, 1.4, 0.85]));
+    eyesAt(g, em, [[-0.38, 1.42, 1.0, 0.09], [0.38, 1.42, 1.0, 0.09]]);
+    return g;
+  },
+  ashCharger(mat, em) { // 재뿔 돌진자: 어깨가 솟은 멧돼지 + 큰 뿔
+    const g = new THREE.Group(), horn = std("#d8c7a8", { roughness: 0.6 }), dark = std("#2a1c16");
+    g.add(M(ico(0.85, 1), mat, [0, 0.85, -0.1], [0.9, 0.85, 1.35]));
+    g.add(M(ico(0.55, 0), mat, [0, 1.15, 0.45], [1.05, 0.9, 0.95]));
+    g.add(M(ico(0.5, 0), mat, [0, 0.95, 1.1], [0.8, 0.75, 1]));
+    g.add(M(cyl(0.22, 0.3, 0.3, 6), dark, [0, 0.82, 1.62], [1, 1, 1], [Math.PI / 2, 0, 0]));
+    for (const x of [-1, 1]) {
+      g.add(M(cone(0.14, 0.95, 6), horn, [x * 0.5, 1.3, 1.1], [1, 1, 1], [0.9, 0, -x * 0.55]));
+      g.add(M(cone(0.06, 0.32, 5), horn, [x * 0.2, 0.7, 1.55], [1, 1, 1], [-1.2, 0, -x * 0.5]));
+      g.add(M(cyl(0.14, 0.11, 0.8, 6), mat, [x * 0.45, 0.4, 0.7])); g.add(M(cyl(0.14, 0.11, 0.8, 6), mat, [x * 0.45, 0.4, -0.7]));
+    }
+    for (let i = 0; i < 4; i++) g.add(M(cone(0.09, 0.4, 4), dark, [0, 1.65 - i * 0.12, 0.35 - i * 0.4], [1, 1, 1], [-0.2, 0, 0]));
+    g.add(M(cone(0.07, 0.5, 4), mat, [0, 0.9, -1.35], [1, 1, 1], [-1.0, 0, 0]));
+    eyesAt(g, em, [[-0.28, 1.12, 1.35, 0.07], [0.28, 1.12, 1.35, 0.07]]);
+    return g;
+  },
+  boarKing(mat, em) { // 재뿔 멧돼지왕: 갑판 어깨 + 불씨 갈기 + 뿔 왕관 + 큰 엄니
+    const g = B.ashCharger(mat, em, ""), horn = std("#e6d6b4", { roughness: 0.5 }), plate = std("#2f2420"), ember = glow("#ff5a2a", 1.2);
+    for (let i = 0; i < 5; i++) g.add(M(box(1.2 - i * 0.12, 0.12, 0.5), plate, [0, 1.62 - i * 0.04, 0.8 - i * 0.45], [1, 1, 1], [0, 0, 0]));
+    for (let i = 0; i < 7; i++) g.add(M(cone(0.1, 0.55 + (i % 3) * 0.12, 4), ember, [(i - 3) * 0.17, 1.85, 0.5 - Math.abs(i - 3) * 0.12], [1, 1, 1], [-0.4, 0, (i - 3) * 0.12]));
+    for (const x of [-1, 1]) { g.add(M(cone(0.12, 0.7, 6), horn, [x * 0.38, 1.7, 1.0], [1, 1, 1], [0.3, 0, -x * 0.35])); g.add(M(cone(0.1, 0.9, 5), horn, [x * 0.32, 0.55, 1.75], [1, 1, 1], [-0.5, 0, x * 0.15])); }
+    for (const z of [-0.9, 0.2, 1.0]) g.add(M(box(0.06, 0.08, 0.5), ember, [0.62, 1.05, z], [1, 1, 1], [0, 0, 0.5])); // 몸의 불씨 균열
+    g.add(M(box(0.6, 0.5, 0.5), plate, [0, 1.3, 0.2], [1, 1, 1], [0.3, 0, 0]));
+    return g;
+  },
+  cinderWarden(mat, em) { // 재티 파수꾼: 갑옷 골렘 + 가슴의 불씨 + 방패 팔
+    const g = new THREE.Group(), stone = std("#34383f"), ember = glow("#ffb347", 1.6);
+    for (const x of [-1, 1]) { g.add(M(box(0.5, 1.0, 0.55), mat, [x * 0.4, 0.5, 0], [1, 1, 1])); g.add(M(box(0.62, 0.2, 0.75), stone, [x * 0.4, 0.1, 0.08])); }
+    g.add(M(box(1.4, 1.1, 0.9), mat, [0, 1.55, 0]));
+    g.add(M(box(0.7, 0.55, 0.12), ember, [0, 1.55, 0.5]));
+    g.add(M(box(1.0, 0.25, 0.7), stone, [0, 2.2, 0]));
+    for (const x of [-1, 1]) {
+      g.add(M(ico(0.42, 0), stone, [x * 0.95, 2.1, 0], [1, 0.8, 1]));
+      g.add(M(box(0.42, 1.2, 0.42), mat, [x * 1.1, 1.3, 0.1]));
+      g.add(M(box(0.6, 0.55, 0.6), stone, [x * 1.1, 0.55, 0.15]));
+    }
+    g.add(M(box(0.6, 0.55, 0.6), mat, [0, 2.6, 0]));
+    g.add(M(box(0.62, 0.1, 0.1), em, [0, 2.62, 0.32]));
+    g.add(M(cone(0.12, 0.5, 4), stone, [0, 3.0, -0.05]));
+    for (const x of [-1, 1]) g.add(M(cone(0.1, 0.4, 4), stone, [x * 0.95, 2.5, 0], [1, 1, 1], [0, 0, -x * 0.3]));
+    return g;
+  },
+  // ---------- 가라앉은 숲 ----------
+  mireLeech(mat, em) { // 늪거머리: 마디진 긴 몸 + 빨판 입
+    const g = new THREE.Group(), ring = std("#1c261d"), mouth = glow("#d6ff6c", 0.5);
+    for (let i = 0; i < 6; i++) { const t = 1 - i * 0.12; g.add(M(ico(0.55 * t, 0), i % 2 ? mat : ring, [Math.sin(i * 0.9) * 0.12, 0.5 * t + 0.1, 0.9 - i * 0.55], [1.1, 0.8, 1.15])); }
+    g.add(M(cyl(0.34, 0.45, 0.25, 8), ring, [0, 0.62, 1.2], [1, 1, 1], [Math.PI / 2, 0, 0]));
+    g.add(M(cyl(0.22, 0.22, 0.1, 8), mouth, [0, 0.62, 1.34], [1, 1, 1], [Math.PI / 2, 0, 0]));
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; g.add(M(cone(0.03, 0.14, 3), std("#e8e8c8"), [Math.cos(a) * 0.2, 0.62 + Math.sin(a) * 0.2, 1.3], [1, 1, 1], [Math.PI / 2, 0, 0])); }
+    g.add(M(box(0.05, 0.5, 0.8), mat, [0, 0.5, -2.2], [1, 1, 1], [0.15, 0, 0]));
+    eyesAt(g, em, [[-0.22, 0.88, 1.05, 0.05], [0.22, 0.88, 1.05, 0.05]]);
+    return g;
+  },
+  sporeCaster(mat, em) { // 포자 던지는 것: 버섯 몸 + 점박이 갓 + 빛나는 포자
+    const g = new THREE.Group(), cap = std("#5a3d6e"), spot = glow("#ff8cf0", 0.9), gill = std("#2a2034");
+    g.add(M(cyl(0.38, 0.55, 1.3, 8), mat, [0, 0.65, 0]));
+    g.add(M(new THREE.SphereGeometry(1.15, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), cap, [0, 1.25, 0], [1, 0.8, 1]));
+    g.add(M(cyl(1.0, 0.45, 0.14, 12), gill, [0, 1.22, 0]));
+    for (let i = 0; i < 7; i++) { const a = i * 2.4, r = 0.35 + (i % 3) * 0.25; g.add(M(new THREE.SphereGeometry(0.09 + (i % 2) * 0.04, 6, 5), spot, [Math.cos(a) * r, 1.95 - r * 0.45, Math.sin(a) * r])); }
+    for (const x of [-1, 1]) g.add(M(cyl(0.07, 0.05, 0.7, 5), mat, [x * 0.55, 0.65, 0.2], [1, 1, 1], [0.5, 0, -x * 0.6]));
+    for (let i = 0; i < 4; i++) g.add(M(cone(0.12, 0.3, 5), mat, [Math.cos(i * 1.6) * 0.5, 0.12, Math.sin(i * 1.6) * 0.5], [1, 1, 1], [0, 0, 0.3]));
+    eyesAt(g, em, [[-0.18, 0.95, 0.38, 0.09], [0.18, 0.95, 0.38, 0.09]]);
+    return g;
+  },
+  bogBrute(mat, em) { // 늪 몰이꾼: 구부정한 거구 + 땅에 끌리는 긴 팔 + 통나무 몽둥이 + 이끼
+    const g = new THREE.Group(), moss = std("#4a6a3a"), wood = std("#4a3320");
+    g.add(M(ico(0.9, 1), mat, [0, 1.15, -0.1], [1.15, 1.15, 1]));
+    g.add(M(ico(0.5, 0), mat, [0, 1.45, 0.75], [1, 0.9, 1]));
+    for (const x of [-1, 1]) {
+      g.add(M(cyl(0.2, 0.28, 0.9, 6), mat, [x * 0.4, 0.45, 0])); g.add(M(box(0.38, 0.14, 0.55), moss, [x * 0.4, 0.07, 0.1]));
+      g.add(M(cyl(0.17, 0.12, 1.3, 6), mat, [x * 1.0, 0.95, 0.35], [1, 1, 1], [0.5, 0, -x * 0.2]));
+      g.add(M(ico(0.3, 0), mat, [x * 1.05, 0.38, 0.75]));
+      g.add(M(cone(0.09, 0.4, 5), std("#d8cdb0"), [x * 0.28, 1.2, 1.1], [1, 1, 1], [-1.0, 0, 0]));
+    }
+    g.add(M(cyl(0.16, 0.22, 1.7, 6), wood, [1.15, 1.0, 1.0], [1, 1, 1], [0.9, 0, -0.2]));
+    g.add(M(cyl(0.3, 0.2, 0.5, 6), wood, [1.45, 1.65, 1.55], [1, 1, 1], [0.9, 0, -0.2]));
+    for (let i = 0; i < 5; i++) g.add(M(ico(0.2 + (i % 2) * 0.08, 0), moss, [(i - 2) * 0.32, 1.95 - Math.abs(i - 2) * 0.12, -0.25 - (i % 2) * 0.15], [1, 0.55, 1]));
+    eyesAt(g, em, [[-0.2, 1.55, 1.15, 0.07], [0.2, 1.55, 1.15, 0.07]]);
+    return g;
+  },
+  mireMother(mat, em) { // 늪의 어미: 부푼 몸 + 촉수 + 빛나는 알주머니 + 갈대 왕관
+    const g = new THREE.Group(), egg = glow("#c8ff4a", 0.9), reed = std("#6b8a3a");
+    g.add(M(ico(1.0, 1), mat, [0, 1.0, 0], [1.25, 1.0, 1.2]));
+    g.add(M(ico(0.6, 0), mat, [0, 1.6, 0.85], [1.1, 0.9, 1]));
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; for (let k = 0; k < 3; k++) { const r = 1.0 + k * 0.45; g.add(M(ico(0.2 - k * 0.04, 0), mat, [Math.cos(a) * r, 0.3 - k * 0.04, Math.sin(a) * r * 0.9])); } }
+    for (let i = 0; i < 6; i++) { const a = i * 1.1; g.add(M(new THREE.SphereGeometry(0.22, 8, 6), Object.assign(egg.clone(), { transparent: true, opacity: 0.85 }), [Math.cos(a) * 0.95, 1.3 + (i % 2) * 0.35, -0.5 - Math.abs(Math.sin(a)) * 0.35])); }
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI - Math.PI / 2; g.add(M(cone(0.06, 1.0 + (i % 3) * 0.3, 4), reed, [Math.sin(a) * 0.8, 2.1, -0.1 + Math.cos(a) * 0.15], [1, 1, 1], [0, 0, -Math.sin(a) * 0.5])); }
+    g.add(M(box(0.9, 0.08, 0.3), std("#16200f"), [0, 1.42, 1.38]));
+    eyesAt(g, em, [[-0.3, 1.75, 1.35, 0.11], [0.3, 1.75, 1.35, 0.11], [0, 1.95, 1.2, 0.08]]);
+    return g;
+  },
+  // ---------- 유리 사막 ----------
+  glassScuttler(mat, em) { // 유리 전갈: 마디 몸 + 집게 + 유리 침 꼬리
+    const g = new THREE.Group(), gl = std("#9fe8f2", { roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.85 }), shell = std("#6a5a3a");
+    g.add(M(ico(0.75, 1), mat, [0, 0.5, 0.25], [1.1, 0.5, 1.2]));
+    for (let i = 0; i < 3; i++) g.add(M(box(1.1 - i * 0.12, 0.12, 0.3), shell, [0, 0.82, 0.55 - i * 0.45]));
+    for (let i = 0; i < 5; i++) { const t = i / 4; g.add(M(ico(0.28 - t * 0.08, 0), mat, [0, 0.55 + Math.sin(t * 1.9) * 0.9, -0.95 - Math.cos(t * 1.9) * 0.1 - t * 0.2 + 0.2])); }
+    g.add(M(cone(0.12, 0.5, 4), gl, [0, 1.62, -0.7], [1, 1, 1], [2.3, 0, 0]));
+    for (const x of [-1, 1]) {
+      g.add(M(cyl(0.08, 0.1, 0.75, 5), mat, [x * 0.6, 0.45, 1.05], [1, 1, 1], [1.2, 0, -x * 0.5]));
+      g.add(M(box(0.38, 0.14, 0.55), mat, [x * 0.8, 0.45, 1.5], [1, 1, 1], [0, x * 0.3, 0]));
+      g.add(M(cone(0.1, 0.4, 4), gl, [x * 0.9, 0.45, 1.85], [1, 1, 1], [Math.PI / 2, 0, 0]));
+    }
+    for (const z of [0.5, 0, -0.5]) for (const x of [-0.8, 0.8]) leg(g, shell, x, z, 0.55, 0.05, 0.5);
+    for (let i = 0; i < 3; i++) g.add(M(oct(0.13), gl, [(i - 1) * 0.3, 0.95, 0.2 - i * 0.1], [0.7, 1.6, 0.7]));
+    eyesAt(g, em, [[-0.18, 0.72, 0.95, 0.06], [0.18, 0.72, 0.95, 0.06]]);
+    return g;
+  },
+  shardSpitter(mat, em) { // 파편 사수: 공중에 뜬 수정 핵 + 도는 파편 고리 + 발광 눈
+    const g = new THREE.Group(), gl = std("#a8f0ff", { roughness: 0.2, transparent: true, opacity: 0.88 });
+    g.add(M(oct(0.75), mat, [0, 1.15, 0], [0.9, 1.5, 0.9]));
+    g.add(M(new THREE.SphereGeometry(0.3, 10, 8), em, [0, 1.15, 0.35]));
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2, r = 1.15; g.add(M(oct(0.17), gl, [Math.cos(a) * r, 1.1 + Math.sin(i * 2) * 0.28, Math.sin(a) * r], [0.6, 1.8, 0.6], [Math.sin(a) * 0.4, a, 0.3])); }
+    for (let i = 0; i < 4; i++) g.add(M(cone(0.14, 0.7, 4), gl, [(i - 1.5) * 0.2, 0.35, 0], [1, 1, 1], [Math.PI, 0, (i - 1.5) * 0.15]));
+    g.add(M(new THREE.CircleGeometry(0.7, 12), new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.25 }), [0, 0.03, 0], [1, 1, 1], [-Math.PI / 2, 0, 0]));
+    return g;
+  },
+  duneRusher(mat, em) { // 모래 폭주자: 도마뱀꼴 + 등 지느러미 + 투구 같은 머리
+    const g = new THREE.Group(), fin = std("#c9a55a"), spike = std("#e8dcc0");
+    g.add(M(ico(0.8, 1), mat, [0, 0.8, -0.15], [0.8, 0.75, 1.7]));
+    g.add(M(ico(0.5, 0), mat, [0, 0.95, 1.15], [0.85, 0.8, 1.15]));
+    g.add(M(cone(0.4, 0.9, 5), mat, [0, 0.85, 1.9], [1, 1, 1], [Math.PI / 2, 0, 0]));
+    for (let i = 0; i < 6; i++) g.add(M(box(0.06, 0.75 - Math.abs(i - 2) * 0.1, 0.4), fin, [0, 1.35 - Math.abs(i - 2) * 0.05, 0.9 - i * 0.4], [1, 1, 1], [0.15, 0, 0]));
+    for (const x of [-1, 1]) { for (const z of [0.7, -0.8]) { g.add(M(cyl(0.16, 0.12, 0.9, 5), mat, [x * 0.5, 0.45, z], [1, 1, 1], [0, 0, x * 0.2])); g.add(M(box(0.3, 0.1, 0.45), fin, [x * 0.58, 0.05, z + 0.1])); }
+      g.add(M(cone(0.08, 0.55, 5), spike, [x * 0.28, 1.3, 1.45], [1, 1, 1], [0.9, 0, -x * 0.3])); }
+    g.add(M(cone(0.15, 1.1, 5), mat, [0, 0.7, -1.7], [1, 1, 1], [-1.4, 0, 0]));
+    eyesAt(g, em, [[-0.3, 1.05, 1.35, 0.08], [0.3, 1.05, 1.35, 0.08]]);
+    return g;
+  },
+  glassColossus(mat, em) { // 유리 거상: 수정 몸통 + 기둥 다리 + 거대한 수정 팔 + 떠도는 파편
+    const g = new THREE.Group(), gl = std("#bfe9f2", { roughness: 0.15, metalness: 0.15, transparent: true, opacity: 0.88 }), core = glow("#ffffff", 1.8);
+    for (const x of [-1, 1]) { g.add(M(cyl(0.38, 0.5, 1.5, 6), mat, [x * 0.55, 0.75, 0])); g.add(M(box(0.9, 0.2, 1.1), gl, [x * 0.55, 0.1, 0.1])); }
+    g.add(M(oct(1.05), mat, [0, 2.0, 0], [1.25, 1.35, 0.95]));
+    g.add(M(new THREE.SphereGeometry(0.34, 10, 8), core, [0, 2.0, 0.55]));
+    for (const x of [-1, 1]) {
+      g.add(M(oct(0.5), gl, [x * 1.45, 2.8, 0], [1, 0.8, 1]));
+      g.add(M(cyl(0.3, 0.22, 1.5, 6), mat, [x * 1.7, 1.9, 0.15], [1, 1, 1], [0, 0, -x * 0.2]));
+      g.add(M(oct(0.5), gl, [x * 1.85, 0.95, 0.25], [1, 1.5, 1]));
+      g.add(M(cone(0.14, 0.8, 4), gl, [x * 1.85, 0.4, 0.5], [1, 1, 1], [Math.PI, 0, 0]));
+    }
+    g.add(M(oct(0.55), mat, [0, 3.2, 0.05], [1, 1.1, 1]));
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; g.add(M(cone(0.16, 1.0, 4), gl, [Math.cos(a) * 0.5, 3.75, Math.sin(a) * 0.5], [1, 1, 1], [Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3])); }
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; g.add(M(oct(0.17), gl, [Math.cos(a) * 2.3, 2.0 + Math.sin(i * 3) * 0.7, Math.sin(a) * 2.3], [0.6, 1.8, 0.6], [0.3, a, 0.2])); }
+    eyesAt(g, em, [[-0.2, 3.25, 0.5, 0.1], [0.2, 3.25, 0.5, 0.1]]);
+    return g;
+  },
+};
+
+export const hasModel = (id: string) => id in B;
+export function buildModel(id: string, color: string, eyeColor: string, size: number) {
+  const mat = std(new THREE.Color(color).lerp(new THREE.Color("#ffffff"), 0.18).getStyle()), eyeMat = glow(eyeColor, 2);
+  const inner = B[id](mat, eyeMat, color);
+  inner.scale.setScalar(size);
+  const body = new THREE.Group(); body.add(inner);
+  return { body, eyeMat, mat } as { body: THREE.Group; eyeMat: THREE.MeshStandardMaterial; mat: THREE.MeshStandardMaterial } & Partial<Built>;
+}

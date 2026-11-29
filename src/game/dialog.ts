@@ -296,7 +296,7 @@ function startNgPlus() {
 function renderRift() {
   const tier = Math.max(1, Math.min(riftRec.unlocked, riftTier || 1));
   riftTier = tier;
-  const sample = scaleStats((enemyDataR as Record<string, { hp: number; atk: number; level: number; exp: number; gold: number[] }>).ashCharger, tier, 1, riftHeats), hm = heatMods(riftHeats), wk = weeklyPlan(thisWeek());
+  const sample = scaleStats((enemyDataR as Record<string, { hp: number; atk: number; level: number; exp: number; gold: number[] }>).ashCharger, tier, 1, riftHeats), hm = heatMods(riftHeats), wk = weeklyPlan(thisWeek()), top = Object.entries(riftRec.bestTime).sort((a, b) => Number(b[0]) - Number(a[0])).slice(0, 4);
   const bt = riftRec.bestTime[String(tier)];
   $("dialog").innerHTML = `<div class="dn">${current!.def.name} <span class="dr">재의 균열 · 최고 ${riftRec.best}단계 · 클리어 ${riftRec.clears}회</span></div>
     <div class="shop-h">방 ${RIFT.rooms}개를 차례로 돌파하고 보스를 쓰러뜨린다. 쓰러지면 보상 없이 쫓겨난다. 단계가 오를수록 적이 강해지고 보상이 늘어난다.</div>
@@ -305,6 +305,7 @@ function renderRift() {
       <div class="shop-h" style="margin-top:6px">열기(선택) — 켤수록 어려워지고 보상 +${Math.round(hm.reward * 100)}%${riftHeats.length ? " (최단 기록에는 반영되지 않음)" : ""}</div>
       ${HEATS.map((h) => `<div class="shop-row" data-heat="${h.id}" style="border-color:${riftHeats.includes(h.id) ? "#ff7a3a" : "#4a5160"}"><span><b>${riftHeats.includes(h.id) ? "● " : "○ "}${h.name}</b> <span class="craft-need">${h.desc}</span></span><span class="sp">+${Math.round(h.reward * 100)}%</span></div>`).join("")}
     </div>
+    ${top.length ? `<div class="shop-h" style="margin-top:6px">내 최단 기록 — ${top.map(([t, v]) => `${t}단계 ${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`).join(" · ")}</div>` : ""}
     <div class="shop-row" style="margin-top:8px;border-color:#7ad7ff"><span><b>이번 주 균열</b> ${wk.tier}단계 · 열기 ${heatOf(wk.heats).map((h) => h.name).join(", ")}<br><span class="craft-need">모두에게 같은 방 · 주 1회 · 보상 2.5배 + 비급 2 (단계 해금에는 반영 안 됨)</span></span><span class="sp">${weeklyDone() ? "이번 주 완료" : `<button data-act="wk">도전</button>`}</span></div>
     <div class="db"><button data-act="back">돌아가기 <kbd>Esc</kbd></button></div>`;
   $("dialog").querySelectorAll<HTMLElement>("[data-heat]").forEach((el) => el.addEventListener("click", () => {

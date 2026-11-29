@@ -61,7 +61,7 @@ export const hpBarGeo = new THREE.PlaneGeometry(1, 0.09);
 hpBarGeo.translate(0.5, 0, 0); // 왼쪽 끝 기준으로 줄어들도록
 export function createEnemy(id: EnemyId, pos: THREE.Vector3, opt: { def?: EnemyDef; rift?: boolean } = {}): Enemy {
   const def = opt.def ?? (enemyData[id] as EnemyDef);
-  const mesh = makeEnemyMesh(def.color, def.eyeColor, def.size, def.ai === "boss" ? "charger" : def.ai);
+  const mesh = makeEnemyMesh(def.color, def.eyeColor, def.size, def.ai === "boss" ? "charger" : def.ai, id);
   const hpBar = new THREE.Mesh(hpBarGeo, new THREE.MeshBasicMaterial({ color: "#e2553c", depthTest: false, transparent: true }));
   hpBar.renderOrder = 10;
   hpBar.visible = false;
