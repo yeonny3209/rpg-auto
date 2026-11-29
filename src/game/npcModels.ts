@@ -17,7 +17,8 @@ function body(color: string, o: { w?: number; h?: number; skin?: string; pants?:
   for (const x of [-1, 1]) {
     g.add(M(cyl(0.11 * w, 0.09 * w, 0.8 * h), pants, [x * 0.15 * w, 0.42 * h, 0]));
     g.add(M(box(0.2 * w, 0.14, 0.32), boots, [x * 0.15 * w, 0.07, 0.04]));
-    g.add(M(cyl(0.085 * w, 0.07 * w, 0.68 * h), o.sleeves === false ? skin : cloth, [x * 0.42 * w, 1.2 * h, 0.04], [1, 1, 1], [0.12, 0, -x * 0.12]));
+    const arm = M(cyl(0.085 * w, 0.07 * w, 0.68 * h), o.sleeves === false ? skin : cloth, [x * 0.42 * w, 1.2 * h, 0.04], [1, 1, 1], [0.12, 0, -x * 0.12]);
+    arm.userData.idleArm = x; g.add(arm);
     g.add(M(sph(0.08 * w), skin, [x * 0.47 * w, 0.82 * h, 0.12]));
   }
   g.add(M(cyl(0.3 * w, 0.26 * w, 0.78 * h), cloth, [0, 1.2 * h, 0]));
