@@ -538,6 +538,15 @@ try {
   await shot(page, "36b-citadel-shrine.png");
   const cz = await page.evaluate(() => { const g = window.__game; return { tag: document.getElementById("zoneTag")?.textContent, n: g.enemies.filter((e) => Math.hypot(e.pos.x - 320, e.pos.z + 150) < 58 && !e.rift).length }; });
   console.log("citadel:", JSON.stringify(cz));
+  const lordSeen = await page.evaluate(async () => {
+    const g = window.__game; const b = g.enemies.find((e) => e.id === "frozenLord");
+    if (!b) return null;
+    g.cam.dist = 17; g.cam.height = 9; g.player.pos.set(b.pos.x, 0, b.pos.z - 13); g.cam.yaw = 0;
+    await new Promise((r) => setTimeout(r, 1800));
+    return { hp: b.hp, x: Math.round(b.pos.x), z: Math.round(b.pos.z) };
+  });
+  console.log("frozenLord:", JSON.stringify(lordSeen));
+  await shot(page, "36c-citadel-boss.png");
   const desertOut = await page.evaluate(async () => {
     const g = window.__game; g.player.pos.set(999, 0, 0); await new Promise((r) => setTimeout(r, 300));
     const lim = { x: Math.round(g.player.pos.x), z: Math.round(g.player.pos.z) };
