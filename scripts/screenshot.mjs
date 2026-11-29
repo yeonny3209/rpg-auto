@@ -547,6 +547,23 @@ try {
   });
   console.log("frozenLord:", JSON.stringify(lordSeen));
   await shot(page, "36c-citadel-boss.png");
+  // 재의 심연: 제단 → 최종 보스 → 엔딩 화면
+  await page.evaluate(async () => { const g = window.__game; g.cam.dist = 17; g.cam.height = 11; g.player.pos.set(322, 0, -278); g.cam.yaw = 0.6; await new Promise((r) => setTimeout(r, 1800)); });
+  await shot(page, "37-abyss-shrine.png");
+  const abyssInfo = await page.evaluate(async () => {
+    const g = window.__game; const b = g.enemies.find((e) => e.id === "ashLord");
+    if (!b) return null;
+    g.cam.dist = 17; g.cam.height = 9; g.player.pos.set(b.pos.x, 0, b.pos.z - 14); g.cam.yaw = 0;
+    await new Promise((r) => setTimeout(r, 1800));
+    return { hp: b.hp, n: g.enemies.filter((e) => Math.hypot(e.pos.x - 320, e.pos.z + 300) < 58 && !e.rift).length, tag: document.getElementById("zoneTag")?.textContent };
+  });
+  console.log("ashLord:", JSON.stringify(abyssInfo));
+  await shot(page, "37b-abyss-boss.png");
+  await page.evaluate(() => window.__game.showEnding());
+  await page.waitForTimeout(9000);
+  await shot(page, "38-ending.png");
+  await page.click("#endingClose"); await page.waitForTimeout(2000);
+  console.log("ending closed:", await page.evaluate(() => !document.getElementById("ending")));
   const desertOut = await page.evaluate(async () => {
     const g = window.__game; g.player.pos.set(999, 0, 0); await new Promise((r) => setTimeout(r, 300));
     const lim = { x: Math.round(g.player.pos.x), z: Math.round(g.player.pos.z) };
