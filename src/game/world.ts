@@ -6,6 +6,7 @@ import { REGIONS, regionAt, regionById, pointInRegion } from "../logic/regions";
 import wdata from "../../data/world.json";
 import { buildForestDecor } from "./forestDecor";
 import { buildDesertDecor } from "./desertDecor";
+import { buildFrostDecor } from "./frostDecor";
 import { buildRiftDecor } from "./riftDecor";
 import { buildVillage } from "./village";
 
@@ -122,6 +123,8 @@ export function buildWorld(scene: THREE.Scene): World {
   buildForestDecor(scene, obstacles, clearR);
   const dRg = regionById("glassDesert");
   buildDesertDecor(scene, obstacles, (x, z) => clearR(x, z) || Math.hypot(x - (dRg.x - dRg.r), z) < 10);
+  const cRg = regionById("frozenCitadel");
+  buildFrostDecor(scene, obstacles, (x, z) => clearR(x, z) || Math.hypot(x - 322, z + 122) < 7 || Math.hypot(x - cRg.x, z - (cRg.z + cRg.r)) < 10);
   buildRiftDecor(scene, obstacles);
   buildVillage(scene, obstacles);
 

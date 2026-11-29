@@ -526,6 +526,18 @@ try {
   });
   console.log("shards:", JSON.stringify(shards));
   await shot(page, "35-desert-shards.png");
+  // 얼어붙은 성채: 관문 앞 → 성채 안(성벽/첨탑)
+  const citadel = await page.evaluate(async () => {
+    const g = window.__game; g.cam.dist = 17; g.cam.height = 11;
+    g.player.pos.set(320, 0, -76); g.cam.yaw = 0; await new Promise((r) => setTimeout(r, 1500));
+    return { x: Math.round(g.player.pos.x), z: Math.round(g.player.pos.z) };
+  });
+  console.log("citadel gate pos:", JSON.stringify(citadel));
+  await shot(page, "36-citadel-gate.png");
+  await page.evaluate(async () => { const g = window.__game; g.player.pos.set(322, 0, -128); g.cam.yaw = 0.6; await new Promise((r) => setTimeout(r, 1500)); });
+  await shot(page, "36b-citadel-shrine.png");
+  const cz = await page.evaluate(() => { const g = window.__game; return { tag: document.getElementById("zoneTag")?.textContent, n: g.enemies.filter((e) => Math.hypot(e.pos.x - 320, e.pos.z + 150) < 58 && !e.rift).length }; });
+  console.log("citadel:", JSON.stringify(cz));
   const desertOut = await page.evaluate(async () => {
     const g = window.__game; g.player.pos.set(999, 0, 0); await new Promise((r) => setTimeout(r, 300));
     const lim = { x: Math.round(g.player.pos.x), z: Math.round(g.player.pos.z) };
