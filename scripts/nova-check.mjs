@@ -16,7 +16,7 @@ try {
   await page.waitForTimeout(1500);
   await page.click('.class-card[data-id="vanguard"]');
   await page.waitForTimeout(800);
-  const id = process.argv[3] || "ashLord";
+  const id = process.argv[3] || "ashLord", PAT = process.argv[4] || "nova";
   const info = await page.evaluate(async (id) => {
     const g = window.__game; const b = g.enemies.find((e) => e.id === id);
     g.player.hp = 99999; g.player.maxHp = 99999;
@@ -25,6 +25,14 @@ try {
   }, id);
   console.log(id, JSON.stringify(info));
   // 노바가 나올 때까지: 패턴 선택을 가로채지 않고, 직전 패턴을 비워 가며 기다린다
+  if (PAT === "pools") { // 장판: 전조 시작 뒤 0.7초에 찍는다(경고 디스크가 번지는 중)
+    for (let i = 0; i < 500; i++) {
+      const n = await page.evaluate(() => { const g = window.__game; g.player.hp = 99999; return g.pools.length; });
+      if (n >= 3) { await page.waitForTimeout(250); await page.screenshot({ path: join(out, "pools.png") }); console.log("pools shot", n); break; }
+      await page.waitForTimeout(80);
+    }
+    process.exit(0);
+  }
   let shotWind = false, shotFire = false;
   for (let i = 0; i < 400 && !(shotWind && shotFire); i++) {
     const s = await page.evaluate((id) => { const g = window.__game, b = g.enemies.find((e) => e.id === id); g.player.hp = 99999; return { st: b.state, pat: b.boss.pattern, n: g.projectiles?.length ?? -1 }; }, id);

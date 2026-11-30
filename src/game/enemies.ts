@@ -182,14 +182,16 @@ function fireBossShot(e: Enemy, angle: number, mul: number) {
   projectiles.push({ mesh, vel: dir.multiplyScalar(e.def.projectileSpeed ?? 10), life: 2.2, dmg: computeDamage({ atk: e.def.atk * mul, def: player.def }).amount, shooter: coop.connected && e.owner === coop.me ? { id: e.id } : undefined });
 }
 // 바닥 장판: 잠시 경고가 번지다가 터지며, 그 안에 서 있으면 맞는다(재의 군주 불길 / 서리 성주 냉기)
-interface Pool { x: number; z: number; r: number; t: number; delay: number; mul: number; e: Enemy; disc: THREE.Mesh; mat: THREE.MeshBasicMaterial; color: string }
-const pools: Pool[] = [];
-const poolGeo = new THREE.CircleGeometry(1, 32);
+export interface Pool { x: number; z: number; r: number; t: number; delay: number; mul: number; e: Enemy; disc: THREE.Mesh; mat: THREE.MeshBasicMaterial; color: string }
+export const pools: Pool[] = [];
+const poolGeo = new THREE.CircleGeometry(1, 32), poolRimGeo = new THREE.RingGeometry(0.93, 1, 40);
 function spawnPool(e: Enemy, x: number, z: number, r: number, delay: number, mul: number) {
   const color = e.id === "frozenLord" ? "#6cd8ff" : "#ff6a1a";
   const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide });
   const disc = new THREE.Mesh(poolGeo, mat);
   disc.rotation.x = -Math.PI / 2; disc.scale.setScalar(r); disc.position.set(x, heightAt(x, z) + 0.1, z);
+  const rim = new THREE.Mesh(poolRimGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+  rim.position.z = 0.01; disc.add(rim); // 가장자리 테두리: 어두운 지형에서도 범위가 보이게
   scene.add(disc);
   pools.push({ x, z, r, t: 0, delay, mul, e, disc, mat, color });
 }
@@ -198,12 +200,12 @@ function updatePools(dt: number) {
     const p = pools[i];
     p.t += dt;
     const k = Math.min(1, p.t / p.delay);
-    if (p.t < p.delay) { p.mat.opacity = 0.12 + 0.3 * k + 0.08 * Math.sin(p.t * 18); p.disc.scale.setScalar(p.r * (0.6 + 0.4 * k)); continue; }
+    if (p.t < p.delay) { p.mat.opacity = 0.22 + 0.4 * k + 0.1 * Math.sin(p.t * 18); p.disc.scale.setScalar(p.r * (0.6 + 0.4 * k)); continue; }
     // 폭발: 판정은 그 순간에 한 번
     fx.burst(new THREE.Vector3(p.x, heightAt(p.x, p.z) + 0.3, p.z), p.color, 26, p.r * 1.4);
     fx.ring(new THREE.Vector3(p.x, heightAt(p.x, p.z) + 0.2, p.z), p.r, p.color, 5, 0.35);
     if (p.e.state !== "dead" && inPool(Math.hypot(player.pos.x - p.x, player.pos.z - p.z), p.r)) bossHit(p.e, p.mul);
-    scene.remove(p.disc); p.mat.dispose();
+    scene.remove(p.disc); p.mat.dispose(); (p.disc.children[0] as THREE.Mesh).material instanceof THREE.Material && ((p.disc.children[0] as THREE.Mesh).material as THREE.Material).dispose();
     pools.splice(i, 1);
   }
 }
