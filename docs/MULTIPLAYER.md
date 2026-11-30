@@ -16,6 +16,7 @@ npm run server        # http://localhost:8080
 
 ## 클라우드 배포 (Fly.io 예시) — 직접 해야 하는 부분
 > 이 저장소의 자동 개발 환경은 외부 서비스에 접속할 수 없어서 아래 배포는 **아직 한 번도 실행해 보지 않았다**. 막히면 에러 메시지를 알려 줘.
+> 다만 Dockerfile 실행 단계(`dist`+`server`+`npm ci --omit=dev --ignore-scripts` → `node server/index.mjs`)를 임시 폴더에서 그대로 흉내 내 봤고, `/api/ping`과 정적 `index.html`이 정상 응답했다(2026-11-30). 이미지 빌드·Fly 배포 자체는 미검증.
 1. Fly.io 가입 + `flyctl` 설치 (결제 카드 등록이 필요함, 소규모는 월 몇 달러 이하).
 2. `fly.toml`의 `app` 이름을 바꾼다.
 3. `fly launch --no-deploy --copy-config` → 영구 볼륨 생성: `fly volumes create emberdata --size 1 --region nrt`
@@ -49,3 +50,5 @@ GitHub Pages 주소에서 쓰고 싶다면 `https://yeonny3209.github.io/rpg-aut
 
 ## 다음 단계
 - M8-4 파티 보스(보스 mirror·전조·다중 타깃), 실제 클라우드 배포 점검(사용자가 Fly.io 시도하면 막히는 곳 해결)
+
+- 보스 장판(`pool`): 담당 클라가 `{t:"pool",x,z,r,delay,mul,enemy}`를 보내면 서버가 값을 검사해(숫자 범위·enemy 이름 형식) 보낸 사람 빼고 전달. 받은 쪽은 화면에 같이 그리고 터질 때 **자기 캐릭터 기준으로** 맞는 판정을 한다. 검증: `tests/presence.test.ts`, `scripts/boss-coop-check.mjs`.

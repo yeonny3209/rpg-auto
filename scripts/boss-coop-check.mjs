@@ -46,6 +46,23 @@ try {
     await sleep(100);
   }
   Object.assign(report, { maxPoolsOwner: seenA, maxPoolsFriend: seenB, shot });
+  // 피격 판정: B를 장판 안쪽에 세워 두고, 장판이 터지는 순간 B의 체력이 깎이는지 본다(체력은 더 이상 고정하지 않음)
+  await b.evaluate(() => { const g = window.__game; g.player.hp = g.player.maxHp = 5000; });
+  let hit = null;
+  for (let i = 0; i < 900 && !hit; i++) {
+    const r = await b.evaluate(() => {
+      const g = window.__game, pl = g.pools[0];
+      if (!pl) return null;
+      g.player.pos.set(pl.x, 0, pl.z); // 장판 한가운데로
+      return { n: g.pools.length, t: pl.t, delay: pl.delay, hp: g.player.hp };
+    });
+    if (r && r.t > r.delay * 0.5) {
+      const before = r.hp;
+      for (let k = 0; k < 40; k++) { await sleep(60); const now = await b.evaluate(() => ({ hp: window.__game.player.hp, n: window.__game.pools.length })); if (now.hp < before) { hit = { before, after: now.hp, lost: before - now.hp }; break; } if (now.n === 0) break; }
+    }
+    await sleep(60);
+  }
+  report.friendPoolHit = hit;
 } catch (e) { report.failure = String(e); }
 await browser.close(); server.kill();
 console.log("bosscoop:", JSON.stringify(report));
