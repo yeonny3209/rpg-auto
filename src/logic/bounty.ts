@@ -25,7 +25,9 @@ export function makeOffers(seed: number, level: number): Offer[] {
   for (let i = 0; i < cfg.offers && pool.length; i++) {
     const t = pool.splice(Math.floor(r() * pool.length), 1)[0];
     const goal = Math.max(1, Math.round((t.base + t.perLevel * level) * (0.9 + r() * 0.3)));
-    const lvMul = 1 + cfg.goldLevelMul * level;
+    // 보스 토벌은 잡는 보스 자체의 가치가 정해져 있으니, 레벨이 올라도 보상 배율은 해금 레벨+levelCap에서 멈춘다
+    const tt = t as { minLevel?: number; levelCap?: number };
+    const lvMul = 1 + cfg.goldLevelMul * (tt.levelCap !== undefined ? Math.min(level, (tt.minLevel ?? 1) + tt.levelCap) : level);
     out.push({
       tpl: t.id, type: t.type as Offer["type"], target: t.target, name: t.name, text: t.text.replace("{goal}", String(goal)), goal,
       gold: Math.round(goal * t.goldPer * lvMul), exp: Math.round(goal * t.expPer * lvMul),

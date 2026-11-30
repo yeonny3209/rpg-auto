@@ -11,8 +11,8 @@ describe("의뢰 제안", () => {
     expect(makeOffers(6, 4)).not.toEqual(a);
   });
   it("레벨이 높을수록 목표와 보상이 크다", () => {
-    const lo = makeOffers(7, 24), hi = makeOffers(7, 32); // 같은 템플릿 풀(심연 의뢰 해금 레벨 이상)에서 비교
-    for (let i = 0; i < lo.length; i++) { expect(hi[i].tpl).toBe(lo[i].tpl); expect(hi[i].goal).toBeGreaterThan(lo[i].goal); expect(hi[i].gold).toBeGreaterThan(lo[i].gold); }
+    const lo = makeOffers(7, 26), hi = makeOffers(7, 31); // 같은 템플릿 풀(서리 성주 토벌 해금 이상, 재의 군주 토벌 미만)에서 비교
+    for (let i = 0; i < lo.length; i++) { expect(hi[i].tpl).toBe(lo[i].tpl); if (!lo[i].tpl.startsWith("boss")) { expect(hi[i].goal).toBeGreaterThan(lo[i].goal); expect(hi[i].gold).toBeGreaterThan(lo[i].gold); } else expect(hi[i].gold).toBeGreaterThanOrEqual(lo[i].gold); }
   });
   it("처치 대상은 실제 적이고 보상은 양수, 비급은 가끔만", () => {
     let books = 0;
@@ -88,5 +88,58 @@ describe("숲 의뢰 (minLevel)", () => {
     const seen = new Set<string>();
     for (let seed = 1; seed < 80; seed++) for (const o of makeOffers(seed, 8)) seen.add(o.tpl);
     expect(seen.has("gatherSap") || seen.has("huntLeech")).toBe(true);
+  });
+});
+
+describe("의뢰 템플릿 전수 점검 + 보스 토벌", () => {
+  it("모든 처치 의뢰의 대상은 실제 적이고, 납품 의뢰의 대상은 실제 재료다", async () => {
+    const enemies = (await import("../data/enemies.json")).default as Record<string, { ai: string }>;
+    const { MATS } = await import("../src/logic/bag");
+    for (const t of BOUNTY.templates) {
+      if (t.type === "kill") expect(t.target === "*" || enemies[t.target]).toBeTruthy();
+      else expect((MATS as Record<string, unknown>)[t.target]).toBeTruthy();
+    }
+  });
+  it("지역마다 돌진형 일반 적 의뢰가 있다(사막·성채·심연)", () => {
+    const ids = BOUNTY.templates.map((t) => t.id);
+    for (const id of ["huntRusher", "huntKnight", "huntWarden"]) expect(ids).toContain(id);
+  });
+  it("보스 토벌 의뢰: 목표는 항상 1이고, 보스가 나오는 레벨 근처부터만 제안된다", async () => {
+    const enemies = (await import("../data/enemies.json")).default as Record<string, { ai: string; level?: number; lv?: number }>;
+    const bosses = BOUNTY.templates.filter((t) => enemies[t.target]?.ai === "boss");
+    expect(bosses).toHaveLength(5);
+    for (const t of bosses) {
+      const bl = (enemies[t.target] as any).level ?? (enemies[t.target] as any).lv ?? 0;
+      expect((t as any).minLevel).toBeGreaterThanOrEqual(bl - 1);
+      expect((t as any).minLevel).toBeLessThanOrEqual(bl + 1);
+      for (let seed = 1; seed < 30; seed++) for (const o of makeOffers(seed, (t as any).minLevel)) if (o.tpl === t.id) expect(o.goal).toBe(1);
+      for (let seed = 1; seed < 40; seed++) for (const o of makeOffers(seed, (t as any).minLevel - 1)) expect(o.tpl).not.toBe(t.id);
+    }
+  });
+  it("보스 토벌 완료: 보스 처치로만 진행되고 보상이 지급된다", () => {
+    let o: any;
+    for (let seed = 1; seed < 400 && !o; seed++) o = makeOffers(seed, 33).find((x) => x.tpl === "bossAsh");
+    expect(o).toBeTruthy();
+    let s = accept(emptyBounty(), o);
+    s = reportKill(s, "abyssWarden");
+    expect(s.active!.progress).toBe(0);
+    s = reportKill(s, "ashLord");
+    expect(progressOf(s, {} as any)!.ready).toBe(true);
+    expect(o.exp).toBeGreaterThan(3000);
+  });
+  it("보스 토벌 보상: 레벨 보정을 넣어도 보스를 한 번 잡을 때 경험치의 0.6~1.2배", async () => {
+    const enemies = (await import("../data/enemies.json")).default as Record<string, { exp: number; ai: string }>;
+    for (const t of BOUNTY.templates) if (enemies[t.target]?.ai === "boss") {
+      const eff = t.expPer * (1 + BOUNTY.goldLevelMul * ((t as any).minLevel + 2));
+      const r = eff / enemies[t.target].exp;
+      expect(r).toBeGreaterThan(0.6);
+      expect(r).toBeLessThan(1.2);
+    }
+  });
+  it("보스 토벌 보상은 레벨이 올라도 해금 레벨+6 이후엔 늘지 않는다", () => {
+    const find = (lv: number) => { for (let seed = 1; seed < 800; seed++) { const o = makeOffers(seed, lv).find((x) => x.tpl === "bossBoar"); if (o) return o; } };
+    const a = find(13), b = find(40);
+    expect(a && b).toBeTruthy();
+    expect(b!.exp).toBe(a!.exp); expect(b!.gold).toBe(a!.gold);
   });
 });
