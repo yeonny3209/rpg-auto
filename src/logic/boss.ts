@@ -2,7 +2,7 @@
 import raw from "../../data/bosses.json";
 
 export type BossId = keyof typeof raw;
-export type PatternId = "charge" | "slam" | "spit" | "nova";
+export type PatternId = "charge" | "slam" | "spit" | "nova" | "pools";
 export type Phase = 1 | 2;
 interface BossCfg {
   home: { x: number; z: number }; leash: number; respawnSec: number; phase2At: number; guaranteedRarity: string;
@@ -18,13 +18,13 @@ export const bossCfg = (id: BossId) => cfg[id];
 export const phaseOf = (hp: number, max: number, id: BossId): Phase => (hp / max <= cfg[id].phase2At ? 2 : 1);
 
 type PatternCfg = (typeof cfg)[BossId]["patterns"][PatternId];
-export interface PatternParams { windup: number; weight: number; count?: number; radius?: number; spread?: number; mul: number }
+export interface PatternParams { windup: number; weight: number; count?: number; radius?: number; spread?: number; delay?: number; mul: number }
 export function patternParams(id: BossId, p: PatternId, phase: Phase): PatternParams {
   const c = cfg[id].patterns[p] as unknown as Record<string, any>;
   const k = String(phase);
   return {
     windup: c.windup[k], weight: c.weight, mul: c.mul,
-    count: c.count?.[k], radius: c.radius?.[k], spread: c.spread,
+    count: c.count?.[k], radius: c.radius?.[k], spread: c.spread, delay: c.delay?.[k],
   };
 }
 export const cooldownFor = (id: BossId, phase: Phase) => (cfg[id].cooldown as Record<string, number>)[String(phase)];
@@ -51,6 +51,18 @@ export function nextPattern(id: BossId, prev: PatternId | null, dist: number, r:
 export function novaAngles(count: number, offset = 0): number[] {
   return Array.from({ length: Math.max(1, count) }, (_, i) => offset + (i / Math.max(1, count)) * Math.PI * 2);
 }
+
+/** 바닥 장판 위치: 첫 장판은 플레이어 발밑, 나머지는 주변 spread 반경 안에 흩뿌린다. rng는 0~1 난수 함수. */
+export function poolSpots(count: number, spread: number, cx: number, cz: number, rng: () => number): { x: number; z: number }[] {
+  return Array.from({ length: Math.max(1, count) }, (_, i) => {
+    if (i === 0) return { x: cx, z: cz };
+    const a = rng() * Math.PI * 2, r = (0.35 + 0.65 * rng()) * spread;
+    return { x: cx + Math.cos(a) * r, z: cz + Math.sin(a) * r };
+  });
+}
+
+/** 장판 안인가 (평면 거리) */
+export const inPool = (dist: number, radius: number, playerRadius = 0.4) => dist <= radius + playerRadius;
 
 /** 부채꼴로 퍼지는 투사체 각도 목록 (정면 기준, 라디안) */
 export function fanAngles(count: number, spread: number): number[] {

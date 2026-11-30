@@ -131,11 +131,34 @@ describe("성채·심연 보스 전용 패턴(노바)", () => {
     expect((bossCfg("boarKing").patterns as any).nova).toBeUndefined();
     expect(patternParams("ashLord", "nova", 1).count!).toBeGreaterThan(patternParams("frozenLord", "nova", 1).count!);
   });
-  it("두 군주는 4가지 패턴을 모두 고른다", () => {
+  it("두 군주는 5가지 패턴을 모두 고른다", () => {
     for (const id of ["frozenLord", "ashLord"] as const) {
       const seen = new Set<string>();
-      for (let i = 0; i < 200; i++) seen.add(nextPattern(id, null, 3 + (i % 12), i / 200));
-      expect(seen.size).toBe(4);
+      for (let i = 0; i < 400; i++) seen.add(nextPattern(id, null, 3 + (i % 12), i / 400));
+      expect(seen.size).toBe(5);
+    }
+  });
+});
+
+describe("바닥 장판(pools)", () => {
+  it("poolSpots: 첫 장판은 플레이어 발밑, 나머지는 spread 안", async () => {
+    const { poolSpots } = await import("../src/logic/boss");
+    let n = 0; const rng = () => ((n++ * 0.37) % 1);
+    const s = poolSpots(6, 8, 10, -4, rng);
+    expect(s).toHaveLength(6);
+    expect(s[0]).toEqual({ x: 10, z: -4 });
+    for (const p of s.slice(1)) expect(Math.hypot(p.x - 10, p.z + 4)).toBeLessThanOrEqual(8 + 1e-9);
+    expect(Math.hypot(s[1].x - 10, s[1].z + 4)).toBeGreaterThanOrEqual(8 * 0.35 - 1e-9);
+  });
+  it("inPool 경계, 2페이즈가 더 빠르고 많다", async () => {
+    const { inPool } = await import("../src/logic/boss");
+    expect(inPool(2.3, 2)).toBe(true);
+    expect(inPool(2.5, 2)).toBe(false);
+    for (const id of ["frozenLord", "ashLord"] as const) {
+      const a = patternParams(id, "pools", 1), b = patternParams(id, "pools", 2);
+      expect(b.delay!).toBeLessThan(a.delay!);
+      expect(b.delay!).toBeGreaterThanOrEqual(0.8); // 피할 최소 시간
+      expect(b.count!).toBeGreaterThan(a.count!);
     }
   });
 });
