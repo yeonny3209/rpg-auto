@@ -2,7 +2,7 @@
 import raw from "../../data/bosses.json";
 
 export type BossId = keyof typeof raw;
-export type PatternId = "charge" | "slam" | "spit";
+export type PatternId = "charge" | "slam" | "spit" | "nova";
 export type Phase = 1 | 2;
 interface BossCfg {
   home: { x: number; z: number }; leash: number; respawnSec: number; phase2At: number; guaranteedRarity: string;
@@ -45,6 +45,11 @@ export function nextPattern(id: BossId, prev: PatternId | null, dist: number, r:
   let x = Math.min(0.999999, Math.max(0, r)) * total;
   for (let i = 0; i < ids.length; i++) { if (x < w[i]) return ids[i]; x -= w[i]; }
   return ids[ids.length - 1];
+}
+
+/** 전방위 탄: 개수만큼 360도로 고르게 퍼지며, offset(라디안)만큼 돌려 매번 틈의 위치가 달라진다 */
+export function novaAngles(count: number, offset = 0): number[] {
+  return Array.from({ length: Math.max(1, count) }, (_, i) => offset + (i / Math.max(1, count)) * Math.PI * 2);
 }
 
 /** 부채꼴로 퍼지는 투사체 각도 목록 (정면 기준, 라디안) */

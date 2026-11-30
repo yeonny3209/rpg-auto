@@ -112,3 +112,30 @@ describe("모든 보스 공통 규칙 (미니보스 포함)", () => {
     for (const o of q.objectives) if (o.type === "kill") expect((enemies as any)[o.target]).toBeTruthy();
   });
 });
+
+describe("성채·심연 보스 전용 패턴(노바)", () => {
+  it("novaAngles: 개수만큼 고르게 360도, offset 적용", async () => {
+    const { novaAngles } = await import("../src/logic/boss");
+    const a = novaAngles(8, 0.3);
+    expect(a).toHaveLength(8);
+    expect(a[0]).toBeCloseTo(0.3);
+    expect(a[1] - a[0]).toBeCloseTo(Math.PI / 4);
+    expect(a[7] - a[0]).toBeLessThan(Math.PI * 2);
+  });
+  it("두 군주만 노바를 쓰고 2페이즈가 더 빠르고 촘촘하다", () => {
+    for (const id of ["frozenLord", "ashLord"] as const) {
+      expect(patternParams(id, "nova", 2).windup).toBeLessThan(patternParams(id, "nova", 1).windup);
+      expect(patternParams(id, "nova", 2).windup).toBeGreaterThanOrEqual(0.5);
+      expect(patternParams(id, "nova", 2).count!).toBeGreaterThan(patternParams(id, "nova", 1).count!);
+    }
+    expect((bossCfg("boarKing").patterns as any).nova).toBeUndefined();
+    expect(patternParams("ashLord", "nova", 1).count!).toBeGreaterThan(patternParams("frozenLord", "nova", 1).count!);
+  });
+  it("두 군주는 4가지 패턴을 모두 고른다", () => {
+    for (const id of ["frozenLord", "ashLord"] as const) {
+      const seen = new Set<string>();
+      for (let i = 0; i < 200; i++) seen.add(nextPattern(id, null, 3 + (i % 12), i / 200));
+      expect(seen.size).toBe(4);
+    }
+  });
+});

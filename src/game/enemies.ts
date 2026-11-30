@@ -13,7 +13,7 @@ import { weightedPick } from "../logic/spawn";
 import { playerInvulnerable, DC, PC, camera, floater, fx, player, scene, world } from "./core";
 import { hurtPlayer, killEnemy } from "./player";
 import { coop, rng32 } from "./coop";
-import { BOSS_IDS, bossCfg, phaseOf, patternParams, nextPattern, cooldownFor, fanAngles, inSlam, type PatternId, type Phase, type BossId } from "../logic/boss";
+import { BOSS_IDS, bossCfg, phaseOf, patternParams, nextPattern, cooldownFor, fanAngles, novaAngles, inSlam, type PatternId, type Phase, type BossId } from "../logic/boss";
 
 // ---------- 적 ----------
 export type EnemyId = keyof typeof enemyData;
@@ -231,6 +231,14 @@ function updateBossState(e: Enemy, dt: number, dist: number, dirTo: THREE.Vector
         b.ring.scale.setScalar(Math.max(0.1, params.radius! * k));
         (b.ring.material as THREE.MeshBasicMaterial).opacity = 0.25 + 0.35 * k;
       }
+      if (p === "nova") { // 전방위 탄 전조: 보스 둘레에 모이는 푸른/붉은 고리
+        const k = Math.min(1, e.t / need), rm = b.ring.material as THREE.MeshBasicMaterial;
+        rm.color.set(id === "frozenLord" ? "#6cd8ff" : "#ff9a3a");
+        b.ring.visible = true;
+        b.ring.position.set(e.pos.x, e.pos.y + 0.08, e.pos.z);
+        b.ring.scale.setScalar(Math.max(0.1, 6 * (1 - k) + 1.5));
+        rm.opacity = 0.2 + 0.5 * k;
+      }
       if (e.t >= need * 0.75) b.locked = true; // 마지막 순간엔 방향 고정 → 옆으로 피하면 맞지 않는다
       if (e.t >= need) {
         e.mesh.body.scale.y = 1;
@@ -243,6 +251,16 @@ function updateBossState(e: Enemy, dt: number, dist: number, dirTo: THREE.Vector
           if (coop.connected && e.owner === coop.me) { // 내가 담당한 보스의 내려찍기는 범위 안 다른 접속자도 맞힌다(회피 판정은 맞은 쪽)
             for (const o of coop.others()) if (inSlam(Math.hypot(o.x - e.pos.x, o.z - e.pos.z), params.radius!)) coop.send({ t: "phit", to: o.name, amount: computeDamage({ atk: e.def.atk * params.mul, def: player.def }).amount, enemy: e.id });
           }
+          e.attackCd = cooldownFor(id, b.phase);
+          e.state = "recover"; e.t = 0;
+        } else if (p === "nova") {
+          b.ring.visible = false;
+          (b.ring.material as THREE.MeshBasicMaterial).color.set("#ff3a1a");
+          const off = Math.random() * Math.PI * 2;
+          for (const a of novaAngles(params.count!, off)) fireBossShot(e, a, params.mul);
+          fx.ring(e.pos.clone().setY(e.pos.y + 0.3), 3.5, id === "frozenLord" ? "#9ee8ff" : "#ff8a3c", 8, 0.5);
+          fx.addShake(0.5);
+          sfx.spit();
           e.attackCd = cooldownFor(id, b.phase);
           e.state = "recover"; e.t = 0;
         } else if (p === "spit") {
