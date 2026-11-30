@@ -88,6 +88,26 @@ const N: Record<string, (color: string) => THREE.Group> = {
     g.add(M(sph(0.07), std("#c9a24a", { metalness: 0.5 }), [0.6, 1.15, -0.2]));
     return g;
   },
+  farmer(color) { // 농부(대사 없는 주민): 밀짚모자 + 멜빵 + 괭이
+    const b = body(color, { skin: "#c99a6a", pants: "#4a3a2a" }), g = b.g, straw = std("#d9bf6a", { roughness: 1 });
+    g.add(M(cyl(0.46, 0.46, 0.04, 14), straw, [0, 2.0, 0])); g.add(M(cyl(0.2, 0.26, 0.2, 12), straw, [0, 2.1, 0]));
+    g.add(M(cyl(0.205, 0.205, 0.05, 12), std("#8a3a2a"), [0, 2.04, 0]));
+    for (const x of [-1, 1]) g.add(M(box(0.07, 0.8, 0.05), std("#5a4a30"), [x * 0.16, 1.25, 0.31], [1, 1, 1], [0, 0, x * 0.08]));
+    g.add(M(box(0.34, 0.2, 0.06), std("#5a4a30"), [0, 0.95, 0.31]));
+    g.add(M(cyl(0.03, 0.035, 1.9, 6), std("#5a3d22"), [0.58, 1.0, 0.2], [1, 1, 1], [0.12, 0, 0.1]));
+    g.add(M(box(0.3, 0.1, 0.05), std("#8f98a6", { metalness: 0.6 }), [0.66, 1.95, 0.3]));
+    return g;
+  },
+  villager(color) { // 주민(대사 없음): 머리 수건 + 숄 + 빵 바구니
+    const b = body(color, { w: 0.92, sleeves: true }), g = b.g, shawl = std("#8a5a3a"), cloth = std("#d9cbb0");
+    g.add(M(cyl(0.34, 0.5, 0.85), b.cloth, [0, 0.55, 0]));
+    g.add(M(new THREE.SphereGeometry(0.245, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.55), cloth, [0, 1.87, -0.02]));
+    g.add(M(new THREE.TorusGeometry(0.3, 0.06, 6, 12, Math.PI * 1.2), shawl, [0, 1.52, 0.02], [1, 1, 1], [Math.PI / 2, 0, 0.5]));
+    g.add(M(new THREE.CylinderGeometry(0.22, 0.17, 0.2, 10), std("#8a6a40"), [-0.5, 0.78, 0.3]));
+    g.add(M(new THREE.TorusGeometry(0.2, 0.025, 5, 12, Math.PI), std("#8a6a40"), [-0.5, 0.92, 0.3], [1, 1, 1], [0, Math.PI / 2, 0]));
+    for (const dx of [-0.07, 0.07]) g.add(M(new THREE.SphereGeometry(0.1, 7, 5), std("#c9944a"), [-0.5 + dx, 0.9, 0.3], [1, 0.7, 1.4]));
+    return g;
+  },
   riftkeeper(color) { // 균열지기: 해진 보라 망토 + 깊은 두건 속 빛나는 눈 + 수정 지팡이 + 떠도는 불씨
     const b = body(color, { skin: "#b79a8a" }), g = b.g, ember = glow("#ff7a2a", 1.8);
     g.add(M(cyl(0.34, 0.7, 1.15), b.cloth, [0, 0.55, 0]));
