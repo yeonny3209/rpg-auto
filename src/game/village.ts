@@ -75,6 +75,61 @@ function riftGap(): THREE.Group {
   return g;
 }
 
+/** 주민 집: 돌 토대 + 판자벽 + 맞배지붕(양쪽 판) + 굴뚝 + 문·불 켜진 창 + 현관 계단 + 통. 앞면이 +z */
+function house(roofColor: string, litWindow = true): THREE.Group {
+  const g = new THREE.Group(), roof = std(roofColor), glass = glow("#ffcf70", litWindow ? 1.3 : 0.15);
+  g.add(M(box(4.4, 0.4, 3.6), stone, [0, 0.2, 0]));
+  g.add(M(box(4.0, 2.2, 3.2), plank, [0, 1.5, 0]));
+  for (const x of [-2, 2]) for (const z of [-1.6, 1.6]) g.add(M(box(0.22, 2.3, 0.22), wood, [x, 1.5, z]));
+  for (const z of [-1.6, 1.6]) g.add(M(box(4.2, 0.18, 0.22), wood, [0, 2.55, z]));
+  for (const sgn of [-1, 1]) g.add(M(box(4.7, 0.16, 2.2), roof, [0, 3.3, sgn * 0.95], [1, 1, 1], [sgn * 0.55, 0, 0]));
+  g.add(M(box(4.8, 0.14, 0.2), wood, [0, 3.85, 0]));
+  g.add(M(box(0.6, 1.6, 0.6), stone, [1.2, 3.7, -0.6])); g.add(M(box(0.75, 0.14, 0.75), stone, [1.2, 4.55, -0.6]));
+  g.add(M(box(0.9, 1.7, 0.08), std("#3a2616"), [-0.7, 1.25, 1.62])); g.add(M(new THREE.SphereGeometry(0.06, 6, 5), std("#c9a24a", { metalness: 0.5 }), [-0.45, 1.2, 1.68]));
+  g.add(M(box(1.2, 0.18, 0.7), stone, [-0.7, 0.4, 2.0]));
+  g.add(M(box(0.8, 0.7, 0.06), glass, [1.0, 1.6, 1.62])); g.add(M(box(0.95, 0.07, 0.1), wood, [1.0, 1.98, 1.64])); g.add(M(box(0.95, 0.07, 0.1), wood, [1.0, 1.22, 1.64]));
+  g.add(M(box(0.07, 0.8, 0.1), wood, [1.0, 1.6, 1.64]));
+  g.add(M(cyl(0.3, 0.26, 0.55, 8), wood, [1.8, 0.28, 2.0]));
+  return g;
+}
+/** 우물: 돌 테두리 + 기둥 둘 + 작은 지붕 + 도르래 + 두레박 */
+function well(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(M(cyl(0.95, 1.05, 0.7, 10), stone, [0, 0.35, 0])); g.add(M(cyl(0.7, 0.7, 0.05, 10), std("#1a2a3a", { roughness: 0.2 }), [0, 0.66, 0]));
+  for (const x of [-0.85, 0.85]) g.add(M(box(0.12, 1.9, 0.12), wood, [x, 1.5, 0]));
+  g.add(M(box(2.1, 0.08, 1.4), std("#6b4a30"), [-0.0, 2.55, -0.25], [1, 1, 1], [-0.35, 0, 0])); g.add(M(box(2.1, 0.08, 1.4), std("#6b4a30"), [0, 2.55, 0.25], [1, 1, 1], [0.35, 0, 0]));
+  g.add(M(cyl(0.09, 0.09, 1.8, 6), wood, [0, 2.0, 0], [1, 1, 1], [0, 0, Math.PI / 2]));
+  g.add(M(cyl(0.2, 0.17, 0.26, 8), wood, [0.3, 1.1, 0])); g.add(M(cyl(0.01, 0.01, 0.8, 4), dark, [0.3, 1.5, 0]));
+  return g;
+}
+/** 등불 기둥: 마을 길을 따라 선다 */
+function lampPost(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(M(cyl(0.07, 0.1, 2.6, 6), wood, [0, 1.3, 0])); g.add(M(box(0.5, 0.06, 0.06), wood, [0.2, 2.5, 0]));
+  g.add(M(box(0.2, 0.28, 0.2), glow("#ffb347", 1.7), [0.42, 2.3, 0])); g.add(M(new THREE.ConeGeometry(0.17, 0.14, 4), dark, [0.42, 2.5, 0]));
+  return g;
+}
+/** 마을 간판: "마지막 등불" 쪽으로 향하는 이정표 */
+function signpost(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(M(box(0.12, 2.0, 0.12), wood, [0, 1, 0]));
+  g.add(M(box(1.1, 0.34, 0.06), plank, [0.4, 1.75, 0.04], [1, 1, 1], [0, 0, 0.05])); g.add(M(new THREE.ConeGeometry(0.17, 0.3, 3), plank, [1.05, 1.75, 0.04], [1, 1, 1], [0, 0, -Math.PI / 2]));
+  g.add(M(box(0.9, 0.3, 0.06), plank, [-0.35, 1.25, -0.04], [1, 1, 1], [0, 0, -0.06]));
+  return g;
+}
+/** 짐수레: 바퀴 둘 + 짐칸 + 자루 */
+function cart(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(M(box(2.0, 0.12, 1.2), plank, [0, 0.75, 0]));
+  for (const z of [-0.6, 0.6]) g.add(M(box(2.0, 0.4, 0.08), wood, [0, 0.98, z]));
+  g.add(M(box(0.08, 0.4, 1.2), wood, [-1.0, 0.98, 0]));
+  for (const z of [-0.7, 0.7]) g.add(M(new THREE.TorusGeometry(0.42, 0.06, 5, 12), wood, [0, 0.45, z]));
+  g.add(M(cyl(0.05, 0.05, 1.5, 5), wood, [0, 0.45, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
+  g.add(M(box(1.4, 0.06, 0.07), wood, [1.65, 0.7, 0.35], [1, 1, 1], [0, 0.08, 0])); g.add(M(box(1.4, 0.06, 0.07), wood, [1.65, 0.7, -0.35], [1, 1, 1], [0, -0.08, 0]));
+  for (let i = 0; i < 3; i++) g.add(M(new THREE.SphereGeometry(0.3, 7, 5), std(i % 2 ? "#a8956a" : "#c9b27a"), [-0.4 + i * 0.5, 1.1, (i - 1) * 0.15], [1, 0.9, 1]));
+  return g;
+}
+
 export function buildVillage(scene: THREE.Scene, obstacles: Circle[]) {
   const put = (g: THREE.Group, x: number, z: number, ry: number, circles: [number, number, number][]) => { place(scene, x, z, ry, g); for (const [dx, dz, r] of circles) obstacles.push({ x: x + dx, z: z + dz, r }); };
   put(smithy(), -5.5, 6.5, Math.PI, [[0, 0.9, 1.0], [-1.2, 0.9, 0.6]]);
@@ -82,4 +137,15 @@ export function buildVillage(scene: THREE.Scene, obstacles: Circle[]) {
   put(shrine(), 6.5, 7.5, Math.PI, [[-1.1, 0, 0.4], [1.1, 0, 0.4]]);
   put(guardPost(), 10.5, -4, -Math.PI / 2, [[0, 0, 0.5]]);
   put(riftGap(), -10.5, -4.5, 0, []);
+  // 주민 집 넷(앞면이 마을 한복판을 본다), 우물, 등불 기둥, 이정표, 수레 — 이야기용 풍경, NPC 자리는 비워 둔다
+  const toward = (x: number, z: number) => Math.atan2(-x, -z);
+  const hc = (r = 1.9): [number, number, number][] => [[-1.3, 0, r * 0.75], [0, 0, r * 0.75], [1.3, 0, r * 0.75]];
+  put(house("#7a3a2a"), -13.5, 1, Math.PI / 2, hc());
+  put(house("#5a4a6a", false), 13.5, 1.5, -Math.PI / 2, hc());
+  put(house("#6a5a30"), -8.5, -11, toward(-8.5, -11), hc());
+  put(house("#7a3a2a"), 9, -10.5, toward(9, -10.5), hc());
+  put(well(), 3.2, -0.8, 0, [[0, 0, 1.0]]);
+  for (const [x, z] of [[-2.5, 5], [2.5, 5], [-3, -3.5], [3.5, -4.5]] as [number, number][]) put(lampPost(), x, z, 0, [[0, 0, 0.15]]);
+  put(signpost(), -3, 9, 0.4, [[0, 0, 0.2]]);
+  put(cart(), -13, 9, 0.9, [[0, 0, 1.0]]);
 }
