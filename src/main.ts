@@ -4,7 +4,7 @@ import { castSkill } from "./game/player";
 import { updateBeacons } from "./game/beacons";
 import { generateItem } from "./logic/items";
 import { $, setClass, playerMesh, beacons, cam, env, camForward, camera, fx, loaded, player, renderer, saveGame, scene, toast, world } from "./game/core";
-import { enemies, type Enemy, updateEnemies, updateProjectiles } from "./game/enemies";
+import { enemies, projectiles, type Enemy, updateEnemies, updateProjectiles } from "./game/enemies";
 import { hurtPlayer, releaseCharge, startCharge, toggleLockOn, tryAttack, tryDodge, updatePlayer } from "./game/player";
 import { interact, updateBeacon, updateTrace } from "./game/sanctuary";
 import { spawnLoot, updateLoot } from "./game/loot";
@@ -82,6 +82,7 @@ if (loaded) toast(`이어하기 — Lv ${player.lv.level}`);
   rift: { start: startRift, weekly: startWeekly, abandon: abandonRift, state: riftState, record: () => riftRecord },
   player,
   enemies,
+  projectiles,
   cam,
   attack: tryAttack,
   boss: bossOf,

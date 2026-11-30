@@ -169,8 +169,13 @@ function resetBoss(e: Enemy) {
 }
 export function bossOf(): Enemy | null { return enemies.find((x) => x.boss) ?? null; }
 
+// 보스별 탄 색: 군주들은 얼음(푸른)·재(주황) 탄을 쏜다
+const shotMats: Record<string, THREE.MeshStandardMaterial> = {
+  frozenLord: new THREE.MeshStandardMaterial({ color: "#bff3ff", emissive: "#4fc3ff", emissiveIntensity: 2 }),
+  ashLord: new THREE.MeshStandardMaterial({ color: "#ffd38a", emissive: "#ff6a1a", emissiveIntensity: 2.2 }),
+};
 function fireBossShot(e: Enemy, angle: number, mul: number) {
-  const mesh = new THREE.Mesh(projGeo, projMat);
+  const mesh = new THREE.Mesh(projGeo, shotMats[e.id] ?? projMat);
   mesh.position.copy(e.pos).setY(e.pos.y + 1.4);
   const dir = new THREE.Vector3(Math.sin(e.mesh.root.rotation.y + angle), 0, Math.cos(e.mesh.root.rotation.y + angle));
   scene.add(mesh);
@@ -430,7 +435,14 @@ export function updateEnemies(dt: number) {
             e.boss.ring.position.set(e.pos.x, e.pos.y + 0.08, e.pos.z);
             e.boss.ring.scale.setScalar(Math.max(0.1, params.radius! * k));
             (e.boss.ring.material as THREE.MeshBasicMaterial).opacity = 0.25 + 0.35 * k;
-          } else e.boss.ring.visible = false;
+          } else if (e.state === "windup" && mr.pat === "nova") {
+            const need = patternParams(e.id as BossId, "nova", e.boss.phase).windup, k = Math.min(1, e.t / need), rm = e.boss.ring.material as THREE.MeshBasicMaterial;
+            rm.color.set(e.id === "frozenLord" ? "#6cd8ff" : "#ff9a3a");
+            e.boss.ring.visible = true;
+            e.boss.ring.position.set(e.pos.x, e.pos.y + 0.08, e.pos.z);
+            e.boss.ring.scale.setScalar(Math.max(0.1, 6 * (1 - k) + 1.5));
+            rm.opacity = 0.2 + 0.5 * k;
+          } else { e.boss.ring.visible = false; (e.boss.ring.material as THREE.MeshBasicMaterial).color.set("#ff3a1a"); }
           e.boss.phase = phaseOf(e.hp, e.def.hp, e.id as BossId);
         }
       }
