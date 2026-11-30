@@ -129,6 +129,44 @@ function cart(): THREE.Group {
   for (let i = 0; i < 3; i++) g.add(M(new THREE.SphereGeometry(0.3, 7, 5), std(i % 2 ? "#a8956a" : "#c9b27a"), [-0.4 + i * 0.5, 1.1, (i - 1) * 0.15], [1, 0.9, 1]));
   return g;
 }
+/** 울타리 한 줄: 길이 len(m), 기둥 간격 1.2, 가로대 둘. +x 방향으로 뻗는다 */
+function fence(len: number, post = wood): THREE.Group {
+  const g = new THREE.Group(), n = Math.max(1, Math.round(len / 1.2)), step = len / n;
+  for (let i = 0; i <= n; i++) g.add(M(box(0.12, 1.0, 0.12), post, [i * step, 0.5, 0]));
+  for (const y of [0.4, 0.78]) g.add(M(box(len, 0.08, 0.06), plank, [len / 2, y, 0]));
+  return g;
+}
+/** 텃밭: 울타리 + 이랑 세 줄(양배추·호박·파) + 허수아비 */
+function garden(): THREE.Group {
+  const g = new THREE.Group(), soil = std("#3a2a1c"), leaf = std("#4f7a3a"), leaf2 = std("#6a9a45"), pump = std("#d9822b", { roughness: 0.6 });
+  for (const z of [-1.9, 1.9]) { const f = fence(4.8); f.position.set(-2.4, 0, z); g.add(f); }
+  for (const x of [-2.4, 2.4]) { const f = fence(3.8); f.position.set(x, 0, -1.9); f.rotation.y = -Math.PI / 2; g.add(f); }
+  for (let row = 0; row < 3; row++) {
+    const z = -1.1 + row * 1.1;
+    g.add(M(box(4.2, 0.2, 0.55), soil, [0, 0.1, z]));
+    for (let i = 0; i < 6; i++) {
+      const x = -1.9 + i * 0.76;
+      if (row === 0) { g.add(M(new THREE.SphereGeometry(0.2, 8, 6), leaf2, [x, 0.34, z], [1, 0.85, 1])); g.add(M(new THREE.SphereGeometry(0.13, 7, 5), leaf, [x, 0.5, z])); }
+      else if (row === 1) { g.add(M(new THREE.SphereGeometry(0.22, 8, 6), pump, [x, 0.3, z], [1.1, 0.8, 1.1])); g.add(M(cyl(0.025, 0.03, 0.12, 5), leaf, [x, 0.5, z])); }
+      else for (let k = 0; k < 3; k++) g.add(M(new THREE.ConeGeometry(0.035, 0.55, 4), leaf2, [x + (k - 1) * 0.07, 0.45, z + (k - 1) * 0.04], [1, 1, 1], [0, 0, (k - 1) * 0.25]));
+    }
+  }
+  const sc = new THREE.Group(), cloth = std("#6a5a3a");
+  sc.add(M(cyl(0.04, 0.05, 1.7, 5), wood, [0, 0.85, 0])); sc.add(M(cyl(0.035, 0.035, 1.3, 5), wood, [0, 1.35, 0], [1, 1, 1], [0, 0, Math.PI / 2]));
+  sc.add(M(box(0.36, 0.5, 0.2), cloth, [0, 1.2, 0])); sc.add(M(new THREE.SphereGeometry(0.17, 9, 7), std("#c9a96a"), [0, 1.75, 0]));
+  sc.add(M(cyl(0.3, 0.3, 0.04, 10), std("#3a2a20"), [0, 1.9, 0])); sc.add(M(cyl(0.14, 0.17, 0.2, 8), std("#3a2a20"), [0, 2.0, 0]));
+  for (const x of [-0.12, 0.12]) sc.add(M(new THREE.SphereGeometry(0.025, 5, 4), dark, [x, 1.78, 0.15]));
+  sc.position.set(2.6, 0, -0.1); g.add(sc);
+  return g;
+}
+/** 건초 더미 + 나무 상자 무더기 */
+function haystack(): THREE.Group {
+  const g = new THREE.Group(), hay = std("#c9a95a", { roughness: 1 });
+  g.add(M(cyl(0.55, 0.55, 0.9, 10), hay, [0, 0.45, 0], [1, 1, 1], [0, 0, Math.PI / 2])); g.add(M(cyl(0.55, 0.55, 0.9, 10), hay, [0.9, 0.45, 0.2], [1, 1, 1], [0, 0.4, Math.PI / 2]));
+  g.add(M(cyl(0.5, 0.5, 0.8, 10), hay, [0.4, 1.1, 0.1], [1, 1, 1], [0, 0.2, Math.PI / 2]));
+  g.add(M(box(0.7, 0.6, 0.7), plank, [-1.2, 0.3, 0.1])); g.add(M(box(0.6, 0.55, 0.6), wood, [-1.3, 0.88, 0.1], [1, 1, 1], [0, 0.3, 0])); g.add(M(box(0.55, 0.5, 0.55), plank, [-0.55, 0.25, 0.8], [1, 1, 1], [0, -0.2, 0]));
+  return g;
+}
 
 export function buildVillage(scene: THREE.Scene, obstacles: Circle[]) {
   const put = (g: THREE.Group, x: number, z: number, ry: number, circles: [number, number, number][]) => { place(scene, x, z, ry, g); for (const [dx, dz, r] of circles) obstacles.push({ x: x + dx, z: z + dz, r }); };
@@ -148,4 +186,7 @@ export function buildVillage(scene: THREE.Scene, obstacles: Circle[]) {
   for (const [x, z] of [[-2.5, 5], [2.5, 5], [-3, -3.5], [3.5, -4.5]] as [number, number][]) put(lampPost(), x, z, 0, [[0, 0, 0.15]]);
   put(signpost(), -3, 9, 0.4, [[0, 0, 0.2]]);
   put(cart(), -13, 9, 0.9, [[0, 0, 1.0]]);
+  put(haystack(), -10.2, 11.5, 0.5, [[0.4, 0.2, 1.0], [-1.2, 0.1, 0.5]]);
+  put(garden(), 16.5, -4.2, 0, [[-2.4, -1.9, 0.45], [2.4, -1.9, 0.45], [-2.4, 1.9, 0.45], [2.4, 1.9, 0.45], [0, -1.9, 0.45], [0, 1.9, 0.45], [-2.4, 0, 0.45], [2.4, 0, 0.45]]);
+  put(fence(5.5), -17, -2.5, -Math.PI / 2, [[0, 0, 0.4], [0, 2.7, 0.4], [0, 5.4, 0.4]]);
 }
