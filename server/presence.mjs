@@ -91,6 +91,10 @@ export function attachPresence(httpServer, opts = {}) {
       } else if (m.t === "phit") { // 담당자의 적이 다른 접속자를 때림 → 맞은 사람에게 전달(회피 판정은 맞은 쪽에서)
         const amount = num(m.amount, 5000), target = typeof m.to === "string" ? players.get(m.to) : null;
         if (target && amount !== null && amount > 0 && m.to !== name) send(target.ws, { t: "phit", amount: Math.round(amount), enemy: typeof m.enemy === "string" ? m.enemy.slice(0, 20) : "" });
+      } else if (m.t === "pool") { // 보스 바닥 장판: 담당자가 깐 장판을 다른 접속자 화면에도 보여 주고(판정은 각자) 전달
+        const x = num(m.x), z = num(m.z), r = num(m.r, 12), delay = num(m.delay, 5), mul = num(m.mul, 5);
+        if (x === null || z === null || r === null || r <= 0 || delay === null || delay <= 0 || mul === null || mul <= 0 || typeof m.enemy !== "string" || !/^[A-Za-z0-9_]{1,20}$/.test(m.enemy)) return;
+        broadcast({ t: "pool", x, z, r, delay, mul, enemy: m.enemy }, name);
       } else if (m.t === "beacon") {
         if (typeof m.id !== "string" || !/^[A-Za-z0-9_]{1,32}$/.test(m.id) || lit.has(m.id) || lit.size >= 64) return;
         lit.add(m.id); saveWorld();

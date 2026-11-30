@@ -185,7 +185,13 @@ function fireBossShot(e: Enemy, angle: number, mul: number) {
 export interface Pool { x: number; z: number; r: number; t: number; delay: number; mul: number; e: Enemy; disc: THREE.Mesh; mat: THREE.MeshBasicMaterial; color: string }
 export const pools: Pool[] = [];
 const poolGeo = new THREE.CircleGeometry(1, 32), poolRimGeo = new THREE.RingGeometry(0.93, 1, 40);
-function spawnPool(e: Enemy, x: number, z: number, r: number, delay: number, mul: number) {
+// 다른 접속자의 보스가 깐 장판: 화면에만 같이 보여 주고, 맞는 판정은 내 쪽에서 한다
+export function spawnRemotePool(enemyId: string, x: number, z: number, r: number, delay: number, mul: number) {
+  const e = enemies.find((en) => en.id === enemyId && en.boss);
+  if (e && Number.isFinite(x + z + r + delay + mul)) spawnPool(e, x, z, r, delay, mul, true);
+}
+function spawnPool(e: Enemy, x: number, z: number, r: number, delay: number, mul: number, remote = false) {
+  if (!remote && coop.connected && e.owner === coop.me) coop.send({ t: "pool", x: +x.toFixed(2), z: +z.toFixed(2), r, delay, mul, enemy: e.id });
   const color = e.id === "frozenLord" ? "#6cd8ff" : "#ff6a1a";
   const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide });
   const disc = new THREE.Mesh(poolGeo, mat);

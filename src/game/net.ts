@@ -7,7 +7,7 @@ import { beacons } from "./core";
 import { setLit } from "./beacons";
 import { reportQuest } from "./questflow";
 import { coop } from "./coop";
-import { enemies, applyRemoteHit, applyKill, setOwner, applyStream, ownedStates, releaseAll } from "./enemies";
+import { enemies, applyRemoteHit, applyKill, setOwner, applyStream, ownedStates, releaseAll, spawnRemotePool } from "./enemies";
 import { hurtPlayer } from "./player";
 import { playerInvulnerable, floater } from "./core";
 
@@ -118,6 +118,7 @@ function connect() {
     else if (m.t === "hit") { const e = enemies[m.i]; if (e && e.owner === me) applyRemoteHit(e, m.amount, !!m.broke, m.by); }
     else if (m.t === "kill") applyKill(m.i, m.by);
     else if (m.t === "phit") { if (playerInvulnerable()) floater(player.pos.clone().setY(player.pos.y + 2), "회피!", "exp"); else hurtPlayer(m.amount); }
+    else if (m.t === "pool") spawnRemotePool(m.enemy, m.x, m.z, m.r, m.delay, m.mul);
     else if (m.t === "leave") drop(m.name);
     else if (m.t === "chat") addChat(m.from, m.text);
     else if (m.t === "kicked") { wantOn = false; toast(`접속 종료: ${m.why}`); }
