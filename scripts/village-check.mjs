@@ -16,7 +16,7 @@ try {
   await page.waitForTimeout(1500);
   await page.click('.class-card[data-id="vanguard"]');
   await page.waitForTimeout(1200);
-  const views = [["wide", 0, 1, 0, 26, 21], ["west", -9, 2, -1.2, 14, 7], ["east", 9, 2, 1.2, 14, 7], ["south", -2, -6, 3.14, 15, 8], ["garden", 11, -3, 1.57, 9, 5], ["yard", -8, 8, -0.6, 9, 5], ["farmer", 9, -3, 1.57, 8, 4], ["villager", -9, 5.5, -1.3, 8, 4]];
+  const views = [["wide", 0, 1, 0, 26, 21], ["west", -9, 2, -1.2, 14, 7], ["east", 9, 2, 1.2, 14, 7], ["south", -2, -6, 3.14, 15, 8], ["garden", 11, -3, 1.57, 9, 5], ["yard", -8, 8, -0.6, 9, 5], ["plaza", 0, 8, 3.14, 11, 12], ["farmer", 9, -3, 1.57, 8, 4], ["villager", -9, 5.5, -1.3, 8, 4]];
   for (const [n, x, z, yaw, dist, h] of views) {
     await page.evaluate(([x, z, yaw, dist, h]) => { const g = window.__game; g.player.pos.set(x, 0, z); g.player.hp = g.player.maxHp; g.cam.yaw = yaw; g.cam.dist = dist; g.cam.height = h; }, [x, z, yaw, dist, h]);
     await page.waitForTimeout(1800);

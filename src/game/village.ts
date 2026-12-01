@@ -168,6 +168,35 @@ function haystack(): THREE.Group {
   return g;
 }
 
+/** 마을 바닥: 광장(포석 원 + 안쪽 고리)과 집·가게로 이어지는 디딤돌 길. 장애물 위에는 깔지 않는다. */
+function paving(scene: THREE.Scene, obstacles: { x: number; z: number; r: number }[]) {
+  let seed = 20261201;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const slab = [std("#6f7279"), std("#7a7d84"), std("#62656c")], mossy = std("#55694a");
+  const g = new THREE.Group();
+  const free = (x: number, z: number, pad = 0.5) => !obstacles.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + pad);
+  // 광장: 비콘 둘레 포석 — 고리 두 겹, 칸마다 높이·색을 조금씩 다르게
+  for (const [r, n, size] of [[2.6, 12, 0.95], [3.6, 17, 1.0], [4.6, 22, 1.05]] as [number, number, number][])
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + rnd() * 0.05, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (!free(x, z, 0.2)) continue;
+      const m = M(box(size * (0.85 + rnd() * 0.2), 0.07, size * (0.8 + rnd() * 0.25)), rnd() < 0.12 ? mossy : slab[Math.floor(rnd() * 3)], [x, heightAt(x, z) + 0.035, z], [1, 1, 1], [0, -a + rnd() * 0.2, 0]);
+      m.receiveShadow = true; g.add(m);
+    }
+  // 길: 광장 가장자리 → 각 건물 앞. 디딤돌 간격 0.95m, 좌우로 조금 흔들린다
+  const targets: [number, number][] = [[-10.2, 1.0], [10.2, 1.5], [-6.6, -8.3], [7.2, -8.0], [5.5, 6.0], [-4.5, 5.6], [0, -7.2], [9, -3.3], [-9, -4]];
+  for (const [tx, tz] of targets) {
+    const len = Math.hypot(tx, tz), ux = tx / len, uz = tz / len, px = -uz, pz = ux;
+    for (let d = 5.4; d < len - 0.8; d += 0.95) {
+      const off = (rnd() - 0.5) * 0.35, x = ux * d + px * off, z = uz * d + pz * off;
+      if (!free(x, z, 0.4)) continue;
+      const m = M(box(0.6 + rnd() * 0.3, 0.06, 0.55 + rnd() * 0.3), rnd() < 0.15 ? mossy : slab[Math.floor(rnd() * 3)], [x, heightAt(x, z) + 0.03, z], [1, 1, 1], [0, Math.atan2(ux, uz) + (rnd() - 0.5) * 0.7, 0]);
+      m.receiveShadow = true; g.add(m);
+    }
+  }
+  scene.add(g);
+}
+
 export function buildVillage(scene: THREE.Scene, obstacles: Circle[]) {
   const put = (g: THREE.Group, x: number, z: number, ry: number, circles: [number, number, number][]) => { place(scene, x, z, ry, g); for (const [dx, dz, r] of circles) obstacles.push({ x: x + dx, z: z + dz, r }); };
   put(smithy(), -5.5, 6.5, Math.PI, [[0, 0.9, 1.0], [-1.2, 0.9, 0.6]]);
@@ -189,4 +218,5 @@ export function buildVillage(scene: THREE.Scene, obstacles: Circle[]) {
   put(haystack(), -10.2, 11.5, 0.5, [[0.4, 0.2, 1.0], [-1.2, 0.1, 0.5]]);
   put(garden(), 16.5, -4.2, 0, [[-2.4, -1.9, 0.45], [2.4, -1.9, 0.45], [-2.4, 1.9, 0.45], [2.4, 1.9, 0.45], [0, -1.9, 0.45], [0, 1.9, 0.45], [-2.4, 0, 0.45], [2.4, 0, 0.45]]);
   put(fence(5.5), -17, -2.5, -Math.PI / 2, [[0, 0, 0.4], [0, 2.7, 0.4], [0, 5.4, 0.4]]);
+  paving(scene, obstacles);
 }
