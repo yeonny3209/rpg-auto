@@ -345,9 +345,101 @@ const B: Record<string, Builder> = {
 };
 
 export const hasModel = (id: string) => id in B;
+/** 부품이 적던 몇 종에 덧붙이는 디테일(사마귀·균열·마디 돌기 등). 기본 형태는 B에서, 잔 디테일은 여기서. */
+const DETAIL: Record<string, (g: THREE.Group, mat: THREE.MeshStandardMaterial, em: THREE.MeshStandardMaterial) => void> = {
+  ashCharger(g, mat) {
+    const bone = std("#d8c7a8", { roughness: 0.6 }), dark = std("#2a1c16");
+    for (let i = 0; i < 6; i++) g.add(M(cone(0.09, 0.4, 4), dark, [(i % 3 - 1) * 0.35, 1.6 - (i % 3 === 1 ? 0 : 0.1), -0.2 - Math.floor(i / 3) * 0.6], [1, 1, 1], [-0.3, 0, (i % 3 - 1) * 0.3]));
+    for (const x of [-1, 1]) { g.add(M(cone(0.07, 0.5, 4), bone, [x * 0.55, 0.9, 0.9], [1, 1, 1], [Math.PI / 2 - 0.3, 0, x * 0.4])); g.add(M(box(0.3, 0.06, 0.06), std("#3a2a20"), [x * 0.3, 1.45, 0.75], [1, 1, 1], [0, 0, -x * 0.3])); for (let k = 0; k < 2; k++) g.add(M(cone(0.06, 0.2, 4), bone, [x * 0.5, 0.06, 0.4 - k * 0.9], [1, 1, 1], [Math.PI / 2, 0, 0])); }
+    g.add(M(ico(0.18, 0), std("#7a5a4a"), [0, 0.7, 1.25], [1.3, 0.8, 0.7]));
+  },
+  bogBrute(g, mat) {
+    const moss = std("#4a6a3a"), bark = std("#4a3a2a");
+    for (let i = 0; i < 6; i++) g.add(M(ico(0.16, 0), moss, [Math.cos(i * 1.1) * 0.9, 2.0 + (i % 2) * 0.25, Math.sin(i * 1.1) * 0.7 - 0.3], [1.2, 0.6, 1.2]));
+    for (let i = 0; i < 4; i++) g.add(M(cyl(0.012, 0.01, 0.5, 3), moss, [Math.cos(i * 1.6) * 0.8, 1.4, Math.sin(i * 1.6) * 0.6], [1, 1, 1], [0, 0, 0.1]));
+    for (let i = 0; i < 3; i++) g.add(M(cone(0.08, 0.28, 4), bark, [0.1 + i * 0.12, 2.3 - i * 0.15, 1.1], [1, 1, 1], [-1.2, 0, 0]));
+    g.add(M(box(0.5, 0.06, 0.1), std("#1a1410"), [0, 1.9, 1.05]));
+  },
+  duneRusher(g, mat) {
+    const scale = std("#d4b46a"), claw = std("#e8dcc0");
+    for (let i = 0; i < 8; i++) g.add(M(box(0.34, 0.03, 0.18), scale, [((i % 2) - 0.5) * 0.4, 1.28 - Math.abs(i % 4 - 1.5) * 0.04, 0.6 - i * 0.26], [1, 1, 1], [0, 0, ((i % 2) - 0.5) * 0.5]));
+    for (const x of [-1, 1]) for (let k = 0; k < 3; k++) { g.add(M(cone(0.04, 0.2, 4), claw, [x * (0.75 + k * 0.08), 0.06, 1.0 - k * 0.12], [1, 1, 1], [Math.PI / 2, 0, (k - 1) * 0.25])); }
+    for (let i = 0; i < 3; i++) g.add(M(cone(0.1 - i * 0.02, 0.4 - i * 0.05, 4), claw, [0, 0.85 - i * 0.1, -1.25 - i * 0.35], [1, 1, 1], [-Math.PI / 2, 0, 0]));
+    for (const x of [-1, 1]) g.add(M(cone(0.07, 0.3, 4), claw, [x * 0.3, 1.25, 1.5], [1, 1, 1], [-0.6, 0, x * 0.3]));
+  },
+  icicleArcher(g, mat) {
+    const ice = std("#cfeeff", { roughness: 0.15, transparent: true, opacity: 0.85 }), cloth = std("#2f4a66");
+    for (let i = 0; i < 5; i++) g.add(M(cone(0.05, 0.3 + (i % 2) * 0.1, 4), ice, [(i - 2) * 0.16, 2.35, -0.18], [1, 1, 1], [Math.PI, 0, (i - 2) * 0.1]));
+    g.add(M(box(0.6, 0.06, 0.04), cloth, [0, 1.45, 0.3]));
+    for (const x of [-1, 1]) { g.add(M(cone(0.08, 0.35, 4), ice, [x * 0.38, 1.75, 0], [1, 1, 1], [0, 0, -x * 0.9])); g.add(M(new THREE.SphereGeometry(0.05, 6, 5), ice, [x * 0.2, 1.1, 0.35])); }
+    g.add(M(new THREE.TorusGeometry(0.18, 0.02, 5, 12), ice, [0, 2.05, -0.1], [1, 1, 1], [0.2, 0, 0]));
+    g.add(M(box(0.35, 0.04, 0.04), std("#8fc8e8"), [0, 0.65, 0.3]));
+  },
+  frostKnight(g, mat) {
+    const ice = std("#cfeeff", { roughness: 0.15 }), steel = std("#7f93a8", { metalness: 0.5 }), cloak = std("#2f4a66");
+    for (let i = 0; i < 4; i++) g.add(M(box(0.22, 0.5, 0.03), cloak, [(i - 1.5) * 0.24, 1.0, -0.55], [1, 1, 1], [0.15, 0, (i - 1.5) * 0.05]));
+    for (const x of [-1, 1]) { g.add(M(cone(0.1, 0.45, 4), ice, [x * 0.9, 2.2, 0], [1, 1, 1], [0, 0, -x * 0.5])); g.add(M(box(0.4, 0.14, 0.5), steel, [x * 0.38, 0.95, 0.05])); g.add(M(new THREE.SphereGeometry(0.12, 6, 5), ice, [x * 0.4, 0.7, 0.32])); }
+    g.add(M(box(0.9, 0.08, 0.6), steel, [0, 1.15, 0]));
+    g.add(M(box(0.12, 0.35, 0.05), ice, [0, 1.6, 0.5], [1, 1, 1], [0, 0, Math.PI / 4]));
+    for (let i = 0; i < 3; i++) g.add(M(cone(0.05, 0.3, 4), ice, [(i - 1) * 0.25, 2.95, -0.1], [1, 1, 1], [-0.2, 0, (i - 1) * 0.2]));
+  },
+  cinderRevenant(g, mat, em) {
+    const ash = std("#4a4048"), emb = glow("#ff6a2a", 1.4);
+    for (let i = 0; i < 5; i++) g.add(M(box(0.16, 0.34, 0.03), ash, [Math.cos(i * 1.3) * 0.9, 1.2 + Math.sin(i * 2) * 0.35, Math.sin(i * 1.3) * 0.9], [1, 1, 1], [i, i * 0.7, 0.3]));
+    for (let i = 0; i < 4; i++) g.add(M(new THREE.SphereGeometry(0.05, 6, 5), emb, [Math.cos(i * 1.9) * 0.5, 0.5 + i * 0.4, Math.sin(i * 1.9) * 0.4 + 0.1]));
+    g.add(M(box(0.5, 0.04, 0.04), emb, [0, 1.5, 0.42]));
+    g.add(M(cone(0.08, 0.5, 4), ash, [0, 2.6, -0.1], [1, 1, 1], [-0.3, 0, 0]));
+  },
+  ashSeer(g, mat) {
+    const trim = glow("#ffb347", 0.9), robe = std("#3a2f4a");
+    for (let i = 0; i < 6; i++) g.add(M(box(0.12, 0.5, 0.02), robe, [Math.cos(i * 1.05) * 0.55, 0.6, Math.sin(i * 1.05) * 0.55], [1, 1, 1], [0, -i * 1.05, 0]));
+    g.add(M(new THREE.TorusGeometry(0.6, 0.02, 5, 20), trim, [0, 0.35, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
+    for (let i = 0; i < 5; i++) g.add(M(new THREE.SphereGeometry(0.04, 6, 5), trim, [Math.cos(i * 1.26) * 0.9, 1.6 + (i % 2) * 0.4, Math.sin(i * 1.26) * 0.9]));
+    for (const x of [-1, 1]) g.add(M(cone(0.14, 0.5, 6), robe, [x * 0.55, 1.1, 0.05], [1, 1, 1], [Math.PI, 0, x * 0.1]));
+  },
+  ashSpitter(g, mat) {
+    const wart = std("#7e8a68"), tongue = glow("#ff8f6c", 0.6);
+    for (let i = 0; i < 7; i++) { const a = i * 2.1; g.add(M(ico(0.07 + (i % 3) * 0.02, 0), wart, [Math.cos(a) * 0.5, 1.05 + Math.sin(i) * 0.12, -0.15 + Math.sin(a) * 0.5])); }
+    for (const x of [-1, 1]) { g.add(M(box(0.3, 0.05, 0.14), std("#1f2a1d"), [x * 0.38, 1.52, 0.95], [1, 1, 1], [0, 0, -x * 0.25])); for (let k = 0; k < 3; k++) g.add(M(cone(0.045, 0.2, 4), mat, [x * (0.6 + k * 0.1), 0.06, 0.78 + k * 0.1], [1, 1, 1], [Math.PI / 2, 0, (k - 1) * 0.3])); }
+    g.add(M(box(0.5, 0.06, 0.22), tongue, [0, 0.66, 1.2]));
+    g.add(M(box(0.7, 0.05, 0.25), std("#2a3326"), [0, 0.62, 1.15]));
+  },
+  shardSpitter(g, mat, em) {
+    const gl = std("#cfeeff", { roughness: 0.15, transparent: true, opacity: 0.8 }), crack = glow("#bff4ff", 1.2);
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + 0.3, r = 1.7; g.add(M(oct(0.09), gl, [Math.cos(a) * r, 0.9 + Math.sin(i * 3) * 0.4, Math.sin(a) * r], [0.6, 1.5, 0.6], [a, a, 0]));}
+    for (let i = 0; i < 4; i++) g.add(M(box(0.03, 0.9, 0.03), crack, [Math.cos(i * 1.57) * 0.3, 1.15, Math.sin(i * 1.57) * 0.3 + 0.1], [1, 1, 1], [0.2, i, 0.4]));
+    g.add(M(new THREE.TorusGeometry(0.55, 0.03, 5, 18), crack, [0, 1.15, 0], [1, 1, 1], [Math.PI / 2 + 0.3, 0, 0.2]));
+    for (const x of [-1, 1]) g.add(M(oct(0.22), mat, [x * 0.55, 1.8, 0], [0.7, 1.6, 0.7], [0, 0, -x * 0.4]));
+  },
+  mireLeech(g, mat) {
+    const drip = glow("#d6ff6c", 0.5), ridge = std("#202c20");
+    for (let i = 0; i < 5; i++) { const t = 1 - i * 0.12; g.add(M(cone(0.07, 0.28, 4), ridge, [Math.sin(i * 0.9) * 0.12, 0.5 * t + 0.62, 0.9 - i * 0.55])); }
+    for (let i = 0; i < 4; i++) g.add(M(new THREE.SphereGeometry(0.045, 6, 5), drip, [(i % 2 ? 0.14 : -0.14), 0.08, 0.9 - i * 0.7 - 0.2], [1, 1.5, 1]));
+    for (const x of [-1, 1]) for (let i = 0; i < 3; i++) g.add(M(cyl(0.012, 0.012, 0.28, 3), mat, [x * 0.5, 0.35, 0.6 - i * 0.7], [1, 1, 1], [0, 0, x * 1.1]));
+    g.add(M(cyl(0.2, 0.28, 0.14, 8), std("#1c261d"), [0, 0.45, -2.25], [1, 1, 1], [Math.PI / 2, 0, 0]));
+  },
+  cinderWarden(g, mat) {
+    const rivet = std("#6a707a", { metalness: 0.5 }), crack = glow("#ff7a2a", 1.5);
+    for (let i = 0; i < 6; i++) g.add(M(new THREE.SphereGeometry(0.05, 6, 5), rivet, [-0.55 + (i % 3) * 0.55, 1.15 + Math.floor(i / 3) * 0.8, 0.46]));
+    for (const x of [-1, 1]) { g.add(M(box(0.05, 0.6, 0.04), crack, [x * 0.4, 0.55, 0.29], [1, 1, 1], [0, 0, 0.15 * x])); g.add(M(box(0.04, 0.5, 0.04), crack, [x * 1.1, 1.4, 0.34], [1, 1, 1], [0, 0, -0.2 * x])); g.add(M(box(0.55, 0.12, 0.6), std("#34383f"), [x * 0.4, 0.98, 0.06])); }
+    g.add(M(box(1.5, 0.1, 0.95), std("#34383f"), [0, 1.0, 0]));
+    g.add(M(box(0.9, 0.05, 0.05), crack, [0, 1.95, 0.46], [1, 1, 1], [0, 0, 0.05]));
+    g.add(M(box(0.7, 0.1, 0.35), std("#2a2e34"), [0, 2.78, 0.2], [1, 1, 1], [-0.3, 0, 0]));
+  },
+  sporeCaster(g, mat) {
+    const spot = glow("#ff8cf0", 0.9), cap = std("#6b4a80"), puff = std("#c9b8ff", { transparent: true, opacity: 0.35, roughness: 1 });
+    for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.5; g.add(M(cyl(0.05, 0.07, 0.3, 5), mat, [Math.cos(a) * 0.7, 1.95 - 0.4, Math.sin(a) * 0.7])); g.add(M(new THREE.SphereGeometry(0.13, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), cap, [Math.cos(a) * 0.7, 1.82, Math.sin(a) * 0.7])); }
+    for (let i = 0; i < 6; i++) g.add(M(box(0.03, 0.12, 0.5), std("#3a2a4a"), [0, 1.17, 0], [1, 1, 1], [0, i * 0.52, 0]));
+    for (let i = 0; i < 4; i++) g.add(M(new THREE.SphereGeometry(0.16 + (i % 2) * 0.06, 8, 6), puff, [Math.cos(i * 1.7) * 0.9, 0.35 + i * 0.12, Math.sin(i * 1.7) * 0.9]));
+    g.add(M(box(0.22, 0.05, 0.05), std("#1a0f22"), [0, 0.78, 0.4]));
+    g.add(M(new THREE.SphereGeometry(0.05, 6, 5), spot, [0, 1.55, 0.95]));
+  },
+};
+
 export function buildModel(id: string, color: string, eyeColor: string, size: number) {
   const mat = std(new THREE.Color(color).lerp(new THREE.Color("#ffffff"), 0.18).getStyle()), eyeMat = glow(eyeColor, 2);
   const inner = B[id](mat, eyeMat, color);
+  DETAIL[id]?.(inner, mat, eyeMat);
   inner.scale.setScalar(size);
   const body = new THREE.Group(); body.add(inner);
   return { body, eyeMat, mat } as { body: THREE.Group; eyeMat: THREE.MeshStandardMaterial; mat: THREE.MeshStandardMaterial } & Partial<Built>;
