@@ -145,3 +145,18 @@ describe("지역 5(재의 심연) 난이도", () => {
     expect(kills).toBeLessThan(250);
   });
 });
+
+describe("보스 현상금 보상", () => {
+  const bounties = require("../data/bounties.json") as any;
+  it("보스 현상금은 처치 드랍(골드 평균)의 0.5~4배 보너스다(레벨 상한 적용 시점)", () => {
+    for (const t of bounties.templates.filter((x: any) => x.levelCap !== undefined)) {
+      const e = E[t.target];
+      const lv = (t.minLevel ?? 1) + t.levelCap;
+      const gold = t.goldPer * (1 + bounties.goldLevelMul * lv);
+      const drop = (e.gold[0] + e.gold[1]) / 2;
+      console.log("boss bounty:", t.target, Math.round(gold), "vs drop", drop);
+      expect(gold / drop).toBeGreaterThan(0.5);
+      expect(gold / drop).toBeLessThan(4);
+    }
+  });
+});
