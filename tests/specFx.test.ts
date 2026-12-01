@@ -11,6 +11,9 @@ describe("전문화 스킬 연출", () => {
     const ids = new Set(all.map((s: any) => s.id));
     for (const k of Object.keys(SPEC_FX)) expect(ids.has(k)).toBe(true);
   });
+  it("모든 전문화 스킬에 고유 연출이 있다", () => {
+    for (const s of all as any[]) { const f = specFx(s.id); expect(f.rings + f.burst + f.auraRate + f.shake, s.id).toBeGreaterThan(0); }
+  });
   it("오라는 버프 스킬에만 붙는다", () => {
     for (const s of all as any[]) if (specFx(s.id).auraRate > 0) expect(s.type).toBe("buff");
   });

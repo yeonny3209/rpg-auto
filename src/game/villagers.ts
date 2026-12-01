@@ -35,6 +35,7 @@ export function updateVillagers(_dt: number, t: number) {
       r.pat = near0 ? { ...r.pat, moving: false } : stepPatrol(r.pat, r.route, 0.9, 4, _dt);
       r.x = r.pat.x; r.z = r.pat.z; r.ob.x = r.x; r.ob.z = r.z;
       r.root.position.set(r.x, heightAt(r.x, r.z) + (r.pat.moving ? Math.abs(Math.sin(t * 7 + r.ph)) * 0.05 : 0), r.z);
+      r.root.rotation.z = r.pat.moving ? Math.sin(t * 7 + r.ph) * 0.05 : r.root.rotation.z * 0.9; // 걸을 때 좌우로 살짝 흔들림
       if (r.pat.moving) { let dy = r.pat.yaw - r.root.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); r.root.rotation.y += dy * Math.min(1, _dt * 6); r.face = r.pat.yaw; }
     }
     const said = stepChatter(r.chat, chatterCfg, r.id, player.dead ? 99 : Math.hypot(player.pos.x - r.x, player.pos.z - r.z), _dt);
