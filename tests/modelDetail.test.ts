@@ -7,4 +7,7 @@ describe("적 모델 디테일", () => {
   it("모든 일반 적 모델은 부품이 25개 이상이다", () => {
     for (const id of Object.keys(enemies)) if (hasModel(id)) expect(count(id), id).toBeGreaterThanOrEqual(25);
   });
+  it("보스 모델은 부품이 40개 이상이다", () => {
+    for (const id of ["boarKing", "mireMother", "glassColossus", "frozenLord", "ashLord"]) expect(count(id), id).toBeGreaterThanOrEqual(40);
+  });
 });

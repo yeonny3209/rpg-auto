@@ -347,6 +347,18 @@ const B: Record<string, Builder> = {
 export const hasModel = (id: string) => id in B;
 /** 부품이 적던 몇 종에 덧붙이는 디테일(사마귀·균열·마디 돌기 등). 기본 형태는 B에서, 잔 디테일은 여기서. */
 const DETAIL: Record<string, (g: THREE.Group, mat: THREE.MeshStandardMaterial, em: THREE.MeshStandardMaterial) => void> = {
+  glassColossus(g, mat) {
+    const gl = std("#cfeeff", { roughness: 0.15, transparent: true, opacity: 0.85 }), core = glow("#8fe8ff", 1.3), dark = std("#2a3a4a");
+    for (let i = 0; i < 8; i++) g.add(M(oct(0.18 + (i % 3) * 0.05), gl, [Math.cos(i * 0.8) * 1.2, 1.2 + (i % 4) * 0.55, Math.sin(i * 0.8) * 0.8 - 0.2], [0.6, 1.8, 0.6], [i, i * 0.5, 0.3]));
+    for (let i = 0; i < 5; i++) g.add(M(box(0.04, 0.9, 0.04), core, [(i - 2) * 0.28, 2.2, 0.62], [1, 1, 1], [0, 0, (i - 2) * 0.25]));
+    for (const x of [-1, 1]) { g.add(M(box(0.7, 0.18, 0.7), dark, [x * 0.7, 0.9, 0])); g.add(M(oct(0.3), gl, [x * 1.6, 3.4, 0], [0.7, 1.6, 0.7], [0, 0, -x * 0.4])); for (let k = 0; k < 3; k++) g.add(M(oct(0.12), gl, [x * 1.7, 0.4 + k * 0.5, 0.5], [0.6, 1.6, 0.6])); }
+  },
+  boarKing(g, mat) {
+    const bone = std("#d8c7a8", { roughness: 0.6 }), ember = glow("#ff7a2a", 1.3), dark = std("#2a1c16");
+    for (let i = 0; i < 8; i++) g.add(M(cone(0.1, 0.5, 4), dark, [(i % 4 - 1.5) * 0.4, 2.1 - (i % 4 === 1 || i % 4 === 2 ? 0 : 0.12), -0.4 - Math.floor(i / 4) * 0.9], [1, 1, 1], [-0.35, 0, (i % 4 - 1.5) * 0.25]));
+    for (let i = 0; i < 6; i++) g.add(M(new THREE.SphereGeometry(0.05, 6, 5), ember, [(i - 2.5) * 0.28, 2.0, 0.4 - (i % 2) * 0.3]));
+    for (const x of [-1, 1]) { for (let k = 0; k < 3; k++) g.add(M(cone(0.07, 0.24, 4), bone, [x * (0.7 + k * 0.1), 0.06, 0.6 - k * 0.15], [1, 1, 1], [Math.PI / 2, 0, 0])); }
+  },
   ashCharger(g, mat) {
     const bone = std("#d8c7a8", { roughness: 0.6 }), dark = std("#2a1c16");
     for (let i = 0; i < 6; i++) g.add(M(cone(0.09, 0.4, 4), dark, [(i % 3 - 1) * 0.35, 1.6 - (i % 3 === 1 ? 0 : 0.1), -0.2 - Math.floor(i / 3) * 0.6], [1, 1, 1], [-0.3, 0, (i % 3 - 1) * 0.3]));
