@@ -1,3 +1,4 @@
+import { specFx } from "../logic/specFx";
 import { ngLuck } from "../logic/ng";
 import { coop } from "./coop";
 import * as THREE from "three";
@@ -135,6 +136,8 @@ export function strike(range: number, arcDeg: number, mul: number, poiseDmg: num
 }
 
 // ---------- 스킬 (1~4) ----------
+let auraStyle: { fx: ReturnType<typeof specFx>; color: string } | null = null;
+let auraAcc = 0;
 export function castSkill(slot: number) {
   const list = scaledList(activeSkills(player.cls, player.spec), player.skillLv);
   const sk = list[slot];
@@ -150,6 +153,11 @@ export function castSkill(slot: number) {
   player.attackCd = Math.max(player.attackCd, CAST_LOCK * 0.6);
   floater(player.pos.clone().setY(player.pos.y + (2.5)), sk.name, "exp");
   const opts: StrikeOpts = { critAdd: sk.critAdd, skill: true };
+  const sfxStyle = specFx(sk.id);
+  for (let i = 0; i < sfxStyle.rings; i++) fx.ring(player.pos, (sk.range ?? 1.2) * 0.5 * sfxStyle.ringScale * (1 + i * 0.5), sk.color, 2 + i, 0.4 + i * 0.15);
+  if (sfxStyle.burst > 0) fx.burst(player.pos.clone().setY(player.pos.y + 1), sk.color, sfxStyle.burst, 7);
+  if (sfxStyle.shake > 0) fx.addShake(sfxStyle.shake);
+  if (sk.type === "buff") auraStyle = { fx: sfxStyle, color: sk.color };
   switch (sk.type) {
     case "arc":
       sfx.heavySwing();
@@ -310,6 +318,10 @@ export function updatePlayer(dt: number) {
   if (player.charging) player.chargeT = Math.min(HC.maxCharge, player.chargeT + dt);
   tickSkills(player.sk, dt);
   tickBuff(player.buff, dt);
+  if (auraStyle && player.buff.t > 0 && auraStyle.fx.auraRate > 0) {
+    auraAcc += dt * auraStyle.fx.auraRate;
+    while (auraAcc >= 1) { auraAcc -= 1; fx.burst(player.pos.clone().setY(player.pos.y + 0.2), auraStyle.color, 2, auraStyle.fx.auraUp + 1); }
+  } else if (player.buff.t <= 0) { auraStyle = null; auraAcc = 0; }
   player.skillInvT = Math.max(0, player.skillInvT - dt);
   playerLight.intensity = player.buff.t > 0 ? 11 : 6;
 
