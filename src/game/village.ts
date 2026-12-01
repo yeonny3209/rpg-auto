@@ -117,6 +117,14 @@ function signpost(): THREE.Group {
   g.add(M(box(0.9, 0.3, 0.06), plank, [-0.35, 1.25, -0.04], [1, 1, 1], [0, 0, -0.06]));
   return g;
 }
+/** 마을 입구 문: 기둥 둘 + 들보 + 늘어진 등불 둘. 사이로 4m 폭 길이 난다 */
+function gateArch(): THREE.Group {
+  const g = new THREE.Group();
+  for (const x of [-2.4, 2.4]) { g.add(M(box(0.34, 3.4, 0.34), wood, [x, 1.7, 0])); g.add(M(box(0.5, 0.2, 0.5), stone, [x, 0.1, 0])); g.add(M(new THREE.ConeGeometry(0.3, 0.35, 4), dark, [x, 3.55, 0])); }
+  g.add(M(box(5.6, 0.3, 0.3), wood, [0, 3.25, 0])); g.add(M(box(4.6, 0.16, 0.2), plank, [0, 2.85, 0]));
+  for (const x of [-1.4, 1.4]) { g.add(M(cyl(0.012, 0.012, 0.5, 4), dark, [x, 2.95, 0])); g.add(M(box(0.22, 0.3, 0.22), glow("#ffb347", 1.8), [x, 2.55, 0])); }
+  return g;
+}
 /** 짐수레: 바퀴 둘 + 짐칸 + 자루 */
 function cart(): THREE.Group {
   const g = new THREE.Group();
@@ -214,6 +222,7 @@ export function buildVillage(scene: THREE.Scene, obstacles: Circle[]) {
   put(well(), 3.2, -0.8, 0, [[0, 0, 1.0]]);
   for (const [x, z] of [[-2.5, 5], [2.5, 5], [-3, -3.5], [3.5, -4.5]] as [number, number][]) put(lampPost(), x, z, 0, [[0, 0, 0.15]]);
   put(signpost(), -3, 9, 0.4, [[0, 0, 0.2]]);
+  put(gateArch(), 0, 17, 0, [[-2.4, 0, 0.35], [2.4, 0, 0.35]]);
   put(cart(), -13, 9, 0.9, [[0, 0, 1.0]]);
   put(haystack(), -10.2, 11.5, 0.5, [[0.4, 0.2, 1.0], [-1.2, 0.1, 0.5]]);
   put(garden(), 16.5, -4.2, 0, [[-2.4, -1.9, 0.45], [2.4, -1.9, 0.45], [-2.4, 1.9, 0.45], [2.4, 1.9, 0.45], [0, -1.9, 0.45], [0, 1.9, 0.45], [-2.4, 0, 0.45], [2.4, 0, 0.45]]);
