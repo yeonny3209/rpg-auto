@@ -58,6 +58,9 @@ const N: Record<string, (color: string) => THREE.Group> = {
     g.add(M(sph(0.2), b.skin, [0, 1.84, 0.06]));
     for (const x of [-1, 1]) g.add(M(sph(0.027), std("#1a1410"), [x * 0.07, 1.86, 0.25]));
     g.add(M(new THREE.TorusGeometry(0.24, 0.025, 6, 14, Math.PI), trim, [0, 1.55, 0.05], [1, 1, 1], [0.5, 0, Math.PI]));
+    g.add(M(cyl(0.37, 0.4, 0.07, 14), trim, [0, 0.9, 0], [1, 1, 1]));                                          // 금 허리띠
+    g.add(M(box(0.14, 0.7, 0.03), trim, [0, 0.58, 0.4], [1, 1, 1], [0.12, 0, 0]));                              // 앞자락 금 띠
+    for (const x of [-1, 1]) { g.add(M(cyl(0.12, 0.2, 0.55, 8), b.cloth, [x * 0.5, 0.92, 0.05], [1, 1, 1], [0, 0, -x * 0.06])); g.add(M(new THREE.TorusGeometry(0.17, 0.02, 6, 12), trim, [x * 0.52, 0.64, 0.05], [1, 1, 1], [Math.PI / 2, 0, 0])); } // 늘어진 소매
     g.add(M(sph(0.07), glow("#ffb347", 1.8), [0, 1.34, 0.26]));
     g.add(M(cyl(0.025, 0.025, 2.1, 6), std("#5a3d22"), [0.55, 1.05, 0.25]));
     g.add(M(box(0.16, 0.2, 0.16), glow("#ffcf70", 1.5), [0.55, 2.2, 0.25]));
@@ -75,6 +78,16 @@ const N: Record<string, (color: string) => THREE.Group> = {
     for (const x of [-1, 1]) g.add(M(cyl(0.05, 0.05, 0.06), steel, [x * 0.09, 2.0, 0.17], [1, 1, 1], [Math.PI / 2, 0, 0]));
     g.add(M(cyl(0.035, 0.04, 0.95, 6), std("#5a3d22"), [0.62, 0.98, 0.3], [1, 1, 1], [0.9, 0, 0]));
     g.add(M(box(0.34, 0.2, 0.2), steel, [0.62, 1.5, 0.62], [1, 1, 1], [0.9, 0, 0]));
+    g.add(M(box(0.36, 0.06, 0.22), std("#555a63", { metalness: 0.6 }), [0.62, 1.5, 0.62], [1, 1, 1], [0.9, 0, 0]));   // 망치 머리 띠
+    const hair = std("#3a2a20");
+    for (const [x, y, z, r] of [[0, 1.66, 0.2, 0.1], [-0.08, 1.62, 0.2, 0.08], [0.08, 1.62, 0.2, 0.08], [0, 1.56, 0.18, 0.07]] as const) g.add(M(sph(r), hair, [x, y, z], [1, 1.2, 0.8])); // 수염 덩어리
+    g.add(M(cone(0.09, 0.2), hair, [0, 1.48, 0.17], [1, 1, 0.8], [Math.PI, 0, 0]));
+    for (const x of [-1, 1]) {
+      g.add(M(sph(0.12), b.skin, [x * 0.5, 1.45, 0.04], [1, 1.3, 1]));                                               // 불끈 이두근
+      g.add(M(cyl(0.1, 0.09, 0.2, 8), leather, [x * 0.5, 1.0, 0.1]));                                                // 가죽 팔목 보호대
+      g.add(M(sph(0.045), std("#241a14"), [x * 0.42, 1.7, 0.22]));                                                   // 그을음 얼룩
+    }
+    g.add(M(box(0.5, 0.06, 0.04), std("#8f98a6", { metalness: 0.6 }), [0, 1.3, 0.4]));                                // 앞치마 쇠 단추 띠
     return g;
   },
   merchant(color) { // 상인: 챙 넓은 모자 + 두툼한 배낭(침낭·등불) + 목도리 + 동전주머니
@@ -90,6 +103,9 @@ const N: Record<string, (color: string) => THREE.Group> = {
     g.add(M(cyl(0.07, 0.07, 0.14, 8), glow("#ffcf70", 1.2), [-0.4, 0.95, -0.5]));
     g.add(M(sph(0.1), brown, [-0.3, 0.88, 0.3]));
     g.add(M(box(0.62, 0.05, 0.05), rope, [0, 1.25, 0.3]));
+    g.add(M(box(0.1, 0.38, 0.03), std("#c46a3a"), [0.14, 1.4, 0.22], [1, 1, 1], [-0.1, 0, 0.1]));                          // 목도리 꼬리
+    g.add(M(cyl(0.012, 0.012, 0.3, 4), std("#c9a24a", { metalness: 0.5 }), [-0.22, 0.9, 0.3], [1, 1, 1], [0, 0, 0.5]));    // 주머니 줄
+    for (let i = 0; i < 3; i++) g.add(M(cyl(0.035, 0.035, 0.012, 8), std("#e0b44a", { metalness: 0.6 }), [0.3, 0.76 + i * 0.015, 0.3 + i * 0.01], [1, 1, 1], [Math.PI / 2, 0, 0])); // 동전
     return g;
   },
   captain(color) { // 경비대장: 깃 달린 투구 + 가슴 갑옷 + 망토 + 창 + 방패
@@ -106,6 +122,13 @@ const N: Record<string, (color: string) => THREE.Group> = {
     g.add(M(box(0.22, 0.34, 0.02), plume, [-0.58, 2.35, 0.2], [1, 1, 1], [0, 0, 0]));
     g.add(M(new THREE.CylinderGeometry(0.34, 0.34, 0.06, 8), steel, [0.55, 1.15, -0.2], [1, 1, 1], [0, Math.PI / 2, 0]));
     g.add(M(sph(0.07), std("#c9a24a", { metalness: 0.5 }), [0.6, 1.15, -0.2]));
+    const gold = std("#c9a24a", { metalness: 0.5 });
+    g.add(M(new THREE.TorusGeometry(0.15, 0.04, 6, 12), steel, [0, 1.6, 0.04], [1.1, 1, 1], [Math.PI / 2, 0, 0]));       // 목갑옷
+    g.add(M(box(0.3, 0.6, 0.03), std(color, { roughness: 0.9 }), [0, 0.7, 0.3]));                                         // 앞 덧옷 자락
+    g.add(M(box(0.34, 0.04, 0.035), gold, [0, 0.42, 0.3]));
+    g.add(M(box(0.1, 0.18, 0.02), gold, [0, 1.42, 0.245], [1, 1, 1], [0, 0, Math.PI / 4]));                                // 가슴 문장
+    for (const x of [-1, 1]) { g.add(M(box(0.05, 0.26, 0.2), steel, [x * 0.24, 1.78, 0.1], [1, 1, 1], [0, -x * 0.3, 0])); g.add(M(cyl(0.085, 0.08, 0.3, 8), steel, [x * 0.47, 1.05, 0.1])); }  // 뺨가리개·팔 보호대
+    g.add(M(new THREE.TorusGeometry(0.262, 0.02, 6, 16), gold, [0, 1.8, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));              // 투구 테
     return g;
   },
   farmer(color) { // 농부(대사 없는 주민): 밀짚모자 + 멜빵 + 괭이
