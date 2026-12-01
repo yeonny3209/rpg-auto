@@ -4,7 +4,7 @@ import * as THREE from "three";
 
 type V = [number, number, number];
 export interface Limbs { legL: THREE.Group; legR: THREE.Group; armL: THREE.Group; armR: THREE.Group }
-export interface Hero { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial; limbs: Limbs; look: (id: string | null) => void }
+export interface Hero { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial; limbs: Limbs; look: (id: string | null) => void; tick: (t: number, speed: number) => void }
 
 const mat = (color: string, o: { r?: number; m?: number; e?: string; ei?: number } = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.8, metalness: o.m ?? 0, emissive: o.e ?? "#000000", emissiveIntensity: o.ei ?? 0 });
@@ -52,6 +52,7 @@ export function makeHero(): Hero {
   const steelDark = mat("#78818f", { m: 0.35, r: 0.5, e: "#3c4452", ei: 0.4 });
   const accent = mat("#ffb347", { e: "#ff7a1a", ei: 0.9, r: 0.5 });
   const accentSoft = mat("#d98a3a", { r: 0.5, m: 0.4 });
+  const tails: THREE.Object3D[] = [];
   const add = <T extends THREE.Object3D>(o: T) => { root.add(o); return o; };
 
   // ---- 몸통: 허리가 잘록한 곡면 + 옷깃 + 치마폭 ----
@@ -67,8 +68,8 @@ export function makeHero(): Hero {
   add(S(box(0.16, 0.05, 0.11), leather, [0.27, 0.93, 0.12], [1, 1, 1], [0, 0.4, 0]));
   add(S(cyl(0.255, 0.275, 0.2, 10), pants, [0, 0.78, 0], [1.1, 1, 0.85]));                  // 엉덩이
   const scarf = add(S(tor(0.17, 0.06, 14), accent, [0, 1.56, 0], [1.1, 1, 0.9], [Math.PI / 2, 0, 0]));
-  add(S(box(0.09, 0.42, 0.035), accent, [0.1, 1.36, -0.24], [1, 1, 1], [0.25, 0, 0.12]));    // 목도리 꼬리
-  add(S(box(0.07, 0.3, 0.03), accentSoft, [0.2, 1.38, -0.22], [1, 1, 1], [0.3, 0, -0.1]));
+  tails.push(add(S(box(0.09, 0.42, 0.035), accent, [0.1, 1.36, -0.24], [1, 1, 1], [0.25, 0, 0.12])));    // 목도리 꼬리
+  tails.push(add(S(box(0.07, 0.3, 0.03), accentSoft, [0.2, 1.38, -0.22], [1, 1, 1], [0.3, 0, -0.1])));
   add(S(sph(0.07, 10, 8), accent, [0, 1.3, 0.2], [1, 1, 0.7]));                              // 가슴의 불씨 펜던트
   add(S(tor(0.09, 0.012, 12), accentSoft, [0, 1.3, 0.19]));
   for (const x of [-1, 1]) add(S(sph(0.14, 10, 8), leather, [x * 0.38, 1.54, 0], [1, 0.62, 1.05])); // 어깨 덧댐
@@ -83,14 +84,15 @@ export function makeHero(): Hero {
   caped.push(S(box(0.7, 0.07, 0.06), capeM, [0, 1.48, -0.24], [1, 1, 1], [0.2, 0, 0]));
   for (const o of caped) add(o);
 
+  const eyes: THREE.Object3D[] = [];
   // ---- 머리: 이마·턱·코·귀·눈(흰자·눈동자·하이라이트)·눈썹·입 ----
   add(S(sph(0.22, 18, 13), skin, [0, 1.8, 0], [0.92, 1.04, 0.96]));
   add(S(sph(0.17, 14, 10), skin, [0, 1.71, 0.05], [0.95, 0.9, 0.95]));            // 턱선
   add(S(cone(0.03, 0.09, 6), skinShade, [0, 1.77, 0.215], [1, 1, 1], [Math.PI / 2 + 0.2, 0, 0])); // 코
   for (const x of [-1, 1]) {
     add(S(sph(0.04, 8, 6), skinShade, [x * 0.2, 1.78, -0.01], [0.5, 1, 0.8]));    // 귀
-    add(S(sph(0.036, 10, 8), mat("#f4f0e6", { r: 0.4 }), [x * 0.075, 1.81, 0.19], [1, 0.82, 0.55]));
-    add(S(sph(0.021, 8, 6), mat("#2a1a10", { r: 0.3 }), [x * 0.077, 1.81, 0.207]));
+    eyes.push(add(S(sph(0.036, 10, 8), mat("#f4f0e6", { r: 0.4 }), [x * 0.075, 1.81, 0.19], [1, 0.82, 0.55])));
+    eyes.push(add(S(sph(0.021, 8, 6), mat("#2a1a10", { r: 0.3 }), [x * 0.077, 1.81, 0.207])));
     add(S(sph(0.007, 5, 4), mat("#ffffff", { e: "#ffffff", ei: 1 }), [x * 0.082 - 0.006, 1.818, 0.218]));
     add(S(box(0.075, 0.016, 0.02), hairM, [x * 0.078, 1.868, 0.19], [1, 1, 1], [0, 0, -x * 0.14]));  // 눈썹
     add(S(sph(0.03, 8, 6), mat("#e8a58a", { r: 0.8 }), [x * 0.12, 1.74, 0.17], [1, 0.6, 0.4]));       // 볼 홍조
@@ -214,6 +216,15 @@ export function makeHero(): Hero {
   L("igniter", staff, sword);
   for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.3; L("igniter", S(sph(0.035, 6, 5), accent, [Math.cos(a) * 0.55, 1.5 + (i % 2) * 0.35, Math.sin(a) * 0.55])); } // 어깨 곁에 떠도는 불씨
 
+  const capeBase = caped.map((o) => o.rotation.x), tailBase = tails.map((o) => o.rotation.x);
+  /** 숨쉬기·눈 깜빡임·망토/목도리 나부낌(걸을수록 크게). 매 프레임 불러도 가볍다. */
+  const tick = (t: number, speed: number) => {
+    const blink = (t % 4.2) < 0.13 ? 0.1 : 1;
+    for (const e of eyes) e.scale.y = e.userData.sy ??= e.scale.y, e.scale.y = (e.userData.sy as number) * blink;
+    const sway = Math.sin(t * 2.2) * 0.03 + speed * (0.12 + Math.sin(t * 9) * 0.05);
+    caped.forEach((o, i) => { o.rotation.x = capeBase[i] + sway; });
+    tails.forEach((o, i) => { o.rotation.x = tailBase[i] + sway * 1.8 + Math.sin(t * 3 + i) * 0.04; });
+  };
   const look = (id: string | null) => {
     clothDark.color.copy(cloth.color).multiplyScalar(0.65);
     for (const k of Object.keys(looks)) for (const o of looks[k]) o.visible = k === id;
@@ -224,5 +235,5 @@ export function makeHero(): Hero {
     for (const o of caped) o.visible = id !== "igniter";
   };
   look(null);
-  return { root, sword, cloth, limbs: { legL, legR, armL, armR }, look };
+  return { root, sword, cloth, limbs: { legL, legR, armL, armR }, look, tick };
 }

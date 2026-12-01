@@ -18,7 +18,7 @@ import { activeSkills } from "../logic/specs";
 import { castBlock, spendCast, gainEmber, tickSkills, tickBuff, applyBuff, EMBER, CAST_LOCK } from "../logic/skills";
 import { resolveCircle } from "../logic/collision";
 import { hitPoise, isStaggered, heavyMultipliers } from "../logic/poise";
-import { $, AC, DC, HC, PC, PLAYER_RADIUS, applyDerived, beacons, cam, env, camForward, camera, flashStamina, floater, fx, keys, player, playerLight, playerMesh, playerLimbs, saveGame, sword, toast, ui, world } from "./core";
+import { $, AC, DC, HC, PC, PLAYER_RADIUS, applyDerived, beacons, cam, env, camForward, camera, flashStamina, floater, fx, keys, player, playerLight, playerMesh, playerLimbs, tickPlayerMesh, saveGame, sword, toast, ui, world } from "./core";
 import { damageMulAt } from "../logic/darkness";
 import { enemies, type Enemy } from "./enemies";
 import { syncTrace } from "./sanctuary";
@@ -404,6 +404,7 @@ export function updatePlayer(dt: number) {
   playerLimbs.legR.rotation.x += (-sw - playerLimbs.legR.rotation.x) * k2;
   playerLimbs.armL.rotation.x += (-sw * 0.8 - playerLimbs.armL.rotation.x) * k2;
   playerLimbs.armR.rotation.x += (sw * 0.3 - playerLimbs.armR.rotation.x) * k2;
+  tickPlayerMesh(performance.now() / 1000, moving ? 1 : 0);
 }
 
 export function hurtPlayer(rawAmount: number) {

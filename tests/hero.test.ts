@@ -27,3 +27,16 @@ describe("주인공 모델", () => {
     expect(swordVisible).toBe(1);
   });
 });
+
+describe("주인공 생동감(tick)", () => {
+  it("눈 깜빡임: 주기적으로 눈이 거의 감기고 다시 열린다", () => {
+    const h = makeHero(); const eye = h.root.children.find((c) => (c as THREE.Mesh).isMesh && Math.abs(c.position.y - 1.81) < 1e-6) as THREE.Mesh;
+    h.tick(0.05, 0); const closed = eye.scale.y; h.tick(1, 0); const open = eye.scale.y;
+    expect(closed).toBeLessThan(open * 0.2); h.tick(1.0, 0); expect(eye.scale.y).toBeCloseTo(open);
+  });
+  it("망토는 걸을 때 더 크게 나부낀다", () => {
+    const h = makeHero(); const cape = h.root.children.find((c) => c.position.z < -0.26 && c.position.y > 0.9 && c.position.y < 1.1) as THREE.Object3D;
+    h.tick(0.3, 0); const idle = Math.abs(cape.rotation.x - 0.08);
+    h.tick(0.3, 1); expect(Math.abs(cape.rotation.x - 0.08)).toBeGreaterThan(idle);
+  });
+});

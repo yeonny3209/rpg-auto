@@ -48,7 +48,7 @@ export const AC = combatCfg.attack, HC = combatCfg.heavy, DC = combatCfg.dodge, 
 
 
 // ---------- 플레이어 ----------
-export const { root: playerMesh, sword, cloth: playerCloth, limbs: playerLimbs, look: setPlayerLook } = makePlayerMesh();
+export const { root: playerMesh, sword, cloth: playerCloth, limbs: playerLimbs, look: setPlayerLook, tick: tickPlayerMesh } = makePlayerMesh();
 scene.add(playerMesh);
 export const playerLight = new THREE.PointLight("#ffb366", 6, 7, 1.5);
 playerLight.position.y = 1.4;

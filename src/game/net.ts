@@ -1,7 +1,7 @@
 // 실시간 접속(M8-2a): 로그인 중이면 서버에 연결해 내 위치를 보내고, 다른 접속자를 보여 준다. 채팅 포함.
 // 전투/적은 아직 각자 클라이언트에서 돈다(서버는 위치·채팅 중계만). 서버가 없거나 로그아웃이면 아무것도 하지 않는다.
 import * as THREE from "three";
-import { makeHero, type Limbs } from "./heroModel";
+import { makeHero, type Hero, type Limbs } from "./heroModel";
 import { classDef, type ClassId } from "../logic/classes";
 import { $, camera, player, scene, toast } from "./core";
 import { heightAt } from "../logic/terrain";
@@ -14,7 +14,7 @@ import { hurtPlayer } from "./player";
 import { playerInvulnerable, floater } from "./core";
 
 const classColor = (cls: string) => (cls ? classDef(cls as ClassId).color : "#9aa3b2");
-interface Remote { limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
+interface Remote { tick: Hero["tick"]; limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
 const remotes = new Map<string, Remote>();
 let ws: WebSocket | null = null, me = "", wantOn = false, retry: number | undefined, posTimer: number | undefined;
 let auth = { token: "", base: "" };
@@ -43,7 +43,7 @@ function makeRemote(p: { name: string; x: number; z: number; ry: number; cls: st
   group.position.set(p.x, heightAt(p.x, p.z), p.z);
   group.rotation.y = p.ry;
   scene.add(group);
-  return { group, tx: p.x, tz: p.z, try: p.ry, name: p.name, hp: p.hp ?? 1, bar, limbs: hero.limbs, walk: 0 };
+  return { group, tx: p.x, tz: p.z, try: p.ry, name: p.name, hp: p.hp ?? 1, bar, limbs: hero.limbs, walk: 0, tick: hero.tick };
 }
 function applyPlayers(list: any[]) {
   for (const p of list) {
@@ -166,6 +166,7 @@ export function updateRemotes(dt: number) {
     const speed = Math.hypot(g.position.x - px, g.position.z - pz) / Math.max(dt, 1e-3); // 걷는 속도에 맞춰 팔다리를 흔든다
     r.walk += dt * Math.min(9, speed * 1.8);
     const amp = Math.min(0.9, speed * 0.16), sw = Math.sin(r.walk) * amp;
+    r.tick(performance.now() / 1000 + r.walk * 0.01, Math.min(1, speed / 3));
     r.limbs.legL.rotation.x = sw; r.limbs.legR.rotation.x = -sw; r.limbs.armL.rotation.x = -sw * 0.8; r.limbs.armR.rotation.x = sw * 0.3;
     g.position.y = heightAt(g.position.x, g.position.z);
     let d = r.try - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));

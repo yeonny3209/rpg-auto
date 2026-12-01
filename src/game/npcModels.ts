@@ -8,23 +8,43 @@ function M(g: THREE.BufferGeometry, m: THREE.Material, p: V, s: V = [1, 1, 1], r
 const cyl = (a: number, b: number, h: number, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
 const sph = (r: number) => new THREE.SphereGeometry(r, 12, 9);
 const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
+const cone = (r: number, h: number) => new THREE.ConeGeometry(r, h, 7);
 
 interface Base { g: THREE.Group; cloth: THREE.Material; skin: THREE.Material; pants: THREE.Material; boots: THREE.Material }
-/** 공통 몸: 다리·몸통·팔·머리. scale로 체격을 바꾼다. */
+/** 공통 몸: 다리·몸통·팔·머리. scale로 체격을 바꾼다. 얼굴(코·귀·눈·눈썹·입)·목·허리띠·장화 밑창까지 손으로 빚는다. */
 function body(color: string, o: { w?: number; h?: number; skin?: string; pants?: string; sleeves?: boolean } = {}): Base {
   const g = new THREE.Group(), w = o.w ?? 1, h = o.h ?? 1;
-  const cloth = std(color), skin = std(o.skin ?? "#d9b38c", { roughness: 0.7 }), pants = std(o.pants ?? "#3a3a44"), boots = std("#3a2a20");
+  const cloth = std(color, { emissive: "#1c2230", emissiveIntensity: 0.3 }), skin = std(o.skin ?? "#d9b38c", { roughness: 0.7, emissive: "#5a3a24", emissiveIntensity: 0.25 });
+  const pants = std(o.pants ?? "#3a3a44", { emissive: "#14141a", emissiveIntensity: 0.3 }), boots = std("#4a3426", { emissive: "#2a1a10", emissiveIntensity: 0.35 });
+  const dark = std("#1a1410"), sole = std("#241a14", { roughness: 1 });
   for (const x of [-1, 1]) {
-    g.add(M(cyl(0.11 * w, 0.09 * w, 0.8 * h), pants, [x * 0.15 * w, 0.42 * h, 0]));
-    g.add(M(box(0.2 * w, 0.14, 0.32), boots, [x * 0.15 * w, 0.07, 0.04]));
-    const arm = M(cyl(0.085 * w, 0.07 * w, 0.68 * h), o.sleeves === false ? skin : cloth, [x * 0.42 * w, 1.2 * h, 0.04], [1, 1, 1], [0.12, 0, -x * 0.12]);
+    g.add(M(cyl(0.11 * w, 0.09 * w, 0.8 * h, 9), pants, [x * 0.15 * w, 0.42 * h, 0]));
+    g.add(M(sph(0.1 * w), pants, [x * 0.15 * w, 0.46 * h, 0.04], [1, 0.8, 0.8]));                        // 무릎
+    g.add(M(cyl(0.115 * w, 0.125 * w, 0.2, 9), boots, [x * 0.15 * w, 0.17, 0]));                          // 장화 목
+    g.add(M(box(0.2 * w, 0.13, 0.34), boots, [x * 0.15 * w, 0.07, 0.05]));
+    g.add(M(sph(0.1 * w), boots, [x * 0.15 * w, 0.07, 0.2], [1, 0.7, 1]));                                // 앞코
+    g.add(M(box(0.21 * w, 0.03, 0.4), sole, [x * 0.15 * w, 0.015, 0.06]));                                // 밑창
+    const arm = M(cyl(0.085 * w, 0.07 * w, 0.68 * h, 9), o.sleeves === false ? skin : cloth, [x * 0.42 * w, 1.2 * h, 0.04], [1, 1, 1], [0.12, 0, -x * 0.12]);
     arm.userData.idleArm = x; g.add(arm);
-    g.add(M(sph(0.08 * w), skin, [x * 0.47 * w, 0.82 * h, 0.12]));
+    g.add(M(sph(0.1 * w), o.sleeves === false ? skin : cloth, [x * 0.4 * w, 1.52 * h, 0]));                // 어깨
+    g.add(M(cyl(0.078 * w, 0.082 * w, 0.06, 9), std("#6b4c35"), [x * 0.465 * w, 0.88 * h, 0.1], [1, 1, 1], [0.12, 0, -x * 0.12])); // 소맷부리
+    g.add(M(sph(0.085 * w), skin, [x * 0.47 * w, 0.82 * h, 0.12]));
   }
-  g.add(M(cyl(0.3 * w, 0.26 * w, 0.78 * h), cloth, [0, 1.2 * h, 0]));
+  g.add(M(cyl(0.3 * w, 0.26 * w, 0.78 * h, 12), cloth, [0, 1.2 * h, 0]));
+  g.add(M(cyl(0.285 * w, 0.29 * w, 0.09, 12), std("#4a3426"), [0, 0.88 * h, 0]));                          // 허리띠
+  g.add(M(box(0.1 * w, 0.09, 0.03), std("#d98a3a", { metalness: 0.4 }), [0, 0.88 * h, 0.29 * w]));        // 버클
   g.add(M(box(0.64 * w, 0.28 * h, 0.36 * w), cloth, [0, 1.48 * h, 0]));
-  g.add(M(sph(0.22), skin, [0, 1.84 * h, 0]));
-  for (const x of [-1, 1]) g.add(M(sph(0.027), std("#1a1410"), [x * 0.08, 1.85 * h, 0.2]));
+  g.add(M(cyl(0.09, 0.1, 0.14, 9), skin, [0, 1.65 * h, 0]));                                              // 목
+  g.add(M(sph(0.22), skin, [0, 1.84 * h, 0], [0.94, 1.05, 0.98]));
+  g.add(M(sph(0.16), skin, [0, 1.76 * h, 0.05], [0.95, 0.9, 0.95]));                                       // 턱선
+  g.add(M(cone(0.03, 0.09), skin, [0, 1.82 * h, 0.215], [1, 1, 1], [Math.PI / 2 + 0.2, 0, 0]));            // 코
+  for (const x of [-1, 1]) {
+    g.add(M(sph(0.04), skin, [x * 0.2, 1.83 * h, -0.01], [0.5, 1, 0.8]));                                  // 귀
+    g.add(M(sph(0.034), std("#f4f0e6"), [x * 0.075, 1.86 * h, 0.19], [1, 0.82, 0.55]));                    // 눈 흰자
+    g.add(M(sph(0.022), dark, [x * 0.077, 1.86 * h, 0.205]));                                              // 눈동자
+    g.add(M(box(0.07, 0.016, 0.02), dark, [x * 0.078, 1.915 * h, 0.19], [1, 1, 1], [0, 0, -x * 0.14]));    // 눈썹
+  }
+  g.add(M(box(0.07, 0.012, 0.015), std("#8a4a40"), [0, 1.76 * h, 0.205]));                                 // 입
   return { g, cloth, skin, pants, boots };
 }
 
