@@ -19,3 +19,17 @@ describe("마을 주민 배치", () => {
     for (const s of spots) expect(Math.hypot(s.x, s.z)).toBeLessThan(20);
   });
 });
+
+describe("주민 순찰 경로", () => {
+  const routes = [...src.matchAll(/route: \[(.*?)\] \}/g)].map((m) => [...m[1].matchAll(/x: (-?[\d.]+), z: (-?[\d.]+)/g)].map((p) => ({ x: +p[1], z: +p[2] })));
+  it("순찰하는 주민이 둘이고 지점은 2~4개다", () => {
+    expect(routes).toHaveLength(2);
+    for (const r of routes) { expect(r.length).toBeGreaterThanOrEqual(2); expect(r.length).toBeLessThanOrEqual(4); }
+  });
+  it("경로를 따라 어디서든 대사 NPC와 2.5m 이상 떨어져 있다", () => {
+    for (const r of routes) for (let i = 0; i + 1 < r.length; i++) for (let k = 0; k <= 20; k++) {
+      const x = r[i].x + (r[i + 1].x - r[i].x) * k / 20, z = r[i].z + (r[i + 1].z - r[i].z) * k / 20;
+      for (const n of list) expect(Math.hypot(x - n.x, z - n.z)).toBeGreaterThan(2.5);
+    }
+  });
+});

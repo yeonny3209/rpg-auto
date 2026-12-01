@@ -22,7 +22,7 @@ import "./game/touch";
 import { updateRemotes, remoteInfo, onlineCount } from "./game/net";
 import { tutorialState } from "./game/tutorial";
 import { updateNpcs, npcs } from "./game/npcs";
-import { updateVillagers } from "./game/villagers";
+import { updateVillagers, residentPos } from "./game/villagers";
 import { updateRift, startRift, startWeekly, abandonRift, riftState, record as riftRecord } from "./game/rift";
 import { renderQuestLog } from "./game/questflow";
 import { dialogPrimary, openDialog, closeDialog } from "./game/dialog";
@@ -84,7 +84,7 @@ if (loaded) toast(`이어하기 — Lv ${player.lv.level}`);
   rift: { start: startRift, weekly: startWeekly, abandon: abandonRift, state: riftState, record: () => riftRecord },
   player,
   enemies,
-  projectiles,
+  projectiles, residentPos,
   pools,
   cam,
   attack: tryAttack,
