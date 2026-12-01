@@ -39,17 +39,17 @@ function limb(len: [number, number], r: number, m: THREE.Material, end: THREE.Ma
 
 export function makeHero(): Hero {
   const root = new THREE.Group();
-  const cloth = mat("#4f6a94", { r: 0.85 });
+  const cloth = mat("#4f6a94", { r: 0.85, e: "#1c2230", ei: 0.35 });
   const clothDark = mat("#34455f", { r: 0.9 });
   const skin = mat("#e0b998", { r: 0.65, e: "#5a3a24", ei: 0.28 });
   const skinShade = mat("#c99a78", { r: 0.7 });
-  const leather = mat("#5a4030", { r: 0.9 });
-  const leatherLight = mat("#82603f", { r: 0.85 });
+  const leather = mat("#5a4030", { r: 0.9, e: "#2a1a10", ei: 0.4 });
+  const leatherLight = mat("#82603f", { r: 0.85, e: "#3a2616", ei: 0.45 });
   const pants = mat("#2e3340", { r: 0.9 });
   const hairM = mat("#2a1d18", { r: 0.6 });
   const hairHi = mat("#46302a", { r: 0.5 });
-  const steel = mat("#b4bccb", { m: 0.4, r: 0.45 });
-  const steelDark = mat("#78818f", { m: 0.35, r: 0.5 });
+  const steel = mat("#b4bccb", { m: 0.4, r: 0.45, e: "#5a6578", ei: 0.4 });
+  const steelDark = mat("#78818f", { m: 0.35, r: 0.5, e: "#3c4452", ei: 0.4 });
   const accent = mat("#ffb347", { e: "#ff7a1a", ei: 0.9, r: 0.5 });
   const accentSoft = mat("#d98a3a", { r: 0.5, m: 0.4 });
   const add = <T extends THREE.Object3D>(o: T) => { root.add(o); return o; };
@@ -148,7 +148,7 @@ export function makeHero(): Hero {
   L("vanguard", S(box(0.17, 0.045, 0.03), mat("#14161c", { r: 0.5 }), [0, 1.79, 0.255]));                          // 눈틈
   L("vanguard", S(box(0.04, 0.2, 0.04), steel, [0, 1.76, 0.255]));                                                // 코가리개
   for (const x of [-1, 1]) L("vanguard", S(box(0.04, 0.2, 0.15), steel, [x * 0.235, 1.73, 0.06], [1, 1, 1], [0, -x * 0.25, 0]));
-  for (let i = 0; i < 6; i++) L("vanguard", S(box(0.05, 0.09 + (i < 3 ? i : 5 - i) * 0.03, 0.1), red, [0, 2.06 + (i < 3 ? i : 5 - i) * 0.012, 0.2 - i * 0.1], [1, 1, 1], [0, 0, 0]));  // 붉은 깃털 볏
+  for (let i = 0; i < 6; i++) L("vanguard", S(sph(0.07 - i * 0.004, 8, 6), red, [0, 2.08 + (i < 3 ? i : 5 - i) * 0.015, 0.19 - i * 0.1], [0.55, 1.1, 1.3]));  // 붉은 깃털 볏
   L("vanguard", S(tor(0.12, 0.04, 12), steel, [0, 1.6, 0], [1.05, 1, 0.9], [Math.PI / 2, 0, 0]));                 // 목갑옷
   L("vanguard", S(lathe([[0.27, 1.0], [0.3, 1.1], [0.335, 1.3], [0.31, 1.46], [0.2, 1.52]]), steel, [0, 0, 0.012], [1.14, 1, 0.84]));
   L("vanguard", S(box(0.1, 0.16, 0.03), accent, [0, 1.3, 0.27], [1, 1, 1], [0, 0, Math.PI / 4]));                  // 가슴 문양
