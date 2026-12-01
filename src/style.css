@@ -23,6 +23,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1218; fon
 .dmg { position: absolute; font-weight: 800; font-size: 18px; color: #fff; text-shadow: 0 0 4px #000, 0 1px 2px #000; transform: translate(-50%, -50%); white-space: nowrap; }
 .dmg.crit { color: #ffcc33; font-size: 24px; }
 .dmg.hurt { color: #ff6a5a; }
+.dmg.say { color: #e8e0cf; font-size: 14px; font-weight: 600; font-style: italic; }
 .dmg.exp { color: #ffd27a; font-size: 14px; }
 #charge { position: absolute; left: 50%; bottom: 90px; width: 160px; height: 6px; margin-left: -80px; background: #1c222c; border: 1px solid #5a4a30; border-radius: 3px; opacity: 0; transition: opacity 0.1s; }
 #chargeFill { height: 100%; background: linear-gradient(90deg, #ff8a2a, #fff2a8); }
