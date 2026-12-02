@@ -1,4 +1,5 @@
 // 마을 NPC 5명의 손모델. 몸 색(color)은 data/npcs.json 값을 쓰고, 복장·소품은 id별로 따로 만든다. 앞쪽은 +z.
+import { mergeStatic } from "./mergeStatic";
 import * as THREE from "three";
 
 const std = (color: string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
@@ -173,4 +174,4 @@ const N: Record<string, (color: string) => THREE.Group> = {
 };
 
 export const hasNpcModel = (id: string) => id in N;
-export function buildNpc(id: string, color: string): THREE.Group { return N[id](color); }
+export function buildNpc(id: string, color: string): THREE.Group { const g = N[id](color); mergeStatic(g); return g; } // 팔·다리 묶음만 따로 움직이고 나머지는 재질별로 합친다

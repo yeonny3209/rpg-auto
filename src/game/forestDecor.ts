@@ -1,3 +1,4 @@
+import { mergeStatic } from "./mergeStatic";
 import * as THREE from "three";
 import type { Circle } from "../logic/collision";
 import { heightAt } from "../logic/terrain";
@@ -95,7 +96,7 @@ export function buildForestDecor(scene: THREE.Scene, obstacles: Circle[], avoid:
       stub.position.set((j ? -0.28 : 0.2) * len, rad * 0.9, (j ? 1 : -1) * rad * 0.5); stub.rotation.x = (j ? 1 : -1) * 0.6; g.add(stub);
     }
     g.position.set(pt.x, heightAt(pt.x, pt.z) + rad * 0.8, pt.z); g.rotation.y = yaw;
-    scene.add(g);
+    scene.add(g); mergeStatic(g);
     for (let k = -1; k <= 1; k++) obstacles.push({ x: pt.x + Math.cos(yaw) * k * len * 0.35, z: pt.z - Math.sin(yaw) * k * len * 0.35, r: rad + 0.15 });
     logs++;
   }
@@ -136,6 +137,6 @@ export function buildGate(scene: THREE.Scene, obstacles: Circle[], gx: number, h
   }
   const beam = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, hw * 2 + 1.4), wood);
   beam.position.set(gx, heightAt(gx, 0) + 9, 0); beam.castShadow = true; g.add(beam);
-  scene.add(g);
+  scene.add(g); mergeStatic(g);
   return { gateX: gx, gateHalf: hw };
 }

@@ -1,3 +1,4 @@
+import { mergeStatic } from "./mergeStatic";
 import * as THREE from "three";
 import type { Circle } from "../logic/collision";
 import { heightAt } from "../logic/terrain";
@@ -89,7 +90,7 @@ export function buildFrostDecor(scene: THREE.Scene, obstacles: Circle[], avoid: 
     }
     const snow = new THREE.Mesh(wallBox, snowMat); snow.scale.set(len * 0.9, 0.18, 1.2); snow.position.y = hgt + (broken ? 0.02 : 0.62); g.add(snow);
     const y = heightAt(cx, cz);
-    g.position.set(cx, y - 0.2, cz); g.rotation.y = yaw; scene.add(g);
+    g.position.set(cx, y - 0.2, cz); g.rotation.y = yaw; scene.add(g); mergeStatic(g);
     const c = Math.cos(yaw), sn = Math.sin(yaw);
     for (let i = 0; i <= Math.floor(len / 1.6); i++) { const off = -len / 2 + i * 1.6; obstacles.push({ x: cx + c * off, z: cz - sn * off, r: 0.95 }); }
   };
@@ -99,7 +100,7 @@ export function buildFrostDecor(scene: THREE.Scene, obstacles: Circle[], avoid: 
     for (let i = 0; i < 8; i++) { if (i % 3 === 0) continue; const a = (i / 8) * Math.PI * 2; const mer = new THREE.Mesh(wallBox, darkStone); mer.scale.set(0.8, 0.7, 0.8); mer.position.set(Math.cos(a) * 1.5, hgt + 0.3, Math.sin(a) * 1.5); mer.rotation.y = -a; g.add(mer); }
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.2, 8), snowMat); cap.position.y = hgt + 0.02; g.add(cap);
     const slit = new THREE.Mesh(wallBox, new THREE.MeshBasicMaterial({ color: "#8fe8ff" })); slit.scale.set(0.18, 0.9, 0.1); slit.position.set(0, hgt * 0.66, 1.72); g.add(slit);
-    g.position.set(cx, heightAt(cx, cz) - 0.2, cz); scene.add(g);
+    g.position.set(cx, heightAt(cx, cz) - 0.2, cz); scene.add(g); mergeStatic(g);
     obstacles.push({ x: cx, z: cz, r: 2 });
   };
   const ring = [0.2, 1.0, 2.0, 3.0, 4.2, 5.2];
@@ -129,6 +130,6 @@ export function buildFrostDecor(scene: THREE.Scene, obstacles: Circle[], avoid: 
   }
   const lintel = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 1.4, 0.9, 1.1), darkStone); lintel.position.set(rg.x, heightAt(rg.x, gz) + 8.6, gz); gate.add(lintel);
   for (let i = 0; i < 5; i++) { const ic = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.9 + (i % 2) * 0.5, 4), iceMat); ic.position.set(rg.x + (i - 2) * 2.6, heightAt(rg.x, gz) + 7.9, gz); ic.rotation.x = Math.PI; gate.add(ic); }
-  scene.add(gate);
+  scene.add(gate); mergeStatic(gate);
   return { dais: n, spires: n, towers: ring.length, trees: tn };
 }

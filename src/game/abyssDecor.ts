@@ -1,3 +1,4 @@
+import { mergeStatic } from "./mergeStatic";
 import * as THREE from "three";
 import type { Circle } from "../logic/collision";
 import { heightAt } from "../logic/terrain";
@@ -83,7 +84,7 @@ export function buildAbyssDecor(scene: THREE.Scene, obstacles: Circle[], avoid: 
     }
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.7, 1.1), stoneMat); lintel.position.set(hw - 1.3, 5.9, 0); lintel.rotation.z = -0.12; g.add(lintel);
     const fallen = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.6, 1.0), stoneMat); fallen.position.set(-hw + 1.4, 0.3, 1.8); fallen.rotation.y = 0.6; g.add(fallen);
-    g.position.set(cx, heightAt(cx, cz) - 0.2, cz); g.rotation.y = yaw; scene.add(g);
+    g.position.set(cx, heightAt(cx, cz) - 0.2, cz); g.rotation.y = yaw; scene.add(g); mergeStatic(g);
     const c = Math.cos(yaw), sn = Math.sin(yaw);
     obstacles.push({ x: cx + c * hw, z: cz - sn * hw, r: 0.9 }, { x: cx - c * hw, z: cz + sn * hw, r: 0.9 });
   };
@@ -121,6 +122,6 @@ export function buildAbyssDecor(scene: THREE.Scene, obstacles: Circle[], avoid: 
     obstacles.push({ x, z: gz, r: 1 });
   }
   const lintel = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 1.6, 1, 1.2), stoneMat); lintel.position.set(rg.x, heightAt(rg.x, gz) + 9.4, gz); gate.add(lintel);
-  scene.add(gate);
+  scene.add(gate); mergeStatic(gate);
   return { spires: n, cracks: kn, piles: pn, embers: en };
 }

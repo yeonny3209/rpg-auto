@@ -1,3 +1,4 @@
+import { mergeStatic } from "./mergeStatic";
 import * as THREE from "three";
 import type { Circle } from "../logic/collision";
 import { heightAt } from "../logic/terrain";
@@ -112,7 +113,7 @@ export function buildDesertDecor(scene: THREE.Scene, obstacles: Circle[], avoid:
     const e2 = e1.clone(); e2.position.z = -0.3;
     sk.add(cranium, snout, horn1, horn2, e1, e2);
     sk.position.set(hx, hy, hz); sk.rotation.y = yaw;
-    scene.add(sk); skulls++;
+    scene.add(sk); mergeStatic(sk); skulls++;
   }
   ribs.count = bn; verts.count = vn;
   scene.add(ribs, verts);

@@ -23,3 +23,12 @@ describe("정적 메시 병합", () => {
     expect(root.children).toContain(a); expect(root.children.length).toBe(2);
   });
 });
+
+describe("움직이는 묶음 보존", () => {
+  it("walkLeg/idleArm 묶음 안의 메시는 합치지 않는다", () => {
+    const root = new THREE.Group(); const arm = new THREE.Group(); arm.userData.idleArm = 1; arm.add(mk("#ff0000", 1), mk("#ff0000", 2));
+    root.add(arm, mk("#ff0000", 3), mk("#ff0000", 4));
+    mergeStatic(root);
+    expect(arm.children.length).toBe(2); expect(root.children.length).toBe(2); // arm + 합쳐진 1개
+  });
+});
