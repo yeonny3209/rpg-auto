@@ -23,6 +23,7 @@ import { updateRemotes, remoteInfo, onlineCount } from "./game/net";
 import { tutorialState } from "./game/tutorial";
 import { updateNpcs, npcs } from "./game/npcs";
 import { updateVillagers, residentPos } from "./game/villagers";
+import { updateVillageLamps } from "./game/village";
 import { updateRift, startRift, startWeekly, abandonRift, riftState, record as riftRecord } from "./game/rift";
 import { renderQuestLog } from "./game/questflow";
 import { dialogPrimary, openDialog, closeDialog } from "./game/dialog";
@@ -55,6 +56,7 @@ function frame() {
   updateTrace(dt, t);
   updateNpcs(dt, t);
   updateVillagers(dt, t);
+  updateVillageLamps(t);
   updateRemotes(dt);
   fx.update(realDt);
   updateCamera(realDt);

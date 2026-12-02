@@ -118,11 +118,32 @@ function signpost(): THREE.Group {
   return g;
 }
 /** 마을 입구 문: 기둥 둘 + 들보 + 늘어진 등불 둘. 사이로 4m 폭 길이 난다 */
+const gateLamps: { m: THREE.Mesh; ph: number }[] = [];
+/** 관문 등불을 불꽃처럼 일렁이게 한다 (main.ts에서 매 프레임 호출) */
+export function updateVillageLamps(t: number) {
+  for (const l of gateLamps) { const k = 1.6 + Math.sin(t * 7 + l.ph) * 0.35 + Math.sin(t * 13.1 + l.ph * 2) * 0.2; (l.m.material as THREE.MeshStandardMaterial).emissiveIntensity = k; l.m.scale.y = 1 + (k - 1.6) * 0.15; }
+}
 function gateArch(): THREE.Group {
-  const g = new THREE.Group();
-  for (const x of [-2.4, 2.4]) { g.add(M(box(0.34, 3.4, 0.34), wood, [x, 1.7, 0])); g.add(M(box(0.5, 0.2, 0.5), stone, [x, 0.1, 0])); g.add(M(new THREE.ConeGeometry(0.3, 0.35, 4), dark, [x, 3.55, 0])); }
+  const g = new THREE.Group(), iron = std("#3a3a42", { metalness: 0.5, roughness: 0.5 }), moss = std("#4a6a3a"), banner = cloth("#8a2b1e");
+  for (const x of [-2.4, 2.4]) {
+    g.add(M(box(0.34, 3.4, 0.34), wood, [x, 1.7, 0]));
+    g.add(M(box(0.8, 0.35, 0.8), stone, [x, 0.17, 0])); g.add(M(box(0.6, 0.2, 0.6), stone, [x, 0.45, 0]));       // 두 단 주춧돌
+    g.add(M(new THREE.SphereGeometry(0.22, 6, 5), moss, [x + 0.28, 0.2, 0.3], [1.5, 0.5, 1.2]));                    // 이끼
+    g.add(M(new THREE.ConeGeometry(0.3, 0.35, 4), dark, [x, 3.55, 0]));
+    for (const y of [0.9, 2.4]) g.add(M(box(0.4, 0.06, 0.4), iron, [x, y, 0]));                                  // 쇠띠
+    g.add(M(box(0.12, 0.7, 0.12), wood, [x * 0.82, 2.9, 0], [1, 1, 1], [0, 0, -x * 0.5]));                      // 가새(대각 버팀)
+  }
   g.add(M(box(5.6, 0.3, 0.3), wood, [0, 3.25, 0])); g.add(M(box(4.6, 0.16, 0.2), plank, [0, 2.85, 0]));
-  for (const x of [-1.4, 1.4]) { g.add(M(cyl(0.012, 0.012, 0.5, 4), dark, [x, 2.95, 0])); g.add(M(box(0.22, 0.3, 0.22), glow("#ffb347", 1.8), [x, 2.55, 0])); }
+  for (const x of [-1, 1]) g.add(M(box(0.35, 0.34, 0.34), wood, [x * 2.85, 3.25, 0], [1, 1, 1], [0, 0, x * 0.2]));  // 보 끝 장식
+  g.add(M(box(1.5, 0.5, 0.06), plank, [0, 2.3, 0.12])); g.add(M(box(1.6, 0.06, 0.08), iron, [0, 2.57, 0.12])); g.add(M(box(1.6, 0.06, 0.08), iron, [0, 2.03, 0.12])); // 간판
+  for (const x of [-0.6, 0.6]) g.add(M(cyl(0.012, 0.012, 0.3, 4), dark, [x, 2.72, 0.12]));
+  for (const x of [-0.45, 0, 0.45]) g.add(M(new THREE.SphereGeometry(0.09, 6, 5), std("#d9822b"), [x, 2.3, 0.17]));  // 간판의 잔불 세 점
+  for (const x of [-1.9, 1.9]) { g.add(M(box(0.5, 1.1, 0.04), banner, [x, 2.4, 0.2], [1, 1, 1], [0, 0, 0])); g.add(M(new THREE.ConeGeometry(0.25, 0.25, 3), banner, [x, 1.72, 0.2], [1, 1, 1], [Math.PI, 0, 0])); } // 깃발
+  for (const x of [-1.4, 1.4]) {
+    g.add(M(cyl(0.012, 0.012, 0.5, 4), dark, [x, 2.95, 0]));
+    const lamp = M(box(0.22, 0.3, 0.22), glow("#ffb347", 1.8), [x, 2.55, 0]); g.add(lamp); gateLamps.push({ m: lamp, ph: x * 3 });
+    g.add(M(new THREE.ConeGeometry(0.2, 0.14, 4), iron, [x, 2.79, 0])); g.add(M(box(0.26, 0.04, 0.26), iron, [x, 2.38, 0]));
+  }
   return g;
 }
 /** 짐수레: 바퀴 둘 + 짐칸 + 자루 */
