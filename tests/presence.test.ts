@@ -161,6 +161,19 @@ describe("접속자 공유", () => {
     await a.until((m) => m.t === "free" && m.i === 7);
     a.ws.close(); b.ws.close();
   });
+  it("늦게 들어온 사람은 hello로 현재 담당자 목록을 받는다. 담당자가 나가면 목록에서 빠진다", async () => {
+    const a = connect(await account("담당라")), b = connect(await account("담당마"));
+    await Promise.all([a.open, b.open]);
+    a.ws.send(JSON.stringify({ t: "claim", i: 11 }));
+    await b.until((m) => m.t === "own" && m.i === 11);
+    const late = connect(await account("담당바"));
+    expect((await late.until((m) => m.t === "hello")).owners).toEqual({ "11": "담당라" });
+    a.ws.close();
+    await late.until((m) => m.t === "free" && m.i === 11);
+    const late2 = connect(await account("담당사"));
+    expect((await late2.until((m) => m.t === "hello")).owners).toEqual({});
+    late.ws.close(); late2.ws.close(); b.ws.close();
+  });
   it("cleanText", () => {
     expect(cleanText("")).toBeNull(); expect(cleanText(5)).toBeNull(); expect(cleanText(" a\u0001b ")).toBe("a b");
   });

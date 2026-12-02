@@ -213,3 +213,8 @@ body.touch #skillbar { bottom: calc(150px + env(safe-area-inset-bottom)); }
 
 #riftBar { position: absolute; top: 86px; left: 50%; transform: translateX(-50%); display: none; gap: 12px; align-items: center; background: rgba(30,12,14,.82); border: 1px solid #a8452f; border-radius: 4px; padding: 5px 12px; color: #ffd9b0; font-size: 13px; z-index: 5; }
 #riftBar button { background: #3a1a18; color: #ffb090; border: 1px solid #7a3a2a; border-radius: 3px; padding: 2px 8px; cursor: pointer; font-size: 12px; }
+
+/* 터치 기기: 계정 창이 화면에 맞고(가로 폰 포함), 입력칸 글자 16px 이상(iOS 확대 방지), 버튼은 손가락 크기 */
+body.touch .am-box { width: min(340px, 92vw); max-height: 92vh; overflow-y: auto; box-sizing: border-box; }
+body.touch .am-box input { font-size: 16px; padding: 10px 12px; }
+body.touch .am-row button { min-height: 44px; font-size: 14px; }
