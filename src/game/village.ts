@@ -1,4 +1,5 @@
 // 마을 소품: NPC마다 자기 자리(대장간·천막·사당·깃발·균열 틈)를 손으로 만든다. 충돌 원을 함께 등록한다.
+import { mergeStatic } from "./mergeStatic";
 import * as THREE from "three";
 import type { Circle } from "../logic/collision";
 import { heightAt } from "../logic/terrain";
@@ -11,7 +12,7 @@ const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
 const cyl = (a: number, b: number, h: number, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
 const wood = std("#5a3d22"), plank = std("#7a5a36"), stone = std("#6b6f75"), dark = std("#2a2a30"), cloth = (c: string) => std(c, { side: THREE.DoubleSide });
 
-function place(scene: THREE.Scene, x: number, z: number, rotY: number, g: THREE.Group) { g.position.set(x, heightAt(x, z), z); g.rotation.y = rotY; scene.add(g); return g; }
+function place(scene: THREE.Scene, x: number, z: number, rotY: number, g: THREE.Group) { g.position.set(x, heightAt(x, z), z); g.rotation.y = rotY; scene.add(g); mergeStatic(g); return g; }
 
 /** 대장간: 돌 화덕(불씨 + 굴뚝) + 모루 + 풀무 + 무기 걸이 + 기둥 셋 달린 차양 */
 function smithy(): THREE.Group {
@@ -141,7 +142,7 @@ function gateArch(): THREE.Group {
   for (const x of [-1.9, 1.9]) { g.add(M(box(0.5, 1.1, 0.04), banner, [x, 2.4, 0.2], [1, 1, 1], [0, 0, 0])); g.add(M(new THREE.ConeGeometry(0.25, 0.25, 3), banner, [x, 1.72, 0.2], [1, 1, 1], [Math.PI, 0, 0])); } // 깃발
   for (const x of [-1.4, 1.4]) {
     g.add(M(cyl(0.012, 0.012, 0.5, 4), dark, [x, 2.95, 0]));
-    const lamp = M(box(0.22, 0.3, 0.22), glow("#ffb347", 1.8), [x, 2.55, 0]); g.add(lamp); gateLamps.push({ m: lamp, ph: x * 3 });
+    const lamp = M(box(0.22, 0.3, 0.22), glow("#ffb347", 1.8), [x, 2.55, 0]); lamp.userData.noMerge = true; g.add(lamp); gateLamps.push({ m: lamp, ph: x * 3 });
     g.add(M(new THREE.ConeGeometry(0.2, 0.14, 4), iron, [x, 2.79, 0])); g.add(M(box(0.26, 0.04, 0.26), iron, [x, 2.38, 0]));
   }
   return g;
@@ -224,6 +225,7 @@ function paving(scene: THREE.Scene, obstacles: { x: number; z: number; r: number
     }
   }
   scene.add(g);
+  mergeStatic(g);
 }
 
 export function buildVillage(scene: THREE.Scene, obstacles: Circle[]) {
