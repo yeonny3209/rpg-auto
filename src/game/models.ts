@@ -359,6 +359,42 @@ const DETAIL: Record<string, (g: THREE.Group, mat: THREE.MeshStandardMaterial, e
     for (let i = 0; i < 6; i++) g.add(M(new THREE.SphereGeometry(0.05, 6, 5), ember, [(i - 2.5) * 0.28, 2.0, 0.4 - (i % 2) * 0.3]));
     for (const x of [-1, 1]) { for (let k = 0; k < 3; k++) g.add(M(cone(0.07, 0.24, 4), bone, [x * (0.7 + k * 0.1), 0.06, 0.6 - k * 0.15], [1, 1, 1], [Math.PI / 2, 0, 0])); }
   },
+  mireMother(g, mat) {
+    const wart = std("#2f4a3a"), moss = std("#4f7a34"), vein = glow("#b6f040", 1.1), tooth = std("#d8e0b0", { roughness: 0.6 });
+    for (let i = 0; i < 14; i++) { const a = i * 2.4; g.add(M(ico(0.1 + (i % 3) * 0.04, 0), wart, [Math.cos(a) * 0.75, 1.55 + Math.sin(i * 1.7) * 0.35, -0.2 + Math.sin(a) * 0.6], [1, 0.8, 1])); } // 등 사마귀
+    for (let i = 0; i < 7; i++) g.add(M(ico(0.2, 0), moss, [Math.cos(i * 0.9 + 1) * 0.9, 1.9 - (i % 2) * 0.15, -0.9 + Math.sin(i * 0.9) * 0.4], [1.4, 0.45, 1.2])); // 이끼 덩어리
+    for (let i = 0; i < 6; i++) g.add(M(box(0.04, 0.7, 0.04), vein, [Math.cos(i * 1.0) * 1.15, 0.9 + (i % 2) * 0.3, Math.sin(i * 1.0) * 0.95], [1, 1, 1], [0.4, i, 0.5])); // 불룩한 혈관 빛
+    for (const x of [-1, 1]) for (let k = 0; k < 4; k++) g.add(M(cone(0.045, 0.2, 4), tooth, [x * (0.1 + k * 0.17), 1.36, 1.5 - k * 0.04], [1, 1, 1], [Math.PI, 0, 0])); // 아래턱 이빨
+    for (const x of [-1, 1]) for (let k = 0; k < 3; k++) g.add(M(box(0.03, 0.4, 0.2), wart, [x * 1.28, 1.35 - k * 0.1, 0.1 + k * 0.28], [1, 1, 1], [0, 0, -x * 0.2])); // 아가미 주름
+  },
+  frozenLord(g, mat) {
+    const ice = std("#cfeefa", { roughness: 0.15, transparent: true, opacity: 0.9 }), core = glow("#9fe8ff", 1.8), steel = std("#7d97b3", { roughness: 0.4, metalness: 0.5 }), frost = glow("#6fb8e8", 0.7);
+    g.add(M(new THREE.TorusGeometry(0.42, 0.04, 6, 16), core, [0, 2.1, 0.55], [1, 1, 1], [0, 0, 0]));                 // 핵을 두른 서리 고리
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.add(M(cone(0.04, 0.2, 4), ice, [Math.cos(a) * 0.42, 2.1 + Math.sin(a) * 0.42, 0.62], [1, 1, 1], [Math.sin(a) * 1.4, 0, -Math.cos(a) * 1.4])); }
+    g.add(M(new THREE.TorusGeometry(0.62, 0.05, 6, 18), steel, [0, 1.68, 0], [1, 0.9, 1], [Math.PI / 2, 0, 0]));       // 허리띠
+    for (let i = 0; i < 6; i++) g.add(M(cone(0.04, 0.35 + (i % 2) * 0.2, 4), ice, [(i - 2.5) * 0.22, 1.5, 0.55], [1, 1, 1], [Math.PI, 0, 0])); // 띠에 달린 고드름
+    for (const x of [-1, 1]) {
+      for (let k = 0; k < 3; k++) g.add(M(cone(0.05, 0.3 + k * 0.1, 4), ice, [x * (1.05 + k * 0.2), 2.4, 0.3 - k * 0.12], [1, 1, 1], [Math.PI, 0, 0])); // 어깨판 고드름
+      for (let k = 0; k < 4; k++) g.add(M(cone(0.07, 0.3, 4), ice, [x * 1.4 + (k - 1.5) * 0.17, 1.12, 0.78], [1, 1, 1], [Math.PI / 2, 0, 0])); // 주먹 서리 가시
+      g.add(M(box(0.08, 0.9, 0.08), frost, [x * 1.3, 1.9, 0.5], [1, 1, 1], [0.15, 0, -x * 0.15]));                        // 팔뚝 서리 줄
+    }
+    for (let i = 0; i < 5; i++) g.add(M(oct(0.1 + (i % 2) * 0.04), ice, [Math.cos(i * 1.26) * 1.7, 1.2 + (i % 3) * 0.6, Math.sin(i * 1.26) * 1.2], [0.6, 1.5, 0.6], [i, i, 0])); // 곁에 뜬 얼음 조각
+  },
+  ashLord(g, mat) {
+    const lava = glow("#ff7a2a", 1.9), core = glow("#ffd070", 2.2), rim = glow("#a0481c", 0.9), spike = std("#4a2e32", { roughness: 0.5, metalness: 0.5 });
+    for (const x of [-1, 1]) {
+      for (let k = 0; k < 5; k++) g.add(M(box(0.5 - k * 0.04, 0.05, 0.05), lava, [x * 1.55, 1.35 - k * 0.14, 0.72 + k * 0.01], [1, 1, 1], [0, 0, (k - 2) * 0.35])); // 주먹 균열
+      for (let k = 0; k < 4; k++) g.add(M(cone(0.09, 0.32, 4), spike, [x * 1.55 + (k - 1.5) * 0.2, 1.5, 0.95], [1, 1, 1], [Math.PI / 2 - 0.3, 0, 0])); // 주먹 돌기
+      for (let k = 0; k < 3; k++) g.add(M(box(0.07, 0.6, 0.05), lava, [x * (1.45 + k * 0.05), 2.1 - k * 0.1, 0.5 + k * 0.08], [1, 1, 1], [0.2, 0, -x * (0.1 + k * 0.25)])); // 팔뚝 균열
+      g.add(M(box(0.9, 0.05, 0.6), rim, [x * 1.25, 3.12, 0]));                                                               // 어깨 가장자리 불빛
+    }
+    for (let i = 0; i < 6; i++) g.add(M(box(0.06, 0.55 + (i % 3) * 0.15, 0.05), lava, [Math.cos(i * 1.05) * 0.4, 1.7 + (i % 2) * 0.15, 0.85], [1, 1, 1], [0, 0, (i - 2.5) * 0.3])); // 허리 균열
+    g.add(M(new THREE.TorusGeometry(0.55, 0.05, 6, 18), rim, [0, 2.3, 0.6], [1, 1, 1], [0, 0, 0]));                           // 가슴 불씨 테두리
+    g.add(M(new THREE.TorusGeometry(0.8, 0.07, 6, 18), spike, [0, 1.85, 0], [1, 0.9, 1], [Math.PI / 2, 0, 0]));              // 허리띠
+    g.add(M(new THREE.SphereGeometry(0.09, 8, 6), core, [0, 1.85, 0.8]));
+    // 검은 흑요석 면이 밤에 윤곽 없이 묻히지 않도록 붉은 자체광을 약하게 더한다
+    g.traverse((o: any) => { const m = o.material; if (o.isMesh && m && m.metalness >= 0.4 && m.emissive && m.emissive.getHex() === 0) { m.emissive = new THREE.Color("#5a2418"); m.emissiveIntensity = 0.7; m.metalness = 0.2; } });
+  },
   ashCharger(g, mat) {
     const bone = std("#d8c7a8", { roughness: 0.6 }), dark = std("#2a1c16");
     for (let i = 0; i < 6; i++) g.add(M(cone(0.09, 0.4, 4), dark, [(i % 3 - 1) * 0.35, 1.6 - (i % 3 === 1 ? 0 : 0.1), -0.2 - Math.floor(i / 3) * 0.6], [1, 1, 1], [-0.3, 0, (i % 3 - 1) * 0.3]));

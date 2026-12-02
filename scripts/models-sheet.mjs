@@ -34,7 +34,7 @@ try {
       const r = kind === "npc" ? g.makeNpc(nid, 0, 40) : g.makeModel(id, 0, 40); window.__sheet = r;
       r.rotation.y = Math.PI + 0.5;
       const s = r.children[0] ? 1 : 1;
-      const sz = kind === "npc" ? 0.3 : Math.max(0.7, window.__sizes[id]); g.cam.dist = 5 + sz * 4.2; g.cam.height = 2.2 + sz * 1.9; g.cam.yaw = 0;
+      const sz = kind === "npc" ? 0.3 : Math.max(0.7, window.__sizes[id]); g.cam.dist = 5 + sz * (sz > 2 ? 7 : 4.2); g.cam.height = 2.2 + sz * (sz > 2 ? 3 : 1.9); g.cam.yaw = 0;
     }, id);
     await page.waitForTimeout(700);
     await page.screenshot({ path: join(out, `${id.replace(":", "-")}.png`) });
