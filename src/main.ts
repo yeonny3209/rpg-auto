@@ -78,6 +78,7 @@ if (loaded) toast(`이어하기 — Lv ${player.lv.level}`);
 // 테스트·스크린샷용 디버그 핸들 (게임 플레이에 영향 없음)
 (window as any).__game = {
   setClass,
+  sceneCensus: () => { const c: Record<string, number> = {}; scene.children.forEach((k: any) => { let n = 0; k.traverse((o: any) => { if (o.isMesh) n++; }); const key = k.isInstancedMesh ? "instanced" : k.type + (n > 150 ? ":big" : n > 40 ? ":mid" : n > 8 ? ":small" : ":tiny"); c[key] = (c[key] || 0) + n; c[key + "#"] = (c[key + "#"] || 0) + 1; }); return c; },
   meshBreakdown: () => scene.children.map((c: any) => { let n = 0, t = 0; c.traverse((o: any) => { if (o.isMesh) { n++; const g = o.geometry; t += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return [c.name || c.type, n, Math.round(t), c.children.length]; }).sort((a: any, b: any) => b[2] - a[2]).slice(0, 14),
   renderStats: () => { let meshes = 0; scene.traverse((o: any) => { if (o.isMesh) meshes++; }); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, meshes }; },
   showEnding,
