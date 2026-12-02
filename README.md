@@ -22,6 +22,19 @@ npm run preview    # http://localhost:4173
 
 처음부터 다시 하려면 주소 뒤에 `?fresh`를 붙인다(저장은 브라우저 localStorage에 자동으로 됨). 테스트용: `?class=tracker`(선택 화면 건너뛰기), `?demo`(시작 지점 근처에 적 배치).
 
+## 온라인 협동 (선택)
+서버는 Node WebSocket 한 개(계정·세이브·접속자 위치·채팅·적 담당·파티 보스전). 로컬에서는:
+
+```bash
+npm run build && npm run server   # http://localhost:8080 에서 게임과 서버를 같이 제공 (PORT, DATA_DIR 환경변수)
+```
+
+게임 안 설정에서 접속하면 된다. 서버를 따로 띄우지 않으면 혼자 플레이(오프라인)로 동작한다. 클라우드 배포용 `Dockerfile`·`fly.toml`은 있지만 실제 배포는 해 본 적 없다. 균열 안의 적은 아직 동기화되지 않고 접속자 위치만 보인다.
+
+## 배포
+- `auto-dev`에 push하면 `.github/workflows/pages.yml`이 테스트·빌드 후 `gh-pages` 브랜치에 올린다(저장소 Settings → Pages에서 Branch를 `gh-pages`로). GitHub Pages는 서버가 없어서 온라인 협동은 안 된다.
+- `dist/`를 그대로 어떤 정적 호스팅에 올려도 혼자 플레이는 된다(`vite.config.ts`의 `base: "./"`).
+
 ## 조작
 | 키 | 동작 |
 |---|---|
@@ -45,6 +58,9 @@ npm test           # 로직 단위 테스트 (Vitest)
 npm run typecheck  # 타입 검사
 npm run build && node scripts/screenshot.mjs shots   # 헤드리스 브라우저로 플레이 장면 스크린샷 + 기능 검증
 ```
+
+## 검증 스크립트 (`scripts/`, 빌드 후 실행, Playwright 필요)
+`screenshot.mjs`(전체 회귀) · `models-sheet.mjs`(모델 시트: `<출력폴더> <id…>`, `player:<직업>`·`npc:<id>`) · `perf-check.mjs`(장소별 삼각형·draw call) · `village-check.mjs` · `patrol-check.mjs` · `walk-check.mjs` · `chatter-check.mjs` · `specfx-check.mjs` · `slash-check.mjs` · `nova-check.mjs` · `touch-check.mjs` · `acct-touch-check.mjs` · `online-check.mjs`·`boss-coop-check.mjs`(서버 필요, 2클라)
 
 ## 에셋
 모든 그래픽은 코드로 만든 도형, 효과음은 WebAudio로 절차 생성한다. 외부 에셋 없음.
