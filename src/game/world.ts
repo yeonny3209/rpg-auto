@@ -67,9 +67,27 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   groundGeo.computeVertexNormals();
   groundGeo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
-  ground.receiveShadow = true;
-  scene.add(ground);
+  // 한 장짜리 바닥(약 49만 삼각형)은 항상 통째로 그려져 비쌌다. 같은 정점 버퍼를 공유하되 32칸 단위 조각으로 인덱스를 나눠,
+  // 조각마다 경계 구를 따로 줘서 화면 밖 조각은 그리지 않는다(정점·색·높이는 그대로라 겉모습은 같다).
+  const groundMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  const segX = Math.round(gw / 1.2), segZ = Math.round(gh / 1.2), cell = 32 / (gw / segX);
+  const fullIdx = groundGeo.index!.array as ArrayLike<number>, tiles = new Map<string, number[]>();
+  for (let q = 0; q < segX * segZ; q++) {
+    const key = `${Math.floor((q % segX) / cell)},${Math.floor(Math.floor(q / segX) / cell)}`;
+    let a = tiles.get(key); if (!a) tiles.set(key, (a = []));
+    for (let k = 0; k < 6; k++) a.push(fullIdx[q * 6 + k]);
+  }
+  for (const idx of tiles.values()) {
+    const tg = new THREE.BufferGeometry();
+    for (const n of ["position", "normal", "uv", "color"]) tg.setAttribute(n, groundGeo.getAttribute(n));
+    tg.setIndex(idx);
+    const box = new THREE.Box3(); const v = new THREE.Vector3();
+    for (const i of idx) box.expandByPoint(v.fromBufferAttribute(pos, i));
+    tg.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+    const part = new THREE.Mesh(tg, groundMat);
+    part.receiveShadow = true;
+    scene.add(part);
+  }
 
   // 풀 덤불 (인스턴싱)
   const grassGeo = new THREE.ConeGeometry(0.15, 0.7, 4);

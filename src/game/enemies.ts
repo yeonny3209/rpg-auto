@@ -1,3 +1,4 @@
+import { lodVisible } from "../logic/lod";
 import { ngScale } from "../logic/ng";
 import * as THREE from "three";
 import { heightAt } from "../logic/terrain";
@@ -450,6 +451,7 @@ export function updateEnemies(dt: number) {
       if (e.respawnT <= 0) respawn(e);
       continue;
     }
+    m.root.visible = lodVisible(Math.hypot(e.pos.x - player.pos.x, e.pos.z - player.pos.z), m.root.visible); // 안개 너머는 그리지 않는다
     e.attackCd = Math.max(0, e.attackCd - dt);
     e.flashT = Math.max(0, e.flashT - dt);
     tickPoise(e.poise, dt, { ...PC, max: e.def.poise });
