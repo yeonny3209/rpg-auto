@@ -1,5 +1,6 @@
 // 주인공(과 협동 플레이어) 모델: 코드로 직접 빚은 사람 모양. 직업 셋(선봉·추적자·점화술사)의 외형을 한 몸에 얹고 look(id)로 고른다.
 // 기준 비율(발=0, 엉덩이 피벗 0.84, 어깨 피벗 1.5, 머리 1.8)은 카메라·판정과 맞물려 있으니 바꾸지 않는다.
+import { mergeStatic } from "./mergeStatic";
 import * as THREE from "three";
 
 type V = [number, number, number];
@@ -234,6 +235,10 @@ export function makeHero(): Hero {
     scarf.visible = id !== "vanguard";
     for (const o of caped) o.visible = id !== "igniter";
   };
+  // 정적인 몸통 부품(허리띠·치마·목·머리·귀·볼 등)만 재질별로 합친다. 움직이거나(팔다리·망토·꼬리·눈·검) 켜고 끄는(직업별·머리카락·목도리) 부품은 그대로 둔다.
+  const keep: THREE.Object3D[] = [...looks.vanguard, ...looks.tracker, ...looks.igniter, ...swordParts, ...hairParts, ...caped, ...eyes, ...tails, scarf, sword, legL, legR, armL, armR];
+  for (const o of keep) o.userData.noMerge = true;
+  mergeStatic(root, new Set([cloth, clothDark]));
   look(null);
   return { root, sword, cloth, limbs: { legL, legR, armL, armR }, look, tick };
 }
