@@ -14,7 +14,7 @@ export const VILLAGERS: Spot[] = [
   { id: "villager", color: "#6a4a5a", x: -11.6, z: 3.4, face: -1.3, route: [{ x: -11.6, z: 3.4 }, { x: -8, z: 0.2 }, { x: -0.5, z: 0.2 }] },
   { id: "villager", color: "#4a5a6a", x: 9.6, z: -8.1, face: 0.5, route: [{ x: 9.6, z: -8.1 }, { x: 6, z: -7 }, { x: 4.2, z: -6.2 }] },
 ];
-interface Resident { id: Spot["id"]; chat: ChatterState; route?: Pt[]; pat?: PatrolState; ob: { x: number; z: number; r: number }; root: THREE.Group; x: number; z: number; arms: THREE.Object3D[]; ph: number; face: number }
+interface Resident { id: Spot["id"]; chat: ChatterState; route?: Pt[]; pat?: PatrolState; ob: { x: number; z: number; r: number }; root: THREE.Group; x: number; z: number; arms: THREE.Object3D[]; legs: THREE.Object3D[]; swing: number; ph: number; face: number }
 const residents: Resident[] = VILLAGERS.map((s, i) => {
   const root = makeNpcMesh(s.color, "", s.id);
   root.position.set(s.x, heightAt(s.x, s.z), s.z);
@@ -24,7 +24,9 @@ const residents: Resident[] = VILLAGERS.map((s, i) => {
   world.obstacles.push(ob);
   const arms: THREE.Object3D[] = [];
   root.traverse((o) => { if (o.userData.idleArm) arms.push(o); });
-  return { id: s.id, chat: startChatter(4 + i * 5), route: s.route, pat: s.route ? startPatrol(s.route, 2 + i * 3) : undefined, ob, root, x: s.x, z: s.z, arms, ph: i * 2.1 + 0.7, face: s.face };
+  const legs: THREE.Object3D[] = [];
+  root.traverse((o) => { if (o.userData.walkLeg) legs.push(o); });
+  return { legs, swing: 0, id: s.id, chat: startChatter(4 + i * 5), route: s.route, pat: s.route ? startPatrol(s.route, 2 + i * 3) : undefined, ob, root, x: s.x, z: s.z, arms, ph: i * 2.1 + 0.7, face: s.face };
 });
 
 export function updateVillagers(_dt: number, t: number) {
@@ -43,7 +45,11 @@ export function updateVillagers(_dt: number, t: number) {
     if (said.line) floater(r.root.position.clone().setY(r.root.position.y + 2.6), said.line, "say");
     const br = Math.sin(t * 1.6 + r.ph);
     r.root.scale.y = 1 + br * 0.008;
-    for (const a of r.arms) a.rotation.x = 0.12 + Math.sin(t * 1.0 + r.ph + a.userData.idleArm) * 0.06;
+    // 걸음: 다리는 엉덩이에서, 팔은 반대 위상으로 앞뒤 흔들림. 멈추면 부드럽게 0으로
+    r.swing += ((r.pat?.moving ? 1 : 0) - r.swing) * Math.min(1, _dt * 8);
+    const ws = Math.sin(t * 7 + r.ph) * 0.55 * r.swing;
+    for (const l of r.legs) l.rotation.x = ws * l.userData.walkLeg;
+    for (const a of r.arms) a.rotation.x = 0.12 + Math.sin(t * 1.0 + r.ph + a.userData.idleArm) * 0.06 * (1 - r.swing) - ws * a.userData.idleArm * 0.8;
     const near = player.pos.distanceToSquared(r.root.position) < 6 * 6 && !player.dead;
     // 가까이 오면 이쪽을 보고, 멀면 처음 방향 주변을 천천히 두리번
     if (r.pat?.moving) continue;

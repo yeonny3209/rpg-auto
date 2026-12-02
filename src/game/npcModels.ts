@@ -17,18 +17,24 @@ function body(color: string, o: { w?: number; h?: number; skin?: string; pants?:
   const cloth = std(color, { emissive: "#1c2230", emissiveIntensity: 0.3 }), skin = std(o.skin ?? "#d9b38c", { roughness: 0.7, emissive: "#5a3a24", emissiveIntensity: 0.25 });
   const pants = std(o.pants ?? "#3a3a44", { emissive: "#14141a", emissiveIntensity: 0.3 }), boots = std("#4a3426", { emissive: "#2a1a10", emissiveIntensity: 0.35 });
   const dark = std("#1a1410"), sole = std("#241a14", { roughness: 1 });
+  const hipY = 0.86 * h, shY = 1.52 * h;
   for (const x of [-1, 1]) {
-    g.add(M(cyl(0.11 * w, 0.09 * w, 0.8 * h, 9), pants, [x * 0.15 * w, 0.42 * h, 0]));
-    g.add(M(sph(0.1 * w), pants, [x * 0.15 * w, 0.46 * h, 0.04], [1, 0.8, 0.8]));                        // 무릎
-    g.add(M(cyl(0.115 * w, 0.125 * w, 0.2, 9), boots, [x * 0.15 * w, 0.17, 0]));                          // 장화 목
-    g.add(M(box(0.2 * w, 0.13, 0.34), boots, [x * 0.15 * w, 0.07, 0.05]));
-    g.add(M(sph(0.1 * w), boots, [x * 0.15 * w, 0.07, 0.2], [1, 0.7, 1]));                                // 앞코
-    g.add(M(box(0.21 * w, 0.03, 0.4), sole, [x * 0.15 * w, 0.015, 0.06]));                                // 밑창
-    const arm = M(cyl(0.085 * w, 0.07 * w, 0.68 * h, 9), o.sleeves === false ? skin : cloth, [x * 0.42 * w, 1.2 * h, 0.04], [1, 1, 1], [0.12, 0, -x * 0.12]);
-    arm.userData.idleArm = x; g.add(arm);
+    // 다리: 엉덩이 축에서 앞뒤로 흔들 수 있게 한 묶음으로 만든다
+    const leg = new THREE.Group(); leg.position.set(x * 0.15 * w, hipY, 0); leg.userData.walkLeg = x; g.add(leg);
+    const L = (m: THREE.Mesh, dx = 0) => { m.position.x -= x * 0.15 * w; m.position.y -= hipY; void dx; leg.add(m); };
+    L(M(cyl(0.11 * w, 0.09 * w, 0.8 * h, 9), pants, [x * 0.15 * w, 0.42 * h, 0]));
+    L(M(sph(0.1 * w), pants, [x * 0.15 * w, 0.46 * h, 0.04], [1, 0.8, 0.8]));                             // 무릎
+    L(M(cyl(0.115 * w, 0.125 * w, 0.2, 9), boots, [x * 0.15 * w, 0.17, 0]));                               // 장화 목
+    L(M(box(0.2 * w, 0.13, 0.34), boots, [x * 0.15 * w, 0.07, 0.05]));
+    L(M(sph(0.1 * w), boots, [x * 0.15 * w, 0.07, 0.2], [1, 0.7, 1]));                                     // 앞코
+    L(M(box(0.21 * w, 0.03, 0.4), sole, [x * 0.15 * w, 0.015, 0.06]));                                     // 밑창
+    // 팔: 어깨 축 묶음(소매·소맷부리·손)
+    const arm = new THREE.Group(); arm.position.set(x * 0.4 * w, shY, 0); arm.userData.idleArm = x; g.add(arm);
+    const A = (m: THREE.Mesh) => { m.position.x -= x * 0.4 * w; m.position.y -= shY; arm.add(m); };
+    A(M(cyl(0.085 * w, 0.07 * w, 0.68 * h, 9), o.sleeves === false ? skin : cloth, [x * 0.42 * w, 1.2 * h, 0.04], [1, 1, 1], [0, 0, -x * 0.12]));
+    A(M(cyl(0.078 * w, 0.082 * w, 0.06, 9), std("#6b4c35"), [x * 0.465 * w, 0.88 * h, 0.1], [1, 1, 1], [0, 0, -x * 0.12])); // 소맷부리
+    A(M(sph(0.085 * w), skin, [x * 0.47 * w, 0.82 * h, 0.12]));
     g.add(M(sph(0.1 * w), o.sleeves === false ? skin : cloth, [x * 0.4 * w, 1.52 * h, 0]));                // 어깨
-    g.add(M(cyl(0.078 * w, 0.082 * w, 0.06, 9), std("#6b4c35"), [x * 0.465 * w, 0.88 * h, 0.1], [1, 1, 1], [0.12, 0, -x * 0.12])); // 소맷부리
-    g.add(M(sph(0.085 * w), skin, [x * 0.47 * w, 0.82 * h, 0.12]));
   }
   g.add(M(cyl(0.3 * w, 0.26 * w, 0.78 * h, 12), cloth, [0, 1.2 * h, 0]));
   g.add(M(cyl(0.285 * w, 0.29 * w, 0.09, 12), std("#4a3426"), [0, 0.88 * h, 0]));                          // 허리띠
