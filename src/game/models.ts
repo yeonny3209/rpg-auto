@@ -1,5 +1,6 @@
 // 적 13종의 손으로 짠 모델. 단위 크기(몸 반지름 ≈ 1)로 만들고 size를 곱한다. 앞쪽은 +z.
 // 반환한 body 그룹의 scale.y가 웅크림/눌림 연출에 쓰이므로 모든 부품은 body 안에 넣는다(발이 땅에 닿는 y=0 기준).
+import { mergeStatic } from "./mergeStatic";
 import * as THREE from "three";
 
 type V = [number, number, number];
@@ -488,7 +489,9 @@ export function buildModel(id: string, color: string, eyeColor: string, size: nu
   const mat = std(new THREE.Color(color).lerp(new THREE.Color("#ffffff"), 0.18).getStyle()), eyeMat = glow(eyeColor, 2);
   const inner = B[id](mat, eyeMat, color);
   DETAIL[id]?.(inner, mat, eyeMat);
+  let parts = 0; inner.traverse((o) => { if ((o as THREE.Mesh).isMesh) parts++; });
+  mergeStatic(inner, new Set([mat, eyeMat])); // 움직이는 다리(step)는 두고 나머지 정적 부품은 재질별로 합쳐 draw call을 줄인다
   inner.scale.setScalar(size);
-  const body = new THREE.Group(); body.add(inner);
+  const body = new THREE.Group(); body.add(inner); body.userData.parts = parts;
   return { body, eyeMat, mat } as { body: THREE.Group; eyeMat: THREE.MeshStandardMaterial; mat: THREE.MeshStandardMaterial } & Partial<Built>;
 }
