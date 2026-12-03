@@ -62,6 +62,14 @@ try {
     await sleep(700);
   }
   report.noDamageWhenOff = (await b.evaluate(() => window.__game.player.hp)) === hpOff0;
+  // A 화면에서 B의 이름표(PvP 꺼짐: ⚔ 없음)와 PvP를 켠 뒤(⚔ 있음)를 비교하는 스크린샷
+  await b.evaluate(() => { window.__game.player.pos.set(20, 0, 24.5); });
+  await a.evaluate(() => { const g = window.__game; g.player.pos.set(20, 0, 20); g.cam.yaw = 0; g.cam.dist = 7; });
+  await sleep(5000);
+  await a.screenshot({ path: join(outDir, "pvp-a-sees-b-off.png") });
+  await b.evaluate(() => document.querySelector("#setPvp").click());
+  await sleep(2500);
+  await a.screenshot({ path: join(outDir, "pvp-a-sees-b-on.png") });
   await b.screenshot({ path: join(outDir, "pvp-b-view.png") });
 } finally {
   console.log(JSON.stringify(report), "errors:", errors.length ? errors : "none");

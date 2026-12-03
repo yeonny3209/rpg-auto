@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { pvpDamage, inStrike, PVP } from "../src/logic/pvp";
+import { derive } from "../src/logic/stats";
+import { CLASS_IDS, classDef, classGear, classStartAttrs } from "../src/logic/classes";
+import { MOTION_DEFS, classMotion } from "../src/logic/attackMotion";
 
 describe("PvP 피해", () => {
   it("방어가 높을수록 줄고 PvP 배율이 곱해진다", () => {
@@ -30,4 +33,33 @@ describe("PvP 판정 범위", () => {
     expect(inStrike(0, 5, 0, 1, 2.5, 90)).toBe(false);
     expect(inStrike(0, -2, 0, 1, 2.5, 360)).toBe(true);
   });
+});
+
+/** 보통 공격 3타를 이어 칠 때의 초당 PvP 피해(방어·치명타 기댓값 포함, 속성 포인트 없음, 맞는 쪽 방어를 받음) */
+function pvpDps(att: string, def: string, level: number) {
+  const a = derive(level, classStartAttrs(att as never), classGear(att as never)), d = derive(level, classStartAttrs(def as never), classGear(def as never));
+  const ids = classMotion(att as never).combo, tempo = 1 / classDef(att as never).attack.cooldownMul;
+  let dmg = 0, time = 0;
+  for (const id of ids) {
+    const m = MOTION_DEFS[id];
+    const expected = a.atk * (m.dmg ?? 1) * (1 + a.critChance * 0.5);
+    dmg += pvpDamage(expected, d.def, d.maxHp);
+    time += (m.windup + m.strike + m.recover * 0.5) / tempo;
+  }
+  return { dps: dmg / time, ttk: d.maxHp / (dmg / time) };
+}
+describe("PvP 밸런스(속성 포인트 없는 같은 레벨끼리)", () => {
+  for (const level of [1, 10, 30]) {
+    it(`Lv${level}: 모든 직업 조합에서 보통 공격만으로 쓰러뜨리는 데 걸리는 시간이 너무 짧거나 길지 않다`, () => {
+      for (const a of CLASS_IDS) for (const b of CLASS_IDS) {
+        const { ttk } = pvpDps(a, b, level);
+        expect(ttk, `${a} -> ${b}`).toBeGreaterThan(6);
+        expect(ttk, `${a} -> ${b}`).toBeLessThan(45);
+      }
+    });
+    it(`Lv${level}: 직업별 PvP 초당 피해 격차가 2배 이내`, () => {
+      const dps = CLASS_IDS.map((c) => pvpDps(c, "vanguard", level).dps);
+      expect(Math.max(...dps) / Math.min(...dps)).toBeLessThan(2);
+    });
+  }
 });

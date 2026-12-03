@@ -1,5 +1,5 @@
 {
-  "dmgMul": 0.4,
+  "dmgMul": 0.25,
   "perHitCap": 0.3,
   "bodyRadius": 0.6,
   "respawnSec": 2.5,
