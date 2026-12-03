@@ -35,6 +35,13 @@ npm run server        # http://localhost:8080
 
 GitHub Pages 주소에서 쓰고 싶다면 `https://yeonny3209.github.io/rpg-auto/?server=https://앱이름.fly.dev` 로 한 번 열면 서버 주소를 기억한다(https/localhost 주소만 허용).
 
+## PvP (전체 PvP, 구현됨)
+- **규칙(사용자가 정함)**: 어디서든 접속자끼리 서로 공격할 수 있다. 피해는 PvP 전용(`data/pvp.json`): 방어 감쇠 후 `dmgMul`(0.4)을 곱하고 한 방은 최대 체력의 `perHitCap`(30%)까지. **져도 잔불·아이템·경험치를 잃지 않고** 봉화에서 `respawnSec`(2.5초) 뒤 일어난다. 이겨도 보상은 없다.
+- **흐름**: 공격자의 `strike()`가 같은 사거리·각도 안의 접속자에게 `{t:"pvp",to,amount(원피해, 방어 무시),crit,heavy}`를 보낸다 → 서버가 맞은 사람에게만 `{t:"pvp",from,amount}`로 전달(초당 14회까지, 자기 자신·없는 사람은 무시) → 맞은 사람이 자기 방어력·구르기 무적을 적용해 피해를 입는다(`logic/pvp.ts`). 쓰러지면 `pvpkill`을 보내고 서버가 전원에게 `{t:"pvpkill",killer,victim}` 안내를 뿌린다.
+- **치팅**: 서버는 중계만 하므로 조작된 클라이언트는 막지 못한다(지인용으로 합의).
+- **주의**: 기본 공격·부채꼴·원형 스킬 모두 접속자를 맞힌다. 함께 사냥할 때 범위 스킬이 친구에게도 들어간다. 끌 수 있는 설정은 아직 없다.
+- 검증: `tests/pvp.test.ts`, `tests/presence.test.ts`, `scripts/pvp-check.mjs`(두 접속자: 피해 → 쓰러짐 → 잔불 유지 → 부활).
+
 ## 보안 메모
 - 비밀번호는 scrypt(솔트)로 해시, 로그인 8회 실패 시 1분 차단, 세션 30일.
 - 계정 복구/비밀번호 변경 기능은 없다(소규모 지인용). 필요하면 `accounts.json`을 직접 고친다.
