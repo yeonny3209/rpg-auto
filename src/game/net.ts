@@ -6,6 +6,7 @@ import { classDef, type ClassId } from "../logic/classes";
 import { $, camera, fx, player, scene, toast } from "./core";
 import { heightAt } from "../logic/terrain";
 import { pvpDamage } from "../logic/pvp";
+import { settings } from "./settings";
 import { beacons } from "./core";
 import { setLit } from "./beacons";
 import { reportQuest } from "./questflow";
@@ -18,7 +19,7 @@ import { hurtPlayer } from "./player";
 import { playerInvulnerable, floater } from "./core";
 
 const classColor = (cls: string) => (cls ? classDef(cls as ClassId).color : "#9aa3b2");
-interface Remote { cls: string; hero: Hero; rest: { p: THREE.Vector3; r: THREE.Euler }; mv: { m: Motion; t: number; tempo: number } | null; trail: Trail | null; tick: Hero["tick"]; limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
+interface Remote { cls: string; pv: boolean; hero: Hero; rest: { p: THREE.Vector3; r: THREE.Euler }; mv: { m: Motion; t: number; tempo: number } | null; trail: Trail | null; tick: Hero["tick"]; limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
 const trailPool: Trail[] = []; // 접속자가 나가면 궤적 리본을 비워 두었다가 다음 사람이 재사용한다
 const _tb = new THREE.Vector3(), _tt = new THREE.Vector3();
 const remotes = new Map<string, Remote>();
@@ -36,7 +37,7 @@ function nameSprite(text: string): THREE.Sprite {
   sp.scale.set(2.6, 0.65, 1); sp.position.y = 2.3; sp.renderOrder = 10;
   return sp;
 }
-function makeRemote(p: { name: string; x: number; z: number; ry: number; cls: string; hp?: number }): Remote {
+function makeRemote(p: { name: string; x: number; z: number; ry: number; cls: string; hp?: number; pv?: boolean }): Remote {
   const group = new THREE.Group();
   const hero = makeHero();
   hero.cloth.color.set(classColor(p.cls));
@@ -49,14 +50,14 @@ function makeRemote(p: { name: string; x: number; z: number; ry: number; cls: st
   group.position.set(p.x, heightAt(p.x, p.z), p.z);
   group.rotation.y = p.ry;
   scene.add(group);
-  return { group, tx: p.x, tz: p.z, try: p.ry, name: p.name, hp: p.hp ?? 1, bar, limbs: hero.limbs, walk: 0, tick: hero.tick, cls: p.cls, hero, rest: { p: hero.sword.position.clone(), r: hero.sword.rotation.clone() }, mv: null, trail: null };
+  return { group, tx: p.x, tz: p.z, try: p.ry, name: p.name, hp: p.hp ?? 1, bar, limbs: hero.limbs, walk: 0, tick: hero.tick, cls: p.cls, pv: p.pv !== false, hero, rest: { p: hero.sword.position.clone(), r: hero.sword.rotation.clone() }, mv: null, trail: null };
 }
 function applyPlayers(list: any[]) {
   for (const p of list) {
     if (p.name === me) continue;
     const r = remotes.get(p.name);
     if (!r) remotes.set(p.name, makeRemote(p));
-    else { r.cls = p.cls || r.cls; r.tx = p.x; r.tz = p.z; r.try = p.ry; r.hp = p.hp ?? 1; }
+    else { r.cls = p.cls || r.cls; r.tx = p.x; r.tz = p.z; r.try = p.ry; r.hp = p.hp ?? 1; r.pv = p.pv !== false; }
   }
 }
 function drop(name: string) {
@@ -126,7 +127,7 @@ function connect() {
     else if (m.t === "kill") applyKill(m.i, m.by);
     else if (m.t === "phit") { if (playerInvulnerable()) floater(player.pos.clone().setY(player.pos.y + 2), "회피!", "exp"); else hurtPlayer(m.amount); }
     else if (m.t === "pvp") { // 다른 접속자의 공격: 방어·PvP 배율·상한은 내 쪽에서 적용
-      if (player.dead || typeof m.from !== "string") return;
+      if (player.dead || !settings.pvp || typeof m.from !== "string") return;
       if (playerInvulnerable()) floater(player.pos.clone().setY(player.pos.y + 2), "회피!", "exp");
       else hurtPlayer(pvpDamage(Number(m.amount), player.def, player.maxHp), { pvpBy: m.from });
     }
@@ -156,7 +157,7 @@ function sendPos() {
   const moved = Math.abs(x - lastSent.x) > 0.02 || Math.abs(z - lastSent.z) > 0.02 || Math.abs(ry - lastSent.ry) > 0.05;
   if (!moved && t - lastSent.t < 1000) return; // 가만히 있어도 1초에 한 번은 알린다
   lastSent = { x, z, ry, t };
-  ws.send(JSON.stringify({ t: "pos", x: +x.toFixed(2), z: +z.toFixed(2), ry: +ry.toFixed(2), cls: player.cls, lv: player.lv.level, hp: +(player.hp / Math.max(1, player.maxHp)).toFixed(2) }));
+  ws.send(JSON.stringify({ t: "pos", x: +x.toFixed(2), z: +z.toFixed(2), ry: +ry.toFixed(2), cls: player.cls, lv: player.lv.level, hp: +(player.hp / Math.max(1, player.maxHp)).toFixed(2), pv: settings.pvp ? 1 : 0 }));
 }
 addEventListener("ember-auth", (e) => {
   const d = (e as CustomEvent).detail as { online: boolean; token: string | null; base: string };
@@ -168,7 +169,7 @@ addEventListener("ember-auth", (e) => {
 });
 
 coop.send = (m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
-coop.others = () => [...remotes.values()].map((r) => ({ name: r.name, x: r.group.position.x, z: r.group.position.z }));
+coop.others = () => [...remotes.values()].map((r) => ({ name: r.name, x: r.group.position.x, z: r.group.position.z, pv: r.pv }));
 
 const _rp: Pose = emptyPose();
 /** 다른 접속자의 공격 모션 재생: 시작 신호(mv)를 받으면 같은 키프레임을 몸에 입힌다. 끝나면 서 있는 자세로 되돌린다. */

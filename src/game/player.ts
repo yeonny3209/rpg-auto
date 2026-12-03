@@ -2,6 +2,7 @@ import { specFx } from "../logic/specFx";
 import { ngLuck } from "../logic/ng";
 import { coop } from "./coop";
 import { PVP, inStrike, pvpDamage } from "../logic/pvp";
+import { settings } from "./settings";
 import * as THREE from "three";
 import { heightAt } from "../logic/terrain";
 import prog from "../../data/progression.json";
@@ -332,8 +333,9 @@ export function strike(range: number, arcDeg: number, mul: number, poiseDmg: num
 /** PvP: 같은 범위 안의 다른 접속자에게 원피해를 보낸다. 방어·PvP 배율·상한은 맞은 쪽이 적용한다(서버는 중계만). */
 function strikePlayers(range: number, arcDeg: number, mul: number, opts: StrikeOpts, heavy: boolean, fwd: THREE.Vector3, buffed: boolean): number {
   let n = 0;
+  if (!settings.pvp) return 0;
   for (const o of coop.others()) {
-    if (!inStrike(o.x - player.pos.x, o.z - player.pos.z, fwd.x, fwd.z, range, arcDeg)) continue;
+    if (!o.pv || !inStrike(o.x - player.pos.x, o.z - player.pos.z, fwd.x, fwd.z, range, arcDeg)) continue;
     const r = computeDamage({ atk: player.atk * (buffed ? player.buff.atkMul : 1), def: 0, skillMul: mul * (opts.skill ? player.skillPower : 1), critChance: player.crit + (buffed ? player.buff.crit : 0) + (opts.critAdd ?? 0) });
     coop.send({ t: "pvp", to: o.name, amount: r.amount, crit: r.crit, heavy });
     const at = new THREE.Vector3(o.x, player.pos.y + 1.6, o.z);

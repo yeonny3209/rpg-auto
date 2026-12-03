@@ -52,6 +52,16 @@ try {
   report.embersKept = await b.evaluate(() => window.__game.player.embers.held);
   await sleep(3500);
   report.respawned = await b.evaluate(() => ({ dead: window.__game.player.dead, hp: window.__game.player.hp, max: window.__game.player.maxHp }));
+  // PvP 끄기: B가 설정에서 PvP를 끄면 A의 공격이 B에게 들어가지 않는다
+  await b.evaluate(() => { document.querySelector("#setBtn").click(); const c = document.querySelector("#setPvp"); c.click(); window.__game.player.hp = window.__game.player.maxHp; });
+  await sleep(1500);
+  report.bPvpOff = await b.evaluate(() => document.querySelector("#setPvp").checked === false);
+  const hpOff0 = await b.evaluate(() => window.__game.player.hp);
+  for (let i = 0; i < 4; i++) {
+    await a.evaluate(() => { const g = window.__game; g.player.facing = 0; g.player.attackCd = 0; g.player.stamina.value = g.player.stamina.max; g.attack(); });
+    await sleep(700);
+  }
+  report.noDamageWhenOff = (await b.evaluate(() => window.__game.player.hp)) === hpOff0;
   await b.screenshot({ path: join(outDir, "pvp-b-view.png") });
 } finally {
   console.log(JSON.stringify(report), "errors:", errors.length ? errors : "none");

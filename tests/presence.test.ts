@@ -40,7 +40,10 @@ describe("접속자 공유", () => {
     a.ws.send(JSON.stringify({ t: "pos", x: 12.5, z: -3, ry: 1, cls: "tracker", lv: 7, hp: 0.5 }));
     const snap = await b.until((m) => m.t === "snap" && m.players.some((p: any) => p.name === "가나다" && p.x === 12.5));
     const p = snap.players.find((p: any) => p.name === "가나다");
-    expect(p).toMatchObject({ z: -3, cls: "tracker", lv: 7, hp: 0.5 });
+    expect(p).toMatchObject({ z: -3, cls: "tracker", lv: 7, hp: 0.5, pv: true });
+    a.ws.send(JSON.stringify({ t: "pos", x: 12.5, z: -3, ry: 1, cls: "tracker", lv: 7, hp: 0.5, pv: 0 }));
+    const off = await b.until((m) => m.t === "snap" && m.players.some((q: any) => q.name === "가나다" && q.pv === false));
+    expect(off.players.find((q: any) => q.name === "가나다")).toMatchObject({ pv: false });
     a.ws.send(JSON.stringify({ t: "chat", text: "  안녕\n하세요  " }));
     expect((await b.until((m) => m.t === "chat" && m.from === "가나다")).text).toBe("안녕 하세요");
     a.ws.close();

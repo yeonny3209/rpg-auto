@@ -3,7 +3,7 @@ export const coop = {
   me: "",
   connected: false,
   send: (_m: unknown) => { /* net.ts가 연결되면 채워 넣는다 */ },
-  others: (): { name: string; x: number; z: number }[] => [],
+  others: (): { name: string; x: number; z: number; pv: boolean }[] => [],
 };
 // 시드 난수(mulberry32): 모든 접속자가 같은 적 배치를 만들도록
 export function rng32(seed: number) {

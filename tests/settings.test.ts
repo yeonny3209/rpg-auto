@@ -9,12 +9,12 @@ describe("설정", () => {
   });
   it("범위를 벗어난 값은 잘라 내고 이상한 타입은 기본값", () => {
     const s = sanitizeSettings({ volume: 9, cameraSens: -3, quality: "ultra" });
-    expect(s).toEqual({ volume: 1, cameraSens: SENS_RANGE.min, quality: "high" });
+    expect(s).toEqual({ volume: 1, cameraSens: SENS_RANGE.min, quality: "high", pvp: true });
     expect(sanitizeSettings({ volume: "큼", cameraSens: NaN }).volume).toBe(1);
     expect(sanitizeSettings({ cameraSens: 99 }).cameraSens).toBe(SENS_RANGE.max);
   });
   it("정상 값은 그대로 왕복", () => {
-    const s = { volume: 0.3, cameraSens: 1.7, quality: "low" as const };
+    const s = { volume: 0.3, cameraSens: 1.7, quality: "low" as const, pvp: false };
     expect(parseSettings(JSON.stringify(s))).toEqual(s);
   });
   it("품질이 낮을수록 렌더 부담이 줄어든다", () => {
@@ -30,5 +30,14 @@ describe("설정", () => {
     expect(masterGain(1)).toBeCloseTo(0.35);
     expect(masterGain(0.5)).toBeLessThan(masterGain(0.8));
     expect(masterGain(5)).toBeCloseTo(0.35);
+  });
+});
+
+describe("PvP 설정", () => {
+  it("기본은 켜짐, 깨진 값은 기본으로", () => {
+    expect(DEFAULT_SETTINGS.pvp).toBe(true);
+    expect(sanitizeSettings({ pvp: false }).pvp).toBe(false);
+    expect(sanitizeSettings({ pvp: "no" }).pvp).toBe(true);
+    expect(parseSettings(JSON.stringify({ volume: 0.5 })).pvp).toBe(true);
   });
 });

@@ -35,7 +35,8 @@ modal.innerHTML = `<div class="am-box">
   <label class="set-row">음량 <span id="setVolV"></span><input id="setVol" type="range" min="0" max="100" step="5"></label>
   <label class="set-row">카메라 감도 <span id="setSensV"></span><input id="setSens" type="range" min="${SENS_RANGE.min * 100}" max="${SENS_RANGE.max * 100}" step="10"></label>
   <label class="set-row">그래픽 품질<select id="setQual">${(["low", "medium", "high"] as Quality[]).map((q) => `<option value="${q}">${QUALITY_LABEL[q]}</option>`).join("")}</select></label>
-  <p class="am-sub">끊기면 품질을 낮춰 봐. 설정은 이 기기에만 저장돼.</p>
+  <label class="set-row">PvP (접속자끼리 공격)<input id="setPvp" type="checkbox"></label>
+  <p class="am-sub">PvP를 끄면 나도 다른 사람을 못 때리고 맞지도 않아. 끊기면 품질을 낮춰 봐. 설정은 이 기기에만 저장돼.</p>
   <div class="am-row"><button id="setReset">기본값</button><button id="setClose">닫기</button></div>
 </div>`;
 document.body.appendChild(modal);
@@ -47,12 +48,14 @@ function sync() {
   $m<HTMLInputElement>("setSens").value = String(Math.round(settings.cameraSens * 100));
   $m("setSensV").textContent = `${settings.cameraSens.toFixed(1)}배`;
   $m<HTMLSelectElement>("setQual").value = settings.quality;
+  $m<HTMLInputElement>("setPvp").checked = settings.pvp;
 }
 function commit() { write(JSON.stringify(settings)); applySettings(); sync(); }
 
 $m<HTMLInputElement>("setVol").addEventListener("input", (e) => { settings.volume = +(e.target as HTMLInputElement).value / 100; commit(); });
 $m<HTMLInputElement>("setSens").addEventListener("input", (e) => { settings.cameraSens = +(e.target as HTMLInputElement).value / 100; commit(); });
 $m<HTMLSelectElement>("setQual").addEventListener("change", (e) => { settings.quality = (e.target as HTMLSelectElement).value as Quality; commit(); });
+$m<HTMLInputElement>("setPvp").addEventListener("change", (e) => { settings.pvp = (e.target as HTMLInputElement).checked; commit(); });
 $m("setReset").addEventListener("click", () => { Object.assign(settings, DEFAULT_SETTINGS); commit(); });
 export function toggleSettings(open?: boolean) { modal.classList.toggle("open", open ?? !modal.classList.contains("open")); if (modal.classList.contains("open")) sync(); }
 $m("setClose").addEventListener("click", () => toggleSettings(false));
