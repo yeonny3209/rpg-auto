@@ -15,10 +15,10 @@ import { gainExp } from "../logic/progression";
 import { rollDrop, generateItem, type RarityId } from "../logic/items";
 import { spend, regen } from "../logic/stamina";
 import { activeSkills } from "../logic/specs";
-import { castBlock, spendCast, gainEmber, tickSkills, tickBuff, applyBuff, EMBER, CAST_LOCK } from "../logic/skills";
+import { castBlock, spendCast, gainEmber, tickSkills, tickBuff, applyBuff, EMBER, type SkillDef } from "../logic/skills";
 import { resolveCircle } from "../logic/collision";
 import { hitPoise, isStaggered, heavyMultipliers } from "../logic/poise";
-import { $, AC, DC, HC, PC, PLAYER_RADIUS, applyDerived, beacons, cam, env, camForward, camera, flashStamina, floater, fx, keys, player, playerLight, playerMesh, playerLimbs, tickPlayerMesh, saveGame, sword, toast, ui, world } from "./core";
+import { $, AC, DC, HC, PC, PLAYER_RADIUS, applyDerived, beacons, cam, env, camForward, camera, flashStamina, floater, fx, keys, player, playerLight, playerMesh, playerLimbs, playerOffBlade, tickPlayerMesh, saveGame, sword, toast, ui, world } from "./core";
 import { damageMulAt } from "../logic/darkness";
 import { enemies, type Enemy } from "./enemies";
 import { syncTrace } from "./sanctuary";
@@ -27,6 +27,11 @@ import { renderCharPanel } from "./panels";
 import { reportBounty, reportQuest } from "./questflow";
 import { tutorialEvent } from "./tutorial";
 import { bossCfg, type BossId } from "../logic/boss";
+import { applyPose, weaponSpan, type RigOpts } from "./attackRig";
+import {
+  BLEND_IN, BUFFER_WINDOW, IDLE_POSE, canCancel, chargePose, classMotion, comboMotion, easeFn, emptyPose, heavyMotion, lerpPose, lungeFrac, motionForSkill, nextComboStep, samplePose,
+  type Motion, type Pose,
+} from "../logic/attackMotion";
 
 export function moveInput(): THREE.Vector3 {
   const f = camForward();
@@ -55,7 +60,9 @@ export function tryDodge() {
   player.facing = Math.atan2(dir.x, dir.z);
   player.dodgeT = 0;
   tutorialEvent("dodge");
-  player.attackT = 0;
+  endSwing(true);
+  Object.assign(curPose, IDLE_POSE);
+  poseNow();
   player.charging = false;
   sfx.dodge();
 }
@@ -65,31 +72,111 @@ const SLASH_LOOK: Record<string, { color: string; thick: number; life: number }>
   tracker: { color: "#a8ecff", thick: 0.22, life: 0.14 },
   igniter: { color: "#ff8a3c", thick: 0.4, life: 0.2 },
 };
+const slashLook = () => SLASH_LOOK[player.cls ?? "vanguard"] ?? SLASH_LOOK.vanguard;
 function slashFx(range: number, arcDeg: number, heavy: boolean) {
-  const look = SLASH_LOOK[player.cls ?? "vanguard"] ?? SLASH_LOOK.vanguard;
+  const look = slashLook();
   fx.slash(player.pos, player.facing, range, arcDeg, look, heavy);
   if (player.cls === "igniter") fx.burst(new THREE.Vector3(player.pos.x + Math.sin(player.facing) * range * 0.7, player.pos.y + 1, player.pos.z + Math.cos(player.facing) * range * 0.7), "#ff9a3c", heavy ? 9 : 4, 3);
 }
 
+// ---------- 공격 모션: 준비 → 타격 → 여운 ----------
+// 한 번의 공격은 Swing 하나: 모션(키프레임)이 시간에 따라 몸 포즈를 정하고, 정해진 시각(hitAt)에 판정·이펙트가 터진다.
+// 같은 장치로 가벼운 3타 콤보, 강공격, 스킬 모두를 돌린다. 마지막 타격 뒤(cancel 비율)부터는 다음 입력으로 끊어 이을 수 있다.
+interface Swing {
+  m: Motion; kind: "light" | "heavy" | "skill"; step: number;
+  t: number; tempo: number; next: number; startFired: boolean;
+  start: Pose; dir: THREE.Vector3; lunge: number;
+  sk?: SkillDef; heavy?: { dmgMul: number; poiseDmg: number }; dashed?: boolean; color: string;
+}
+let swing: Swing | null = null;
+let comboPrev = -1, comboIdle = 99;
+let buffered: { kind: "atk" | "skill"; slot: number; t: number } | null = null;
+const curPose: Pose = emptyPose();
+const tmpPose: Pose = emptyPose();
+let walkW = 1, walkSw = 0;
+const trailMain = fx.makeTrail(), trailOff = fx.makeTrail();
+const _tb = new THREE.Vector3(), _tt = new THREE.Vector3();
+const rig = { mesh: playerMesh, sword, limbs: playerLimbs };
+const rigOpts = (bob = 0): RigOpts => ({ facing: player.facing, baseY: player.pos.y, grip2: classMotion(player.cls).grip2, walkLeg: walkSw, walkArm: -walkSw * 0.8, walkSword: walkSw * 0.12, walkW, bob });
+/** 현재 포즈(curPose)를 몸에 입힌다 */
+function poseNow(bob = 0) {
+  playerMesh.position.x = player.pos.x; playerMesh.position.z = player.pos.z;
+  applyPose(rig, curPose, rigOpts(bob));
+}
+let previewFrozen = false;
+/** 스크린샷 검증용: 켜면 플레이어 갱신을 멈춰 미리보기 포즈가 풀리지 않는다 */
+export const freezePreview = (on: boolean) => { previewFrozen = on; };
+export const swingInfo = () => (swing ? { id: swing.m.id, kind: swing.kind, step: swing.step, t: swing.t, total: swing.m.total } : null);
+/** 테스트·스크린샷용: 모션의 한 순간을 몸에 입힌다(f=0~1) */
+export function previewMotion(m: Motion, f: number) {
+  samplePose(m, m.total * f, curPose);
+  walkW = 0;
+  poseNow();
+}
+
+const wrapPI = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+/** 공격 방향 보정: 걷는 방향·정면 근처에서 가장 가까운 적 쪽으로 몸을 돌린다(고정 시점이면 그 적) */
+function assistFace(range: number) {
+  if (cam.target && cam.target.state !== "dead") return faceTarget();
+  const mv = moveInput();
+  const base = mv.lengthSq() > 0 ? Math.atan2(mv.x, mv.z) : player.facing;
+  let best: Enemy | null = null, bs = Infinity;
+  for (const e of enemies) {
+    if (e.state === "dead") continue;
+    const dx = e.pos.x - player.pos.x, dz = e.pos.z - player.pos.z, d = Math.hypot(dx, dz);
+    if (d > range + e.def.size * 0.6 + 1.5) continue;
+    const ang = Math.abs(wrapPI(Math.atan2(dx, dz) - base));
+    if (ang > 1.15) continue;
+    const score = d + ang * 2;
+    if (score < bs) { bs = score; best = e; }
+  }
+  if (best) player.facing = Math.atan2(best.pos.x - player.pos.x, best.pos.z - player.pos.z);
+  else if (mv.lengthSq() > 0) player.facing = base;
+}
+
+function beginSwing(m: Motion, kind: Swing["kind"], tempo: number, color: string, extra: Partial<Swing> = {}): Swing {
+  const dir = new THREE.Vector3(Math.sin(player.facing), 0, Math.cos(player.facing));
+  swing = { m, kind, step: 0, t: 0, tempo, next: 0, startFired: false, start: { ...curPose }, dir, lunge: m.def.lunge ?? 0, color, ...extra };
+  walkW = 0;
+  buffered = null;
+  trailMain.clear(); trailOff.clear();
+  player.attackKind = kind === "light" ? "light" : "heavy";
+  player.attackT = m.total / tempo;
+  return swing;
+}
+/** 모션을 끝낸다. flush면 아직 터지지 않은 스킬 효과는 지금 한꺼번에 낸다(회피로 끊어도 스킬이 날아가지 않게). */
+function endSwing(flush: boolean) {
+  const s = swing;
+  if (!s) return;
+  if (flush && s.kind === "skill") while (s.next < s.m.def.hits.length) fireHit(s, s.next++);
+  swing = null;
+  player.attackT = 0;
+  comboIdle = 0;
+  buffered = null;
+}
+
 export function tryAttack() {
-  if (player.dead || player.attackCd > 0 || player.dodgeT !== null || player.charging) return;
-  const cm = player.atkMod;
-  if (!spend(player.stamina, AC.staminaCost * cm.staminaMul)) return flashStamina();
-  faceTarget();
+  if (player.dead || player.dodgeT !== null || player.charging || player.dash) return;
+  if (swing && !canCancel(swing.m, swing.t)) { buffered = { kind: "atk", slot: 0, t: BUFFER_WINDOW }; return; }
+  const cm = player.atkMod, cmot = classMotion(player.cls);
+  const prev = swing ? (swing.kind === "light" ? swing.step : -1) : comboPrev;
+  const step = nextComboStep(prev, swing ? 0 : comboIdle, cmot.window, 3);
+  if (!spend(player.stamina, AC.staminaCost * cm.staminaMul * (cmot.stamina[step] ?? 1))) return flashStamina();
+  assistFace(AC.range * cm.rangeMul);
   tutorialEvent("attack");
-  player.attackKind = "light";
-  player.attackT = AC.time;
-  player.attackCd = AC.cooldown * cm.cooldownMul;
-  sfx.swing();
-  slashFx(AC.range * cm.rangeMul, AC.arcDeg * cm.arcMul, false);
-  if (strike(AC.range * cm.rangeMul, AC.arcDeg * cm.arcMul, 1, AC.poiseDamage, AC.hitstop, false) > 0) gainEmber(player.sk, EMBER.gainLight);
+  const s = beginSwing(comboMotion(player.cls, step), "light", 1 / cm.cooldownMul, slashLook().color);
+  s.step = step;
+  comboPrev = step;
 }
 
 export function startCharge() {
-  if (player.dead || player.attackCd > 0 || player.dodgeT !== null || player.charging) return;
+  if (player.dead || player.dodgeT !== null || player.charging || player.dash) return;
+  if (swing && !canCancel(swing.m, swing.t)) return;
   if (player.stamina.value <= 0) return flashStamina();
+  endSwing(true);
   player.charging = true;
   player.chargeT = 0;
+  walkW = 0;
   sfx.charge();
 }
 
@@ -97,18 +184,122 @@ export function releaseCharge() {
   if (!player.charging) return;
   player.charging = false;
   if (!spend(player.stamina, HC.staminaCost)) return flashStamina();
-  faceTarget();
+  assistFace(HC.range * player.atkMod.rangeMul);
   const { dmgMul, poiseDmg } = heavyMultipliers(player.chargeT / HC.maxCharge, HC);
   tutorialEvent("heavy");
-  player.attackKind = "heavy";
-  player.attackT = HC.time;
-  player.attackCd = HC.cooldown;
-  sfx.heavySwing();
-  slashFx(HC.range * player.atkMod.rangeMul, HC.arcDeg * player.atkMod.arcMul, true);
-  if (strike(HC.range * player.atkMod.rangeMul, HC.arcDeg * player.atkMod.arcMul, dmgMul, poiseDmg, HC.hitstop, true) > 0) gainEmber(player.sk, EMBER.gainHeavy);
+  beginSwing(heavyMotion(player.cls), "heavy", 1, slashLook().color, { heavy: { dmgMul, poiseDmg } });
+  comboPrev = -1;
 }
 
-export interface StrikeOpts { critAdd?: number; skill?: boolean }
+/** 돌진: 적과 겹치지 않는 만큼만, 벽·절벽은 피해서 앞으로 나아간다 */
+function lungeMove(dir: THREE.Vector3, dist: number) {
+  const np = player.pos.clone().addScaledVector(dir, dist);
+  for (const e of enemies) {
+    if (e.state === "dead") continue;
+    if (Math.hypot(e.pos.x - np.x, e.pos.z - np.z) < PLAYER_RADIUS + e.def.size * 0.55 + 0.15) return;
+  }
+  player.pos.copy(np);
+  resolveCircle(player.pos, PLAYER_RADIUS, world.obstacles);
+  const c = clampWalkable(player.pos.x, player.pos.z); player.pos.x = c.x; player.pos.z = c.z;
+}
+
+/** 모션 시각 t의 몸 포즈. 시작 직후에는 직전 포즈에서 부드럽게 넘어온다. */
+function swingPoseAt(s: Swing, t: number, out: Pose): Pose {
+  samplePose(s.m, t, out);
+  const k = BLEND_IN > 0 ? Math.min(1, t / BLEND_IN) : 1;
+  return k < 1 ? lerpPose(s.start, out, easeFn("out", k), out) : out;
+}
+
+/** 칼날 궤적: 이번 프레임에 지나온 구간을 잘게 나눠 포즈를 계산해 날 끝의 자취를 이어 붙인다 */
+function sampleTrail(s: Swing, t0: number) {
+  const d = s.m.def, tr = d.trail ?? [0, 1.1];
+  if (tr[1] <= tr[0]) return;
+  const a = d.windup + d.strike * tr[0], b = d.windup + d.strike * tr[1] + 0.05;
+  if (s.t < a || t0 > b) return;
+  const cmot = classMotion(player.cls);
+  trailMain.color.set(s.color); trailMain.life = player.cls === "tracker" ? 0.16 : 0.24;
+  trailOff.color.set(s.color); trailOff.life = trailMain.life;
+  const n = 6, from = Math.max(t0, a), to = Math.min(s.t, b);
+  for (let j = 1; j <= n; j++) {
+    swingPoseAt(s, from + ((to - from) * j) / n, tmpPose);
+    walkW = 0;
+    Object.assign(curPose, tmpPose);
+    poseNow();
+    playerMesh.updateMatrixWorld(true);
+    weaponSpan(sword, cmot.span, _tb, _tt);
+    trailMain.push(_tb, _tt);
+    if (player.cls === "tracker") { weaponSpan(playerOffBlade, [0.2, 0.66], _tb, _tt); trailOff.push(_tb, _tt); }
+  }
+}
+
+function swingStart(s: Swing) {
+  const fin = !!s.m.def.finisher || s.kind !== "light";
+  fin ? sfx.heavySwing() : sfx.swing();
+  if (s.m.def.dash && s.sk) { // 돌진 스킬: 준비가 끝나면 쏜살같이 나아간다
+    const sk = s.sk;
+    player.dash = { dir: s.dir.clone(), t: sk.time!, speed: sk.dist! / sk.time!, skill: sk };
+    fx.burst(player.pos.clone().setY(player.pos.y + 0.2), "#a89880", 8, 3);
+  } else if (s.lunge > 1) fx.burst(player.pos.clone().setY(player.pos.y + 0.15), "#a89880", 5, 2.5);
+}
+
+/** 정해진 시각이 되면 판정과 이펙트를 낸다 */
+function fireHit(s: Swing, idx: number) {
+  if (s.kind === "skill") return skillHit(s, idx);
+  const d = s.m.def, h = d.hits[idx], cm = player.atkMod, fin = !!d.finisher;
+  const heavy = s.kind === "heavy";
+  const range = (heavy ? HC.range : AC.range) * cm.rangeMul * (fin && !heavy ? 1.12 : 1);
+  const arc = (heavy ? HC.arcDeg : AC.arcDeg) * cm.arcMul * (fin && !heavy ? 1.2 : 1);
+  slashFx(range, arc, fin);
+  const mul = heavy ? s.heavy!.dmgMul * h.mul : (d.dmg ?? 1) * h.mul;
+  const poise = heavy ? s.heavy!.poiseDmg * h.mul : AC.poiseDamage * (d.poise ?? 1) * h.mul;
+  const n = strike(range, arc, mul, poise, d.hitstop ?? AC.hitstop, fin, { shake: d.shake });
+  if (n > 0) gainEmber(player.sk, fin ? EMBER.gainHeavy : EMBER.gainLight);
+  impactFx(s, n > 0, range);
+}
+/** 타격 순간의 카메라·여운 연출(맞았으면 전부, 헛쳤으면 절반) */
+function impactFx(s: Swing, connected: boolean, range: number) {
+  const d = s.m.def, k = connected ? 1 : 0.5;
+  fx.kick({ fov: (d.fov ?? 0) * k, push: (d.push ?? 0) * k, roll: (d.roll ?? 0) * k });
+  if (!connected) fx.addShake((d.shake ?? 0.3) * 0.3);
+  if (connected && d.slow) fx.slowFor(d.slow, 0.3);
+  if (d.finisher) {
+    const p = player.pos.clone().addScaledVector(s.dir, range * 0.6);
+    fx.ring(p, range * 0.4, s.color, 2.4, 0.35);
+    fx.burst(p.setY(p.y + 0.3), "#a89880", 10, 4);
+  }
+}
+
+/** 한 프레임 진행: 시간·돌진·타격·궤적·종료 */
+function tickSwing(dt: number) {
+  const s = swing;
+  if (!s) { comboIdle += dt; return; }
+  const d = s.m.def, t0 = s.t;
+  s.t += dt * s.tempo;
+  if (!s.startFired && s.t >= d.windup) { s.startFired = true; swingStart(s); }
+  if (s.lunge) { const df = lungeFrac(s.m, s.t) - lungeFrac(s.m, t0); if (df > 0 && !player.dash) lungeMove(s.dir, s.lunge * df); }
+  while (s.next < d.hits.length && s.t >= s.m.hitAt[s.next]) fireHit(s, s.next++);
+  sampleTrail(s, t0);
+  player.attackT = Math.max(0, (s.m.total - s.t) / s.tempo);
+  if (s.t >= s.m.total) endSwing(false);
+}
+
+/** 이번 프레임의 포즈 결정: 모션 중이면 모션, 차지 중이면 차지 자세, 아니면 서 있는 자세로 풀린다 */
+function updatePose(dt: number) {
+  const s = swing;
+  if (s) swingPoseAt(s, Math.min(s.t, s.m.total), curPose);
+  else if (player.charging) { chargePose(player.cls, player.chargeT / HC.maxCharge, tmpPose); lerpPose(curPose, tmpPose, 1 - Math.exp(-dt * 18), curPose); walkW = 0; }
+  else lerpPose(curPose, IDLE_POSE, 1 - Math.exp(-dt * 16), curPose);
+}
+/** 입력 선행: 모션이 끊을 수 있는 시점이 되면 미리 눌러 둔 공격·스킬을 낸다 */
+function flushBuffer(dt: number) {
+  const b = buffered;
+  if (!b) return;
+  b.t -= dt;
+  if (b.t <= 0) { buffered = null; return; }
+  if (!swing || canCancel(swing.m, swing.t)) { buffered = null; b.kind === "atk" ? tryAttack() : castSkill(b.slot); }
+}
+
+export interface StrikeOpts { critAdd?: number; skill?: boolean; shake?: number }
 /** 부채꼴 타격. 맞힌 적 수를 반환한다. */
 export function strike(range: number, arcDeg: number, mul: number, poiseDmg: number, hitstop: number, heavy: boolean, opts: StrikeOpts = {}): number {
   const fwd = new THREE.Vector3(Math.sin(player.facing), 0, Math.cos(player.facing));
@@ -129,7 +320,7 @@ export function strike(range: number, arcDeg: number, mul: number, poiseDmg: num
   }
   if (hits > 0) {
     fx.addHitstop(hitstop);
-    fx.addShake(heavy ? 0.7 : 0.35);
+    fx.addShake(opts.shake ?? (heavy ? 0.7 : 0.35));
     heavy ? sfx.heavyHit() : sfx.hit();
   }
   return hits;
@@ -142,46 +333,58 @@ export function castSkill(slot: number) {
   const list = scaledList(activeSkills(player.cls, player.spec), player.skillLv);
   const sk = list[slot];
   if (!sk || player.dead || player.dodgeT !== null || player.dash || player.charging) return;
+  if (swing && !canCancel(swing.m, swing.t)) { buffered = { kind: "skill", slot, t: BUFFER_WINDOW }; return; }
   const why = castBlock(player.sk, slot, list);
   if (why === "ember") { floater(player.pos.clone().setY(player.pos.y + (2.3)), "잔불 부족", "hurt"); return; }
   if (why === "cooldown" || !spendCast(player.sk, slot, list)) return;
-  faceTarget();
+  endSwing(true);
+  const m = motionForSkill(sk.id)!;
+  if (sk.type === "arc") assistFace(sk.range ?? 3); else faceTarget();
   tutorialEvent("skill");
-  const fwd = new THREE.Vector3(Math.sin(player.facing), 0, Math.cos(player.facing));
-  player.attackKind = "heavy";
-  player.attackT = CAST_LOCK;
-  player.attackCd = Math.max(player.attackCd, CAST_LOCK * 0.6);
   floater(player.pos.clone().setY(player.pos.y + (2.5)), sk.name, "exp");
-  const opts: StrikeOpts = { critAdd: sk.critAdd, skill: true };
-  const sfxStyle = specFx(sk.id);
-  for (let i = 0; i < sfxStyle.rings; i++) fx.ring(player.pos, (sk.range ?? 1.2) * 0.5 * sfxStyle.ringScale * (1 + i * 0.5), sk.color, 2 + i, 0.4 + i * 0.15);
-  if (sfxStyle.burst > 0) fx.burst(player.pos.clone().setY(player.pos.y + 1), sk.color, sfxStyle.burst, 7);
-  if (sfxStyle.shake > 0) fx.addShake(sfxStyle.shake);
-  if (sk.type === "buff") auraStyle = { fx: sfxStyle, color: sk.color };
+  if (sk.type === "dash") { // 돌진 방향은 누른 방향(없으면 정면)
+    const dir = moveInput();
+    if (dir.lengthSq() === 0) dir.set(Math.sin(player.facing), 0, Math.cos(player.facing));
+    player.facing = Math.atan2(dir.x, dir.z);
+    if (sk.invuln) player.skillInvT = sk.invuln + m.def.windup;
+  }
+  beginSwing(m, "skill", 1, sk.color, { sk });
+  comboPrev = -1;
+}
+
+/** 스킬 모션의 타격 시각: 판정·이펙트·버프가 여기서 터진다. 여러 번 맞는 스킬은 몫(mul)만큼 나눠 입힌다. */
+function skillHit(s: Swing, idx: number) {
+  const sk = s.sk!, d = s.m.def, share = d.hits[idx].mul, first = idx === 0;
+  const opts: StrikeOpts = { critAdd: sk.critAdd, skill: true, shake: (d.shake ?? 0.4) * (first ? 1 : 0.6) };
+  const style = specFx(sk.id);
+  const fwd = s.dir;
+  if (first) {
+    for (let i = 0; i < style.rings; i++) fx.ring(player.pos, (sk.range ?? 1.2) * 0.5 * style.ringScale * (1 + i * 0.5), sk.color, 2 + i, 0.4 + i * 0.15);
+    if (style.burst > 0) fx.burst(player.pos.clone().setY(player.pos.y + 1), sk.color, style.burst, 7);
+    if (style.shake > 0) fx.addShake(style.shake);
+    if (sk.type === "buff") auraStyle = { fx: style, color: sk.color };
+  }
+  let n = 0;
   switch (sk.type) {
-    case "arc":
-      sfx.heavySwing();
-      fx.slash(player.pos, player.facing, sk.range!, sk.arcDeg!, { color: sk.color, thick: 0.7, life: 0.28 }, true);
-      fx.burst(player.pos.clone().addScaledVector(fwd, sk.range! * 0.5).setY(player.pos.y + 1), sk.color, 18, 6);
-      strike(sk.range!, sk.arcDeg!, sk.mul!, sk.poise!, HC.hitstop, true, opts);
-      break;
-    case "ring":
-      sfx.heavySwing();
-      fx.ring(player.pos, sk.range! * 0.5, sk.color, 2, 0.4);
-      fx.burst(player.pos.clone().setY(player.pos.y + (0.5)), sk.color, 44, 8);
-      fx.addShake(0.5);
-      strike(sk.range!, 360, sk.mul!, sk.poise!, HC.hitstop, true, opts);
-      break;
-    case "dash": {
-      sfx.dodge();
-      const dir = moveInput();
-      if (dir.lengthSq() === 0) dir.copy(fwd);
-      dir.normalize();
-      player.facing = Math.atan2(dir.x, dir.z);
-      player.dash = { dir, t: sk.time!, speed: sk.dist! / sk.time!, skill: sk };
-      if (sk.invuln) player.skillInvT = sk.invuln;
+    case "arc": {
+      if (first) {
+        sfx.heavySwing();
+        fx.slash(player.pos, player.facing, sk.range!, sk.arcDeg!, { color: sk.color, thick: d.beam ? 0.18 : 0.7, life: 0.28 }, true);
+        fx.burst(player.pos.clone().addScaledVector(fwd, sk.range! * 0.5).setY(player.pos.y + 1), sk.color, 18, 6);
+        if (d.beam) { // 원거리: 무기 끝에서 끝까지 쏘아 보낸다
+          playerMesh.updateMatrixWorld(true);
+          weaponSpan(sword, classMotion(player.cls).span, _tb, _tt);
+          fx.beam(_tt.clone(), player.pos.clone().addScaledVector(fwd, sk.range!).setY(player.pos.y + 1.0), sk.color, 0.14, 0.26);
+        }
+      }
+      n = strike(sk.range!, sk.arcDeg!, sk.mul! * share, sk.poise! * share, HC.hitstop, true, opts);
       break;
     }
+    case "ring":
+      if (first) { sfx.heavySwing(); fx.ring(player.pos, sk.range! * 0.5, sk.color, 2, 0.4); fx.burst(player.pos.clone().setY(player.pos.y + 0.5), sk.color, 44, 8); }
+      else fx.ring(player.pos, sk.range! * 0.4, sk.color, 2.4, 0.3);
+      n = strike(sk.range!, 360, sk.mul! * share, (sk.poise ?? 30) * share, HC.hitstop * (d.hits.length > 1 ? 0.6 : 1), true, opts);
+      break;
     case "buff":
       sfx.ignite();
       if (sk.heal) {
@@ -194,6 +397,7 @@ export function castSkill(slot: number) {
       fx.burst(player.pos.clone().setY(player.pos.y + (1)), sk.color, 26, 5);
       break;
   }
+  impactFx(s, n > 0 || sk.type === "buff", sk.range ?? 2);
 }
 
 export function hitEnemy(e: Enemy, amount: number, crit: boolean, heavy: boolean, broke: boolean) {
@@ -302,6 +506,7 @@ export function drinkPotion() {
 }
 
 export function updatePlayer(dt: number) {
+  if (previewFrozen) return;
   if (player.potionCd > 0) player.potionCd = Math.max(0, player.potionCd - dt);
   player.pos.y = heightAt(player.pos.x, player.pos.z);
   if (dt > 0) {
@@ -328,18 +533,28 @@ export function updatePlayer(dt: number) {
   // 스킬 돌진: 입력을 무시하고 짧게 쇄도, 끝나면 타격 판정
   if (player.dash) {
     const d = player.dash;
-    const step = Math.min(dt, d.t);
+    let step = Math.min(dt, d.t);
+    if (d.skill.mul) { // 베는 돌진은 적 바로 앞에서 멈춰 그 자리에서 벤다(지나쳐 버리지 않게)
+      const nx = player.pos.x + d.dir.x * d.speed * step, nz = player.pos.z + d.dir.z * d.speed * step;
+      if (enemies.some((e) => e.state !== "dead" && Math.hypot(e.pos.x - nx, e.pos.z - nz) < PLAYER_RADIUS + e.def.size * 0.55 + 0.8)) { d.t = 0; step = 0; }
+    }
     player.pos.addScaledVector(d.dir, d.speed * step);
     resolveCircle(player.pos, PLAYER_RADIUS, world.obstacles);
     d.t -= dt;
-    playerMesh.position.copy(player.pos);
-    playerMesh.rotation.y = player.facing;
     if (step > 0) fx.burst(player.pos.clone().setY(player.pos.y + (0.4)), d.skill.color, 2, 2);
     if (d.t <= 0) {
       player.dash = null;
       const sk = d.skill;
-      if (sk.mul) strike(sk.range!, sk.arcDeg!, sk.mul, sk.poise ?? 30, HC.hitstop, true, { critAdd: sk.critAdd, skill: true });
+      if (sk.mul) {
+        const md = swing?.m.def;
+        fx.slash(player.pos, player.facing, sk.range!, sk.arcDeg!, { color: sk.color, thick: 0.5, life: 0.22 }, true);
+        const n = strike(sk.range!, sk.arcDeg!, sk.mul, sk.poise ?? 30, HC.hitstop, true, { critAdd: sk.critAdd, skill: true, shake: md?.shake });
+        fx.kick({ fov: (md?.fov ?? 0) * (n > 0 ? 1 : 0.5), push: (md?.push ?? 0) * (n > 0 ? 1 : 0.5), roll: md?.roll });
+      }
     }
+    tickSwing(dt);
+    updatePose(dt);
+    poseNow();
     return;
   }
 
@@ -365,10 +580,11 @@ export function updatePlayer(dt: number) {
   if (moving) {
     dir.normalize();
     let speed = prog.base.moveSpeed * player.moveMul * moveSpeedMul(regionAt(player.pos.x, player.pos.z));
-    if (player.attackT > 0) speed *= 0.35;
+    // 공격 중엔 느리게(타격 전엔 거의 제자리, 타격 뒤 여운에서 조금 풀림)
+    if (swing) speed *= swing.t < (swing.m.hitAt[swing.m.hitAt.length - 1] ?? 0) ? 0.18 : 0.5;
     if (player.charging) speed *= HC.moveSlow;
     player.pos.addScaledVector(dir, speed * dt);
-    if (!cam.target) {
+    if (!cam.target && !swing) {
       const target = Math.atan2(dir.x, dir.z);
       let diff = target - player.facing;
       diff = Math.atan2(Math.sin(diff), Math.cos(diff));
@@ -379,31 +595,13 @@ export function updatePlayer(dt: number) {
   resolveCircle(player.pos, PLAYER_RADIUS, world.obstacles);
   { const c = clampWalkable(player.pos.x, player.pos.z); player.pos.x = c.x; player.pos.z = c.z; }
 
-  // 검 애니메이션
-  if (player.charging) {
-    const k = player.chargeT / HC.maxCharge;
-    sword.rotation.set(-0.9 * k, 1.6, 0);
-    playerMesh.rotation.z = Math.sin(performance.now() / 30) * 0.02 * k;
-  } else if (player.attackT > 0) {
-    player.attackT -= dt;
-    const total = player.attackKind === "heavy" ? HC.time : AC.time;
-    const k = 1 - Math.max(0, player.attackT) / total;
-    sword.rotation.set(player.attackKind === "heavy" ? -0.9 + k * 1.4 : 0, (player.attackKind === "heavy" ? 1.8 : 1.4) - k * (player.attackKind === "heavy" ? 3.6 : 2.8), 0);
-    playerMesh.rotation.z = 0;
-  } else {
-    sword.rotation.x = THREE.MathUtils.lerp(sword.rotation.x, 0, dt * 10);
-    sword.rotation.y = THREE.MathUtils.lerp(sword.rotation.y, 0.3, dt * 10);
-    playerMesh.rotation.z = 0;
-  }
-  playerMesh.position.copy(player.pos);
-  playerMesh.position.y = player.pos.y + (moving ? Math.abs(Math.sin(performance.now() / 110)) * 0.06 : 0);
-  playerMesh.rotation.y = player.facing;
-  // 걷기 연출: 다리·팔을 엇갈려 흔든다(멈추면 천천히 제자리로)
-  const sw = moving ? Math.sin(performance.now() / 120) * 0.75 : 0, k2 = Math.min(1, dt * 14);
-  playerLimbs.legL.rotation.x += (sw - playerLimbs.legL.rotation.x) * k2;
-  playerLimbs.legR.rotation.x += (-sw - playerLimbs.legR.rotation.x) * k2;
-  playerLimbs.armL.rotation.x += (-sw * 0.8 - playerLimbs.armL.rotation.x) * k2;
-  playerLimbs.armR.rotation.x += (sw * 0.3 - playerLimbs.armR.rotation.x) * k2;
+  // 공격 모션 진행(타격·돌진·궤적) → 포즈 결정 → 몸에 입히기. 걷기 흔들림은 모션이 없을 때 겹쳐진다.
+  tickSwing(dt);
+  flushBuffer(dt);
+  walkSw += ((moving ? Math.sin(performance.now() / 120) * 0.75 : 0) - walkSw) * Math.min(1, dt * 14);
+  if (!swing && !player.charging) walkW += (1 - walkW) * Math.min(1, dt * 10);
+  updatePose(dt);
+  poseNow(moving && !swing ? Math.abs(Math.sin(performance.now() / 110)) * 0.06 : 0);
   tickPlayerMesh(performance.now() / 1000, moving ? 1 : 0);
 }
 
@@ -418,6 +616,7 @@ export function hurtPlayer(rawAmount: number) {
   fx.burst(player.pos.clone().setY(player.pos.y + (1)), "#e2553c", 6, 3);
   sfx.hurt();
   if (player.hp <= 0) {
+    endSwing(false);
     player.dead = true;
     cam.target = null;
     const r = onDeath(player.embers, player.pos);

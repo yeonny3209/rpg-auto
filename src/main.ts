@@ -27,7 +27,8 @@ import { updateVillageLamps } from "./game/village";
 import { updateRift, startRift, startWeekly, abandonRift, riftState, record as riftRecord } from "./game/rift";
 import { renderQuestLog } from "./game/questflow";
 import { dialogPrimary, openDialog, closeDialog } from "./game/dialog";
-import { killEnemy, hitEnemy } from "./game/player";
+import { killEnemy, hitEnemy, previewMotion, swingInfo, freezePreview } from "./game/player";
+import { compileMotion, MOTION_DEFS } from "./logic/attackMotion";
 import { createEnemy, bossOf } from "./game/enemies";
 import { heightAt } from "./logic/terrain";
 import { makeEnemyMesh, makeNpcMesh } from "./game/actors";
@@ -35,9 +36,14 @@ import npcJson from "../data/npcs.json";
 import enemyJson from "../data/enemies.json";
 
 const clock = new THREE.Clock();
+// 검증용 수동 진행: held가 켜지면 자동 진행을 멈추고 __game.step(dt)로만 한 프레임씩 나아간다(같은 코드 경로)
+let held = false, heldT = 0;
 function frame() {
-  const realDt = Math.min(clock.getDelta(), 0.05);
-  const t = clock.elapsedTime;
+  if (held) { requestAnimationFrame(frame); return; }
+  tick(Math.min(clock.getDelta(), 0.05), clock.elapsedTime);
+  requestAnimationFrame(frame);
+}
+function tick(realDt: number, t: number) {
   // 히트스톱: 잠깐 게임 시간을 멈춘다 (카메라·이펙트는 계속)
   let dt = realDt;
   const paused = document.querySelector("#charPanel.open, #invPanel.open, #classSelect.open, #dialog.open") !== null;
@@ -45,6 +51,9 @@ function frame() {
   else if (fx.hitstop > 0) {
     fx.hitstop -= realDt;
     dt = realDt * 0.05;
+  } else if (fx.slowT > 0) { // 마무리 일격 뒤 잠깐 느려지는 여운
+    fx.slowT -= realDt;
+    dt = realDt * fx.slowScale;
   }
   updatePlayer(dt);
   updateEnemies(dt);
@@ -67,7 +76,6 @@ function frame() {
   updateHud();
   updateDarkness(realDt);
   drawMinimap();
-  requestAnimationFrame(frame);
 }
 renderQuestLog();
 // 첫 프레임 카메라 위치
@@ -94,6 +102,10 @@ if (loaded) toast(`이어하기 — Lv ${player.lv.level}`);
   pools,
   cam,
   attack: tryAttack,
+  hold: (on: boolean) => { held = on; if (!on) clock.getDelta(); },
+  step: (dt: number, n = 1) => { for (let i = 0; i < n; i++) { heldT += dt; tick(dt, 1000 + heldT); } },
+  swing: swingInfo,
+  motion: { freeze: freezePreview, ids: Object.keys(MOTION_DEFS), preview: (id: string, f: number) => previewMotion(compileMotion(id), f), total: (id: string) => compileMotion(id).total },
   boss: bossOf,
   bosses: () => enemies.filter((x) => x.boss),
   tutorial: tutorialState,

@@ -10,7 +10,7 @@
     {
       "id": "attack",
       "event": "attack",
-      "text": "좌클릭 또는 J — 공격",
+      "text": "좌클릭 또는 J — 공격 (이어서 누르면 3타 콤보)",
       "need": 2,
       "touchText": "오른쪽 '공격' 버튼"
     },

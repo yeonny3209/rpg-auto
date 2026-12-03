@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 type V = [number, number, number];
 export interface Limbs { legL: THREE.Group; legR: THREE.Group; armL: THREE.Group; armR: THREE.Group }
-export interface Hero { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial; limbs: Limbs; look: (id: string | null) => void; tick: (t: number, speed: number) => void }
+export interface Hero { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial; limbs: Limbs; /** 추적자가 왼손에 든 단검(왼팔 좌표계). 궤적 이펙트가 쓴다 */ offBlade: THREE.Object3D; look: (id: string | null) => void; tick: (t: number, speed: number) => void }
 
 const mat = (color: string, o: { r?: number; m?: number; e?: string; ei?: number } = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.8, metalness: o.m ?? 0, emissive: o.e ?? "#000000", emissiveIntensity: o.ei ?? 0 });
@@ -185,7 +185,8 @@ export function makeHero(): Hero {
   for (let i = 0; i < 5; i++) { const a = i * 1.3; quiver.add(S(cyl(0.007, 0.007, 0.3, 4), steelDark, [Math.cos(a) * 0.04, 0.42, Math.sin(a) * 0.04]), S(box(0.03, 0.1, 0.012), i % 2 ? accent : red, [Math.cos(a) * 0.04, 0.58, Math.sin(a) * 0.04], [1, 1, 1], [0, a, 0])); }
   quiver.position.set(0.1, 1.33, -0.35); quiver.rotation.z = 0.32; L("tracker", quiver);
   const dag = (len: number) => group(S(box(0.05, 0.03, len), bladeM, [0, 0, len / 2 + 0.1]), S(cone(0.03, 0.1, 4), bladeM, [0, 0, len + 0.15], [1, 0.6, 1], [Math.PI / 2, 0, 0]), S(box(0.12, 0.03, 0.04), accentSoft, [0, 0, 0.1]), S(cyl(0.022, 0.022, 0.14, 6), leather, [0, 0, 0.02], [1, 1, 1], [Math.PI / 2, 0, 0]));
-  const dagL = dag(0.4); dagL.position.set(0, -0.62, 0.05); dagL.rotation.x = 0.5; L("tracker", dagL, armL);
+  const dagL = dag(0.5); dagL.position.set(0, -0.62, 0.05); dagL.rotation.x = 0.5; L("tracker", dagL, armL);
+  const dagR = dag(0.58); L("tracker", dagR, sword); // 오른손 단검: 검 그룹에 달려 공격 모션을 따라 움직인다
   const dagH = dag(0.34); dagH.position.set(-0.28, 0.74, 0.1); dagH.rotation.set(-1.1, 0, 0.15); L("tracker", dagH);
   L("tracker", S(box(0.17, 0.2, 0.13), leatherLight, [-0.28, 0.84, 0.1]));
   for (const x of [-1, 1]) L("tracker", S(cyl(0.09, 0.08, 0.22, 9), leather, [0, -0.53, 0]), x < 0 ? armL : armR);
@@ -229,7 +230,7 @@ export function makeHero(): Hero {
   const look = (id: string | null) => {
     clothDark.color.copy(cloth.color).multiplyScalar(0.65);
     for (const k of Object.keys(looks)) for (const o of looks[k]) o.visible = k === id;
-    for (const o of swordParts) o.visible = id !== "igniter";
+    for (const o of swordParts) o.visible = id !== "igniter" && id !== "tracker";
     const hairOn = id === null || id === "igniter";
     for (const o of hairParts) o.visible = hairOn;
     scarf.visible = id !== "vanguard";
@@ -240,5 +241,5 @@ export function makeHero(): Hero {
   for (const o of keep) o.userData.noMerge = true;
   mergeStatic(root, new Set([cloth, clothDark]));
   look(null);
-  return { root, sword, cloth, limbs: { legL, legR, armL, armR }, look, tick };
+  return { root, sword, cloth, limbs: { legL, legR, armL, armR }, offBlade: dagL, look, tick };
 }
