@@ -7,6 +7,7 @@ import { $, camera, fx, player, scene, toast } from "./core";
 import { heightAt } from "../logic/terrain";
 import { pvpDamage } from "../logic/pvp";
 import { settings, pvpBoard } from "./settings";
+import { RARITIES } from "../logic/items";
 import { recordKill, recordDeath } from "../logic/pvpRecord";
 import { beacons } from "./core";
 import { setLit } from "./beacons";
@@ -20,7 +21,7 @@ import { hurtPlayer } from "./player";
 import { playerInvulnerable, floater } from "./core";
 
 const classColor = (cls: string) => (cls ? classDef(cls as ClassId).color : "#9aa3b2");
-interface Remote { cls: string; pv: boolean; tag: THREE.Sprite; hero: Hero; rest: { p: THREE.Vector3; r: THREE.Euler }; mv: { m: Motion; t: number; tempo: number } | null; trail: Trail | null; tick: Hero["tick"]; limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
+interface Remote { wg?: number; cls: string; pv: boolean; tag: THREE.Sprite; hero: Hero; rest: { p: THREE.Vector3; r: THREE.Euler }; mv: { m: Motion; t: number; tempo: number } | null; trail: Trail | null; tick: Hero["tick"]; limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
 const trailPool: Trail[] = []; // 접속자가 나가면 궤적 리본을 비워 두었다가 다음 사람이 재사용한다
 const _tb = new THREE.Vector3(), _tt = new THREE.Vector3();
 const remotes = new Map<string, Remote>();
@@ -37,6 +38,8 @@ function drawName(c: HTMLCanvasElement, text: string, pv: boolean) {
   g.lineWidth = 6; g.strokeStyle = "#000c"; g.strokeText(label, 128, 32);
   g.fillStyle = pv ? "#ffb9a0" : "#ffe9b8"; g.fillText(label, 128, 32);
 }
+/** 다른 접속자 무기의 희귀도 단계(0~4) 반영 */
+function setGrade(h: Hero, wg: unknown) { const t = Math.max(0, Math.min(RARITIES.length - 1, Math.floor(Number(wg) || 0))); h.grade(t, RARITIES[t].color); }
 function nameSprite(text: string, pv = true): THREE.Sprite {
   const c = document.createElement("canvas"); c.width = 256; c.height = 64;
   drawName(c, text, pv);
@@ -44,11 +47,12 @@ function nameSprite(text: string, pv = true): THREE.Sprite {
   sp.scale.set(2.6, 0.65, 1); sp.position.y = 2.3; sp.renderOrder = 10;
   return sp;
 }
-function makeRemote(p: { name: string; x: number; z: number; ry: number; cls: string; hp?: number; pv?: boolean }): Remote {
+function makeRemote(p: { name: string; x: number; z: number; ry: number; cls: string; hp?: number; pv?: boolean; wg?: number }): Remote {
   const group = new THREE.Group();
   const hero = makeHero();
   hero.cloth.color.set(classColor(p.cls));
   hero.look(p.cls || null);
+  setGrade(hero, p.wg);
   hero.sword.scale.z = p.cls ? classDef(p.cls as ClassId).attack.rangeMul : 1;
   const bar = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.12), new THREE.MeshBasicMaterial({ color: "#d94a3a", depthTest: false, transparent: true }));
   bar.position.set(0, p.cls === "igniter" ? 2.7 : 2.4, 0); bar.renderOrder = 11;
@@ -64,7 +68,7 @@ function applyPlayers(list: any[]) {
     if (p.name === me) continue;
     const r = remotes.get(p.name);
     if (!r) remotes.set(p.name, makeRemote(p));
-    else { r.cls = p.cls || r.cls; r.tx = p.x; r.tz = p.z; r.try = p.ry; r.hp = p.hp ?? 1; const pv = p.pv !== false; if (pv !== r.pv) { r.pv = pv; const m = r.tag.material as THREE.SpriteMaterial; drawName(m.map!.image as HTMLCanvasElement, r.name, pv); m.map!.needsUpdate = true; } }
+    else { r.cls = p.cls || r.cls; r.tx = p.x; r.tz = p.z; r.try = p.ry; r.hp = p.hp ?? 1; if (p.wg !== r.wg) { r.wg = p.wg; setGrade(r.hero, p.wg); } const pv = p.pv !== false; if (pv !== r.pv) { r.pv = pv; const m = r.tag.material as THREE.SpriteMaterial; drawName(m.map!.image as HTMLCanvasElement, r.name, pv); m.map!.needsUpdate = true; } }
   }
 }
 function drop(name: string) {
@@ -164,7 +168,7 @@ function sendPos() {
   const moved = Math.abs(x - lastSent.x) > 0.02 || Math.abs(z - lastSent.z) > 0.02 || Math.abs(ry - lastSent.ry) > 0.05;
   if (!moved && t - lastSent.t < 1000) return; // 가만히 있어도 1초에 한 번은 알린다
   lastSent = { x, z, ry, t };
-  ws.send(JSON.stringify({ t: "pos", x: +x.toFixed(2), z: +z.toFixed(2), ry: +ry.toFixed(2), cls: player.cls, lv: player.lv.level, hp: +(player.hp / Math.max(1, player.maxHp)).toFixed(2), pv: settings.pvp ? 1 : 0 }));
+  ws.send(JSON.stringify({ t: "pos", x: +x.toFixed(2), z: +z.toFixed(2), ry: +ry.toFixed(2), cls: player.cls, lv: player.lv.level, hp: +(player.hp / Math.max(1, player.maxHp)).toFixed(2), pv: settings.pvp ? 1 : 0, wg: Math.max(0, RARITIES.findIndex((r) => r.id === (player.equipment.weapon?.rarity ?? "common"))) }));
 }
 addEventListener("ember-auth", (e) => {
   const d = (e as CustomEvent).detail as { online: boolean; token: string | null; base: string };

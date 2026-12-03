@@ -14,7 +14,7 @@ import { scaledList } from "../logic/skillLevel";
 import { usePotion, rollMatDrops, bagAdd, MATS } from "../logic/bag";
 import { computeDamage, rollRange } from "../logic/combat";
 import { gainExp } from "../logic/progression";
-import { rollDrop, generateItem, type RarityId } from "../logic/items";
+import { RARITIES, rarityOf, rollDrop, generateItem, type RarityId } from "../logic/items";
 import { spend, regen } from "../logic/stamina";
 import { activeSkills } from "../logic/specs";
 import { castBlock, spendCast, gainEmber, tickSkills, tickBuff, applyBuff, EMBER, type SkillDef } from "../logic/skills";
@@ -30,6 +30,7 @@ import { reportBounty, reportQuest } from "./questflow";
 import { tutorialEvent } from "./tutorial";
 import { bossCfg, type BossId } from "../logic/boss";
 import { applyPose, weaponSpan, type RigOpts } from "./attackRig";
+import { tintTrail } from "../logic/trailColor";
 import {
   BLEND_IN, BUFFER_WINDOW, IDLE_POSE, canCancel, chargePose, classMotion, comboMotion, easeFn, emptyPose, heavyMotion, lerpPose, lungeFrac, motionForSkill, nextComboStep, samplePose,
   type Motion, type Pose,
@@ -220,8 +221,9 @@ function sampleTrail(s: Swing, t0: number) {
   const a = d.windup + d.strike * tr[0], b = d.windup + d.strike * tr[1] + 0.05;
   if (s.t < a || t0 > b) return;
   const cmot = classMotion(player.cls);
-  trailMain.color.set(s.color); trailMain.life = player.cls === "tracker" ? 0.16 : 0.24;
-  trailOff.color.set(s.color); trailOff.life = trailMain.life;
+  const wt = Math.max(0, RARITIES.findIndex((r) => r.id === (player.equipment.weapon?.rarity ?? "common"))), wc = tintTrail(s.color, rarityOf(player.equipment.weapon?.rarity ?? "common").color, wt);
+  trailMain.color.set(wc); trailMain.life = player.cls === "tracker" ? 0.16 : 0.24;
+  trailOff.color.set(wc); trailOff.life = trailMain.life;
   const n = 6, from = Math.max(t0, a), to = Math.min(s.t, b);
   for (let j = 1; j <= n; j++) {
     swingPoseAt(s, from + ((to - from) * j) / n, tmpPose);
