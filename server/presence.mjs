@@ -24,7 +24,8 @@ export function attachPresence(httpServer, opts = {}) {
   const kills = new Map(); // 적 인덱스 → 처치 횟수(늦게 들어온 사람의 리스폰 시드 맞춤)
   const isIdx = (i) => Number.isInteger(i) && i >= 0 && i < 1000;
   if (opts.worldFile && fs.existsSync(opts.worldFile)) { try { for (const id of JSON.parse(fs.readFileSync(opts.worldFile, "utf8")).lit ?? []) lit.add(String(id)); } catch { /* 깨졌으면 비움 */ } }
-  const saveWorld = () => { if (opts.worldFile) fs.writeFile(opts.worldFile, JSON.stringify({ lit: [...lit] }), () => {}); };
+  if (Array.isArray(opts.initialLit)) for (const id of opts.initialLit) lit.add(String(id));
+  const saveWorld = () => { if (opts.saveWorld) Promise.resolve().then(() => opts.saveWorld(JSON.stringify({ lit: [...lit] }))).catch((e) => console.error("월드 저장 실패:", e?.message ?? e)); else if (opts.worldFile) fs.writeFile(opts.worldFile, JSON.stringify({ lit: [...lit] }), () => {}); };
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048 });
   /** @type {Map<string, {ws: any, p: any, lastChat: number}>} */
   const players = new Map();

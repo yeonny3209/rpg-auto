@@ -25,13 +25,18 @@ export function createApp(opts = {}) {
   const dataFile = opts.dataFile ?? null;
   /** @type {{accounts: Record<string, any>, sessions: Record<string, {name: string, exp: number}>}} */
   let db = { accounts: {}, sessions: {} };
-  if (dataFile && fs.existsSync(dataFile)) { try { db = JSON.parse(fs.readFileSync(dataFile, "utf8")); } catch { /* 깨진 파일이면 새로 시작 */ } }
+  if (opts.initial && typeof opts.initial === "object") db = { accounts: opts.initial.accounts ?? {}, sessions: opts.initial.sessions ?? {} };
+  else if (dataFile && fs.existsSync(dataFile)) { try { db = JSON.parse(fs.readFileSync(dataFile, "utf8")); } catch { /* 깨진 파일이면 새로 시작 */ } }
   let writing = false, dirty = false;
   function persist() {
-    if (!dataFile) return;
+    if (!dataFile && !opts.save) return;
     dirty = true;
     if (writing) return;
     writing = true; dirty = false;
+    if (opts.save) { // 외부 저장소(store.mjs): 쓰는 중에 바뀌면 끝나고 한 번 더
+      Promise.resolve().then(() => opts.save(JSON.stringify(db))).catch((e) => console.error("저장 실패:", e?.message ?? e)).finally(() => { writing = false; if (dirty) persist(); });
+      return;
+    }
     const tmp = dataFile + ".tmp";
     fs.writeFile(tmp, JSON.stringify(db), (e) => {
       if (!e) fs.renameSync(tmp, dataFile);

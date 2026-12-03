@@ -25,6 +25,14 @@ npm run server        # http://localhost:8080
 
 **영구 볼륨이 필수다.** 임시 디스크만 쓰는 호스팅(예: Render 무료 플랜)은 재배포/재시작 때 `accounts.json`이 사라져 계정·세이브가 날아간다.
 
+## Render(무료) + Upstash — 카드 없이 공개 서버 (직접 해야 하는 부분)
+> 코드는 로컬에서 가짜 Upstash 서버로 검증했다(재시작 뒤에도 계정 유지, `tests/store.test.ts`). **실제 Render·Upstash 배포는 한 번도 실행해 보지 않았고, 두 서비스의 무료 한도·카드 필요 여부는 확인하지 못했다.** 가입 화면에서 직접 확인할 것.
+- 저장소 선택(`server/store.mjs`): 환경변수 `UPSTASH_REDIS_REST_URL`과 `UPSTASH_REDIS_REST_TOKEN`이 **둘 다** 있으면 Upstash Redis(REST)에, 없으면 `DATA_DIR` 파일에 저장. 키는 `emberlands:accounts`, `emberlands:world`.
+1. Upstash 가입 → Redis 데이터베이스 생성(지역은 가까운 곳) → 상세 화면의 **REST** 항목에서 `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` 복사.
+2. Render 가입 → New → Web Service(또는 Blueprint) → GitHub의 `yeonny3209/rpg-auto` 연결, 브랜치 `auto-dev`(또는 합쳐 둔 브랜치), Runtime **Docker**, 플랜 **Free**. Blueprint를 쓰면 저장소의 `render.yaml`을 읽는다.
+3. Environment에 위 두 값을 넣고 배포. 나온 `https://….onrender.com` 주소가 게임 + 서버다.
+4. 한계: 무료 서버는 한동안 접속이 없으면 잠들고 다음 접속자가 첫 로딩에 오래 기다린다. 잠들면 실시간 연결이 끊기고 서버 메모리의 처치 횟수는 초기화된다(계정·세이브·봉화는 Upstash에 남음).
+
 GitHub Pages 주소에서 쓰고 싶다면 `https://yeonny3209.github.io/rpg-auto/?server=https://앱이름.fly.dev` 로 한 번 열면 서버 주소를 기억한다(https/localhost 주소만 허용).
 
 ## 보안 메모
