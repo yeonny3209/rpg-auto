@@ -131,7 +131,7 @@ function connect() {
       if (playerInvulnerable()) floater(player.pos.clone().setY(player.pos.y + 2), "회피!", "exp");
       else hurtPlayer(pvpDamage(Number(m.amount), player.def, player.maxHp), { pvpBy: m.from });
     }
-    else if (m.t === "pvpkill") { if (typeof m.killer === "string" && typeof m.victim === "string") toast(m.killer === coop.me ? `${m.victim}을(를) 쓰러뜨렸다!` : `${m.killer}이(가) ${m.victim}을(를) 쓰러뜨렸다`); }
+    else if (m.t === "pvpkill") { if (typeof m.killer === "string" && typeof m.victim === "string") { const msg = m.killer === coop.me ? `${m.victim}을(를) 쓰러뜨렸다!` : `${m.killer}이(가) ${m.victim}을(를) 쓰러뜨렸다`; toast(msg); addChat("", msg); } }
     else if (m.t === "pool") spawnRemotePool(m.enemy, m.x, m.z, m.r, m.delay, m.mul);
     else if (m.t === "mv") { const r = remotes.get(m.name); if (r && typeof m.id === "string") { try { r.mv = { m: compileMotion(m.id), t: 0, tempo: Number(m.tempo) || 1 }; } catch { /* 모르는 모션이면 무시 */ } } }
     else if (m.t === "leave") drop(m.name);
