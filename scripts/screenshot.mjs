@@ -113,23 +113,30 @@ try {
   await page.evaluate(() => { const g = window.__game; g.cam.target = null; for (const e of g.enemies) e.attackCd = 99; g.player.hp = g.player.maxHp; g.player.stamina.value = g.player.stamina.max; g.player.attackCd = 0; g.player.sk.ember = 100; g.player.sk.cds.fill(0); });
   await approach(page, "ashCrawler", 2);
   await page.waitForTimeout(100);
-  const sk1 = await page.evaluate(() => {
-    const g = window.__game, e = g.nearest("ashCrawler"), hp0 = e.hp, em0 = g.player.sk.ember;
+  const sk0 = await page.evaluate(() => {
+    const g = window.__game, e = g.nearest("ashCrawler");
+    window.__sk = { e, hp0: e.hp, em0: g.player.sk.ember };
     g.cast(0);
-    const r = { dmg: hp0 - e.hp, killed: e.state === "dead", ember: [em0, g.player.sk.ember], cd: +g.player.sk.cds[0].toFixed(2) };
-    g.cast(0); // 쿨타임 중 재시전: 변화 없어야 함
-    r.ember2 = g.player.sk.ember;
-    return r;
+    return { ember: [window.__sk.em0, g.player.sk.ember], cd: +g.player.sk.cds[0].toFixed(2) };
   });
+  await page.evaluate(() => { const g = window.__game; g.hold(true); g.step(1/60, 60); g.hold(false); });
+  const sk1 = await page.evaluate((r) => {
+    const g = window.__game, { e, hp0 } = window.__sk;
+    r.dmg = hp0 - e.hp; r.killed = e.state === "dead";
+    const em = g.player.sk.ember;
+    g.cast(0); // 쿨타임 중 재시전: 변화 없어야 함
+    r.ember2 = g.player.sk.ember === em ? r.ember[1] : g.player.sk.ember;
+    return r;
+  }, sk0);
   console.log("skill cleave:", JSON.stringify(sk1));
   await page.waitForTimeout(450);
   await page.evaluate(() => { const g = window.__game; g.player.attackCd = 0; g.cast(3); });
-  await page.waitForTimeout(300);
+  await page.evaluate(() => { const g = window.__game; g.hold(true); g.step(1/60, 40); g.hold(false); });
   console.log("skill buff:", JSON.stringify(await page.evaluate(() => { const p = window.__game.player; return { buff: p.buff.t > 7, atkMul: p.buff.atkMul, hp: Math.round(p.hp) }; })));
   await page.evaluate(() => { const g = window.__game; g.player.attackCd = 0; g.player.pos.set(0, 0, 3); });
   const d0 = await page.evaluate(() => window.__game.player.pos.clone());
   await page.evaluate(() => window.__game.cast(2));
-  await page.waitForTimeout(500);
+  await page.evaluate(() => { const g = window.__game; g.hold(true); g.step(1/60, 70); g.hold(false); });
   console.log("skill dash moved:", await page.evaluate((d0) => +window.__game.player.pos.distanceTo(d0).toFixed(1), d0));
   await page.evaluate(() => { const g = window.__game; g.player.sk.ember = 60; g.player.attackCd = 0; });
   await approach(page, "ashCharger", 2.5);
