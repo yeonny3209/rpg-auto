@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 type V = [number, number, number];
 export interface Limbs { legL: THREE.Group; legR: THREE.Group; armL: THREE.Group; armR: THREE.Group }
-export interface Hero { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial; limbs: Limbs; /** 추적자가 왼손에 든 단검(왼팔 좌표계). 궤적 이펙트가 쓴다 */ offBlade: THREE.Object3D; look: (id: string | null) => void; tick: (t: number, speed: number) => void }
+export interface Hero { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial; limbs: Limbs; /** 추적자가 왼손에 든 단검(왼팔 좌표계). 궤적 이펙트가 쓴다 */ offBlade: THREE.Object3D; look: (id: string | null) => void; /** 장착 무기 희귀도(0 일반~4 전설)에 따라 칼날이 빛난다 */ grade: (tier: number, color: string) => void; tick: (t: number, speed: number) => void }
 
 const mat = (color: string, o: { r?: number; m?: number; e?: string; ei?: number } = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.8, metalness: o.m ?? 0, emissive: o.e ?? "#000000", emissiveIntensity: o.ei ?? 0 });
@@ -135,7 +135,10 @@ export function makeHero(): Hero {
   ];
   const guardP: THREE.Object3D[] = [S(box(0.34, 0.055, 0.07), accentSoft, [0, 0, 0.18]), S(sph(0.04, 8, 6), accent, [-0.17, 0, 0.18]), S(sph(0.04, 8, 6), accent, [0.17, 0, 0.18]), S(box(0.08, 0.07, 0.05), accent, [0, 0, 0.2])];
   const gripP: THREE.Object3D[] = [S(cyl(0.03, 0.03, 0.2, 8), leather, [0, 0, 0.05], [1, 1, 1], [Math.PI / 2, 0, 0]), ...[0, 0.05, 0.1].map((z) => S(tor(0.032, 0.008, 8), leatherLight, [0, 0, z - 0.0], [1, 1, 1], [0, Math.PI / 2, 0])), S(sph(0.05, 8, 6), accent, [0, 0, -0.07])];
-  const swordParts = [...bladeP, ...guardP, ...gripP];
+  const gradeM = mat("#ffffff", { e: "#ffffff", ei: 0.6 });
+  const gem = S(sph(0.05, 8, 6), gradeM, [0, 0, -0.07]); gem.visible = false; // 자루 끝 보석(고급 이상)
+  const runes = [0.62, 0.9].map((z) => S(box(0.014, 0.056, 0.05), gradeM, [0, 0.004, z])); runes.forEach((o) => (o.visible = false)); // 룬(희귀 이상)
+  const swordParts = [...bladeP, ...guardP, ...gripP, gem, ...runes];
   sword.add(...swordParts);
   sword.position.set(0.45, 1.0, 0.1);
   root.add(sword);
@@ -227,10 +230,20 @@ export function makeHero(): Hero {
     caped.forEach((o, i) => { o.rotation.x = capeBase[i] + sway; });
     tails.forEach((o, i) => { o.rotation.x = tailBase[i] + sway * 1.8 + Math.sin(t * 3 + i) * 0.04; });
   };
+  let curTier = 0, curId: string | null = null;
+  const gradeVisible = (o: THREE.Object3D) => o === gem ? curTier >= 1 : (runes as THREE.Object3D[]).includes(o) ? curTier >= 2 : true;
+  const grade = (tier: number, color: string) => {
+    const t = Math.max(0, Math.min(4, Math.round(tier))); curTier = t;
+    bladeM.emissive.set(t > 0 ? color : "#000000"); bladeM.emissiveIntensity = [0, 0.18, 0.3, 0.5, 0.85][t];
+    for (const o of [gem, ...runes]) o.visible = gradeVisible(o) && curId !== "igniter" && curId !== "tracker";
+    gradeM.color.set(color); gradeM.emissive.set(color);
+    gem.scale.setScalar(0.8 + t * 0.18);
+  };
   const look = (id: string | null) => {
+    curId = id;
     clothDark.color.copy(cloth.color).multiplyScalar(0.65);
     for (const k of Object.keys(looks)) for (const o of looks[k]) o.visible = k === id;
-    for (const o of swordParts) o.visible = id !== "igniter" && id !== "tracker";
+    for (const o of swordParts) o.visible = id !== "igniter" && id !== "tracker" && gradeVisible(o);
     const hairOn = id === null || id === "igniter";
     for (const o of hairParts) o.visible = hairOn;
     scarf.visible = id !== "vanguard";
@@ -241,5 +254,5 @@ export function makeHero(): Hero {
   for (const o of keep) o.userData.noMerge = true;
   mergeStatic(root, new Set([cloth, clothDark]));
   look(null);
-  return { root, sword, cloth, limbs: { legL, legR, armL, armR }, offBlade: dagL, look, tick };
+  return { root, sword, cloth, limbs: { legL, legR, armL, armR }, offBlade: dagL, look, grade, tick };
 }

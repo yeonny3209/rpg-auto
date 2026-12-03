@@ -15,7 +15,7 @@ import { engraveBonus, type Trace } from "../logic/embers";
 import { type LevelState } from "../logic/progression";
 import { derive, emptyAttrs, ATTR_KEYS, type Attrs } from "../logic/stats";
 import { serialize, deserialize } from "../logic/save";
-import { generateItem, equipmentStats, ITEM_CFG, type Item, type Equipment } from "../logic/items";
+import { generateItem, RARITIES, rarityOf, equipmentStats, ITEM_CFG, type Item, type Equipment } from "../logic/items";
 import { makeStamina, isInvulnerable } from "../logic/stamina";
 import { emptyQuests, type QuestState } from "../logic/quests";
 import { makeSkillState, noBuff, type SkillDef } from "../logic/skills";
@@ -48,7 +48,7 @@ export const AC = combatCfg.attack, HC = combatCfg.heavy, DC = combatCfg.dodge, 
 
 
 // ---------- 플레이어 ----------
-export const { root: playerMesh, sword, cloth: playerCloth, limbs: playerLimbs, offBlade: playerOffBlade, look: setPlayerLook, tick: tickPlayerMesh } = makePlayerMesh();
+export const { root: playerMesh, sword, cloth: playerCloth, limbs: playerLimbs, offBlade: playerOffBlade, look: setPlayerLook, grade: setPlayerGrade, tick: tickPlayerMesh } = makePlayerMesh();
 scene.add(playerMesh);
 export const playerLight = new THREE.PointLight("#ffb366", 6, 7, 1.5);
 playerLight.position.y = 1.4;
@@ -117,6 +117,9 @@ export function setClass(id: ClassId | null, fresh: boolean) {
 
 // 레벨·속성 → 능력치 반영
 export function applyDerived(fullHeal: boolean) {
+  const w = player.equipment.weapon;
+  const rid = w?.rarity ?? "common";
+  setPlayerGrade(Math.max(0, RARITIES.findIndex((r) => r.id === rid)), rarityOf(rid).color);
   const gear = addGear(addGear(equipmentStats(player.equipment), classGear(player.cls)), specBonus(validSpec(player.cls, player.spec)));
   const eb = engraveBonus(player.embers.banked);
   gear.atkPct += eb.atkPct;
