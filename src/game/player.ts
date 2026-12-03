@@ -1,6 +1,7 @@
 import { specFx } from "../logic/specFx";
 import { ngLuck } from "../logic/ng";
 import { coop } from "./coop";
+import { PVP, inStrike, pvpDamage } from "../logic/pvp";
 import * as THREE from "three";
 import { heightAt } from "../logic/terrain";
 import prog from "../../data/progression.json";
@@ -319,12 +320,28 @@ export function strike(range: number, arcDeg: number, mul: number, poiseDmg: num
     hitEnemy(e, r.amount, r.crit || staggered, heavy, broke);
     hits++;
   }
+  if (coop.connected) hits += strikePlayers(range, arcDeg, mul, opts, heavy, fwd, buffed);
   if (hits > 0) {
     fx.addHitstop(hitstop);
     fx.addShake(opts.shake ?? (heavy ? 0.7 : 0.35));
     heavy ? sfx.heavyHit() : sfx.hit();
   }
   return hits;
+}
+
+/** PvP: 같은 범위 안의 다른 접속자에게 원피해를 보낸다. 방어·PvP 배율·상한은 맞은 쪽이 적용한다(서버는 중계만). */
+function strikePlayers(range: number, arcDeg: number, mul: number, opts: StrikeOpts, heavy: boolean, fwd: THREE.Vector3, buffed: boolean): number {
+  let n = 0;
+  for (const o of coop.others()) {
+    if (!inStrike(o.x - player.pos.x, o.z - player.pos.z, fwd.x, fwd.z, range, arcDeg)) continue;
+    const r = computeDamage({ atk: player.atk * (buffed ? player.buff.atkMul : 1), def: 0, skillMul: mul * (opts.skill ? player.skillPower : 1), critChance: player.crit + (buffed ? player.buff.crit : 0) + (opts.critAdd ?? 0) });
+    coop.send({ t: "pvp", to: o.name, amount: r.amount, crit: r.crit, heavy });
+    const at = new THREE.Vector3(o.x, player.pos.y + 1.6, o.z);
+    floater(at, String(Math.round(r.amount * PVP.dmgMul)), r.crit ? "crit" : "");
+    fx.burst(at.clone().setY(player.pos.y + 0.9), "#ff7a5a", heavy ? 10 : 5, heavy ? 5 : 3.5);
+    n++;
+  }
+  return n;
 }
 
 // ---------- 스킬 (1~4) ----------
@@ -606,7 +623,7 @@ export function updatePlayer(dt: number) {
   tickPlayerMesh(performance.now() / 1000, moving ? 1 : 0);
 }
 
-export function hurtPlayer(rawAmount: number) {
+export function hurtPlayer(rawAmount: number, opts: { pvpBy?: string } = {}) {
   if (player.dead) return;
   const amount = Math.max(1, Math.round(rawAmount * damageMulAt(env.dark)));
   player.hp = Math.max(0, player.hp - amount);
@@ -620,11 +637,16 @@ export function hurtPlayer(rawAmount: number) {
     endSwing(false);
     player.dead = true;
     cam.target = null;
-    const r = onDeath(player.embers, player.pos);
-    player.embers = r.state;
-    player.trace = r.trace;
-    syncTrace();
-    toast(r.trace ? `쓰러졌다… 잔불 ${r.trace.amount}개가 흩어졌다` : "쓰러졌다… 봉화에서 다시 일어난다");
+    if (opts.pvpBy) { // 사람에게 진 경우: 잔불·아이템은 잃지 않고 봉화에서 다시 일어난다
+      coop.send({ t: "pvpkill", by: opts.pvpBy });
+      toast(`${opts.pvpBy}에게 쓰러졌다… 잃은 건 없어`);
+    } else {
+      const r = onDeath(player.embers, player.pos);
+      player.embers = r.state;
+      player.trace = r.trace;
+      syncTrace();
+      toast(r.trace ? `쓰러졌다… 잔불 ${r.trace.amount}개가 흩어졌다` : "쓰러졌다… 봉화에서 다시 일어난다");
+    }
     playerMesh.rotation.z = Math.PI / 2;
     saveGame();
     setTimeout(() => {
@@ -634,6 +656,6 @@ export function hurtPlayer(rawAmount: number) {
       player.pos.copy(b.pos).add(new THREE.Vector3(0, 0, 3));
       camera.position.copy(player.pos).addScaledVector(camForward(), -cam.dist * 0.74).setY(player.pos.y + cam.height);
       playerMesh.rotation.z = 0;
-    }, 2500);
+    }, opts.pvpBy ? PVP.respawnSec * 1000 : 2500);
   }
 }

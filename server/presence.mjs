@@ -92,6 +92,14 @@ export function attachPresence(httpServer, opts = {}) {
       } else if (m.t === "phit") { // 담당자의 적이 다른 접속자를 때림 → 맞은 사람에게 전달(회피 판정은 맞은 쪽에서)
         const amount = num(m.amount, 5000), target = typeof m.to === "string" ? players.get(m.to) : null;
         if (target && amount !== null && amount > 0 && m.to !== name) send(target.ws, { t: "phit", amount: Math.round(amount), enemy: typeof m.enemy === "string" ? m.enemy.slice(0, 20) : "" });
+      } else if (m.t === "pvp") { // 사람 대 사람 공격: 맞은 사람에게만 전달(방어·배율은 맞은 쪽이 적용). 초당 횟수만 제한
+        const amount = num(m.amount, 5000), target = typeof m.to === "string" ? players.get(m.to) : null;
+        const t = Date.now(), w = (c.pvpWin ??= { t, n: 0 });
+        if (t - w.t >= 1000) { w.t = t; w.n = 0; }
+        if (++w.n > 14) return;
+        if (target && amount !== null && amount > 0 && m.to !== name) send(target.ws, { t: "pvp", from: name, amount: Math.round(amount) });
+      } else if (m.t === "pvpkill") { // 맞은 사람이 쓰러졌다고 알림 → 전원에게(기록용 안내)
+        if (typeof m.by === "string" && m.by !== name && players.has(m.by)) broadcast({ t: "pvpkill", killer: m.by, victim: name });
       } else if (m.t === "pool") { // 보스 바닥 장판: 담당자가 깐 장판을 다른 접속자 화면에도 보여 주고(판정은 각자) 전달
         const x = num(m.x), z = num(m.z), r = num(m.r, 12), delay = num(m.delay, 5), mul = num(m.mul, 5);
         if (x === null || z === null || r === null || r <= 0 || delay === null || delay <= 0 || mul === null || mul <= 0 || typeof m.enemy !== "string" || !/^[A-Za-z0-9_]{1,20}$/.test(m.enemy)) return;

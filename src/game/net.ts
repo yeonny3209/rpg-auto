@@ -5,6 +5,7 @@ import { makeHero, type Hero, type Limbs } from "./heroModel";
 import { classDef, type ClassId } from "../logic/classes";
 import { $, camera, fx, player, scene, toast } from "./core";
 import { heightAt } from "../logic/terrain";
+import { pvpDamage } from "../logic/pvp";
 import { beacons } from "./core";
 import { setLit } from "./beacons";
 import { reportQuest } from "./questflow";
@@ -124,6 +125,12 @@ function connect() {
     else if (m.t === "hit") { const e = enemies[m.i]; if (e && e.owner === me) applyRemoteHit(e, m.amount, !!m.broke, m.by); }
     else if (m.t === "kill") applyKill(m.i, m.by);
     else if (m.t === "phit") { if (playerInvulnerable()) floater(player.pos.clone().setY(player.pos.y + 2), "회피!", "exp"); else hurtPlayer(m.amount); }
+    else if (m.t === "pvp") { // 다른 접속자의 공격: 방어·PvP 배율·상한은 내 쪽에서 적용
+      if (player.dead || typeof m.from !== "string") return;
+      if (playerInvulnerable()) floater(player.pos.clone().setY(player.pos.y + 2), "회피!", "exp");
+      else hurtPlayer(pvpDamage(Number(m.amount), player.def, player.maxHp), { pvpBy: m.from });
+    }
+    else if (m.t === "pvpkill") { if (typeof m.killer === "string" && typeof m.victim === "string") toast(m.killer === coop.me ? `${m.victim}을(를) 쓰러뜨렸다!` : `${m.killer}이(가) ${m.victim}을(를) 쓰러뜨렸다`); }
     else if (m.t === "pool") spawnRemotePool(m.enemy, m.x, m.z, m.r, m.delay, m.mul);
     else if (m.t === "mv") { const r = remotes.get(m.name); if (r && typeof m.id === "string") { try { r.mv = { m: compileMotion(m.id), t: 0, tempo: Number(m.tempo) || 1 }; } catch { /* 모르는 모션이면 무시 */ } } }
     else if (m.t === "leave") drop(m.name);

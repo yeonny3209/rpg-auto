@@ -152,6 +152,16 @@ describe("접속자 공유", () => {
     a.ws.send(JSON.stringify({ t: "mv", id: "ig_l3", tempo: 1 }));
     await b.until((m) => m.t === "mv" && m.id === "ig_l3");
     expect(b.got.filter((m: any) => m.t === "mv").map((m: any) => m.id)).toEqual(["vg_l1", "ig_l3"]);
+    // PvP: 맞은 사람에게만 전달(보낸 사람 이름 포함), 자기 자신·없는 사람은 무시, 쓰러짐은 전원에게 안내
+    const aPvp = a.got.length;
+    a.ws.send(JSON.stringify({ t: "pvp", to: "관전가" }));
+    a.ws.send(JSON.stringify({ t: "pvp", to: "담당가", amount: 50 }));
+    a.ws.send(JSON.stringify({ t: "pvp", to: "없는사람", amount: 50 }));
+    a.ws.send(JSON.stringify({ t: "pvp", to: "담당나", amount: 42.4, crit: true }));
+    expect(await b.until((m) => m.t === "pvp")).toMatchObject({ from: "담당가", amount: 42 });
+    expect(a.got.slice(aPvp).filter((m: any) => m.t === "pvp")).toHaveLength(0);
+    b.ws.send(JSON.stringify({ t: "pvpkill", by: "담당가" }));
+    expect(await a.until((m) => m.t === "pvpkill")).toMatchObject({ killer: "담당가", victim: "담당나" });
     // 처치
     b.ws.send(JSON.stringify({ t: "kill", i: 7, by: ["담당나"] })); // 담당자가 아니므로 무시
     a.ws.send(JSON.stringify({ t: "kill", i: 7, by: ["담당가", "담당나", "없는사람"] }));
