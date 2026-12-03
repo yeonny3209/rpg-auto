@@ -95,6 +95,10 @@ export function attachPresence(httpServer, opts = {}) {
         const x = num(m.x), z = num(m.z), r = num(m.r, 12), delay = num(m.delay, 5), mul = num(m.mul, 5);
         if (x === null || z === null || r === null || r <= 0 || delay === null || delay <= 0 || mul === null || mul <= 0 || typeof m.enemy !== "string" || !/^[A-Za-z0-9_]{1,20}$/.test(m.enemy)) return;
         broadcast({ t: "pool", x, z, r, delay, mul, enemy: m.enemy }, name);
+      } else if (m.t === "mv") { // 공격·스킬 모션 시작: 다른 접속자 화면에서도 같은 동작을 재생한다(판정은 각자)
+        const tempo = num(m.tempo, 4);
+        if (typeof m.id !== "string" || !/^[a-z]{2}_[a-z0-9]{1,12}$/.test(m.id) || tempo === null || tempo < 0.4 || tempo > 3) return;
+        broadcast({ t: "mv", name, id: m.id, tempo }, name);
       } else if (m.t === "beacon") {
         if (typeof m.id !== "string" || !/^[A-Za-z0-9_]{1,32}$/.test(m.id) || lit.has(m.id) || lit.size >= 64) return;
         lit.add(m.id); saveWorld();

@@ -9,12 +9,14 @@ import { beacons } from "./core";
 import { setLit } from "./beacons";
 import { reportQuest } from "./questflow";
 import { coop } from "./coop";
+import { applyPose } from "./attackRig";
+import { compileMotion, classMotion, emptyPose, samplePose, type Motion, type Pose } from "../logic/attackMotion";
 import { enemies, applyRemoteHit, applyKill, setOwner, applyStream, ownedStates, releaseAll, spawnRemotePool } from "./enemies";
 import { hurtPlayer } from "./player";
 import { playerInvulnerable, floater } from "./core";
 
 const classColor = (cls: string) => (cls ? classDef(cls as ClassId).color : "#9aa3b2");
-interface Remote { tick: Hero["tick"]; limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
+interface Remote { cls: string; hero: Hero; rest: { p: THREE.Vector3; r: THREE.Euler }; mv: { m: Motion; t: number; tempo: number } | null; tick: Hero["tick"]; limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
 const remotes = new Map<string, Remote>();
 let ws: WebSocket | null = null, me = "", wantOn = false, retry: number | undefined, posTimer: number | undefined;
 let auth = { token: "", base: "" };
@@ -43,14 +45,14 @@ function makeRemote(p: { name: string; x: number; z: number; ry: number; cls: st
   group.position.set(p.x, heightAt(p.x, p.z), p.z);
   group.rotation.y = p.ry;
   scene.add(group);
-  return { group, tx: p.x, tz: p.z, try: p.ry, name: p.name, hp: p.hp ?? 1, bar, limbs: hero.limbs, walk: 0, tick: hero.tick };
+  return { group, tx: p.x, tz: p.z, try: p.ry, name: p.name, hp: p.hp ?? 1, bar, limbs: hero.limbs, walk: 0, tick: hero.tick, cls: p.cls, hero, rest: { p: hero.sword.position.clone(), r: hero.sword.rotation.clone() }, mv: null };
 }
 function applyPlayers(list: any[]) {
   for (const p of list) {
     if (p.name === me) continue;
     const r = remotes.get(p.name);
     if (!r) remotes.set(p.name, makeRemote(p));
-    else { r.tx = p.x; r.tz = p.z; r.try = p.ry; r.hp = p.hp ?? 1; }
+    else { r.cls = p.cls || r.cls; r.tx = p.x; r.tz = p.z; r.try = p.ry; r.hp = p.hp ?? 1; }
   }
 }
 function drop(name: string) {
@@ -119,6 +121,7 @@ function connect() {
     else if (m.t === "kill") applyKill(m.i, m.by);
     else if (m.t === "phit") { if (playerInvulnerable()) floater(player.pos.clone().setY(player.pos.y + 2), "회피!", "exp"); else hurtPlayer(m.amount); }
     else if (m.t === "pool") spawnRemotePool(m.enemy, m.x, m.z, m.r, m.delay, m.mul);
+    else if (m.t === "mv") { const r = remotes.get(m.name); if (r && typeof m.id === "string") { try { r.mv = { m: compileMotion(m.id), t: 0, tempo: Number(m.tempo) || 1 }; } catch { /* 모르는 모션이면 무시 */ } } }
     else if (m.t === "leave") drop(m.name);
     else if (m.t === "chat") addChat(m.from, m.text);
     else if (m.t === "kicked") { wantOn = false; toast(`접속 종료: ${m.why}`); }
@@ -156,6 +159,23 @@ addEventListener("ember-auth", (e) => {
 coop.send = (m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 coop.others = () => [...remotes.values()].map((r) => ({ name: r.name, x: r.group.position.x, z: r.group.position.z }));
 
+const _rp: Pose = emptyPose();
+/** 다른 접속자의 공격 모션 재생: 시작 신호(mv)를 받으면 같은 키프레임을 몸에 입힌다. 끝나면 서 있는 자세로 되돌린다. */
+function stepRemoteMotion(r: Remote, dt: number) {
+  const s = r.mv, h = r.hero;
+  if (!s) return;
+  s.t += dt * s.tempo;
+  if (s.t >= s.m.total) {
+    r.mv = null;
+    h.root.position.y = 0; h.root.rotation.set(0, 0, 0);
+    h.sword.position.copy(r.rest.p); h.sword.rotation.copy(r.rest.r);
+    for (const a of [r.limbs.armL, r.limbs.armR]) { a.quaternion.identity(); a.scale.set(1, 1, 1); }
+    r.limbs.legL.rotation.set(0, 0, 0); r.limbs.legR.rotation.set(0, 0, 0);
+    return;
+  }
+  samplePose(s.m, s.t, _rp);
+  applyPose({ mesh: h.root, sword: h.sword, limbs: r.limbs }, _rp, { facing: 0, baseY: 0, grip2: classMotion((r.cls || "vanguard") as ClassId).grip2, walkLeg: 0, walkArm: 0, walkSword: 0, walkW: 0, bob: 0 });
+}
 export function updateRemotes(dt: number) {
   const k = Math.min(1, dt * 10);
   for (const r of remotes.values()) {
@@ -171,9 +191,13 @@ export function updateRemotes(dt: number) {
     g.position.y = heightAt(g.position.x, g.position.z);
     let d = r.try - g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
     g.rotation.y += d * k;
+    stepRemoteMotion(r, dt);
     r.bar.scale.x = Math.max(0.02, r.hp); r.bar.position.x = -0.6 * (1 - r.hp);
     r.bar.quaternion.copy(camera.quaternion).premultiply(g.quaternion.clone().invert()); // 막대가 늘 카메라를 보게
   }
 }
 export const onlineCount = () => (ws?.readyState === 1 ? remotes.size + 1 : 0);
 export const remoteInfo = () => [...remotes.values()].map((r) => ({ name: r.name, x: +r.group.position.x.toFixed(1), z: +r.group.position.z.toFixed(1) }));
+
+/** 디버그: 지금 재생 중인 원격 모션 */
+export const remoteMotions = () => [...remotes.values()].filter((r) => r.mv).map((r) => ({ name: r.name, id: r.mv!.m.id, t: +r.mv!.t.toFixed(2) }));

@@ -144,6 +144,14 @@ describe("접속자 공유", () => {
     a.ws.send(JSON.stringify({ t: "pool", x: 9, z: 9, r: 3, delay: 1, mul: 1, enemy: "frozenLord" }));
     await b.until((m) => m.t === "pool" && m.x === 9);
     expect(b.got.filter((m: any) => m.t === "pool").map((m: any) => m.x)).toEqual([3.5, 9]); // 잘못된 두 개는 전달되지 않는다
+    // 공격 모션 신호 전달(보낸 사람 제외, 잘못된 값은 버림)
+    a.ws.send(JSON.stringify({ t: "mv", id: "vg_l1", tempo: 1.1 }));
+    expect(await b.until((m) => m.t === "mv")).toMatchObject({ name: "담당가", id: "vg_l1", tempo: 1.1 });
+    a.ws.send(JSON.stringify({ t: "mv", id: "../x", tempo: 1 }));
+    a.ws.send(JSON.stringify({ t: "mv", id: "tr_l2", tempo: 99 }));
+    a.ws.send(JSON.stringify({ t: "mv", id: "ig_l3", tempo: 1 }));
+    await b.until((m) => m.t === "mv" && m.id === "ig_l3");
+    expect(b.got.filter((m: any) => m.t === "mv").map((m: any) => m.id)).toEqual(["vg_l1", "ig_l3"]);
     // 처치
     b.ws.send(JSON.stringify({ t: "kill", i: 7, by: ["담당나"] })); // 담당자가 아니므로 무시
     a.ws.send(JSON.stringify({ t: "kill", i: 7, by: ["담당가", "담당나", "없는사람"] }));

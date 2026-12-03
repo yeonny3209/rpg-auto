@@ -19,7 +19,7 @@ import "./game/dialog";
 import "./game/account";
 import "./game/settings";
 import "./game/touch";
-import { updateRemotes, remoteInfo, onlineCount } from "./game/net";
+import { updateRemotes, remoteInfo, onlineCount, remoteMotions } from "./game/net";
 import { tutorialState } from "./game/tutorial";
 import { updateNpcs, npcs } from "./game/npcs";
 import { updateVillagers, residentPos } from "./game/villagers";
@@ -127,7 +127,7 @@ if (loaded) toast(`이어하기 — Lv ${player.lv.level}`);
   spawnLoot: (rarity: string, baseId?: string) => spawnLoot(generateItem(Math.random, player.lv.level, { rarity: rarity as any, baseId }), player.pos.clone().add(new THREE.Vector3(1.2, 0, 1.2))),
   spendPoint,
   save: saveGame,
-  renderer, net: { remoteInfo, onlineCount },
+  renderer, net: { remoteInfo, onlineCount, remoteMotions },
   beacons,
   env,
   scene,

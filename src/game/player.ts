@@ -142,6 +142,7 @@ function beginSwing(m: Motion, kind: Swing["kind"], tempo: number, color: string
   trailMain.clear(); trailOff.clear();
   player.attackKind = kind === "light" ? "light" : "heavy";
   player.attackT = m.total / tempo;
+  if (coop.connected) coop.send({ t: "mv", id: m.id, tempo: +tempo.toFixed(2) });
   return swing;
 }
 /** 모션을 끝낸다. flush면 아직 터지지 않은 스킬 효과는 지금 한꺼번에 낸다(회피로 끊어도 스킬이 날아가지 않게). */
