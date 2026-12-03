@@ -23,7 +23,7 @@ npm run preview    # http://localhost:4173
 처음부터 다시 하려면 주소 뒤에 `?fresh`를 붙인다(저장은 브라우저 localStorage에 자동으로 됨). 테스트용: `?class=tracker`(선택 화면 건너뛰기), `?demo`(시작 지점 근처에 적 배치).
 
 ## 온라인 협동 (선택)
-서버는 Node WebSocket 한 개(계정·세이브·접속자 위치·채팅·적 담당·파티 보스전). 로컬에서는:
+서버는 Node WebSocket 한 개(계정·세이브·접속자 위치·채팅·적 담당·파티 보스전·PvP 중계). 접속자끼리는 서로 공격할 수 있고(설정에서 끌 수 있음, 져도 잃는 것 없음), 무료 호스팅용으로 `UPSTASH_REDIS_REST_URL`·`UPSTASH_REDIS_REST_TOKEN`이 있으면 계정·세이브를 Upstash에 저장한다(`render.yaml`, docs/MULTIPLAYER.md). 로컬에서는:
 
 ```bash
 npm run build && npm run server   # http://localhost:8080 에서 게임과 서버를 같이 제공 (PORT, DATA_DIR 환경변수)
