@@ -159,7 +159,7 @@ try {
   await page.waitForTimeout(300);
   await shot(page, "09-loot.png");
   await page.evaluate(() => { const g = window.__game; g.player.pos.x += 1.2; g.player.pos.z += 1.2; });
-  await page.waitForTimeout(800);
+  await page.evaluate(() => { const g = window.__game; g.hold(true); g.step(1 / 60, 90); g.hold(false); });
   await page.evaluate(() => window.__game.toggleInvPanel());
   const invCount = await page.evaluate(() => window.__game.player.inventory.length);
   console.log("inventory after pickup:", invCount);

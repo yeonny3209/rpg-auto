@@ -42,6 +42,7 @@ try {
     await sleep(1600);
   }
   report.seen = seen;
+  await sleep(5000);
   report.endedClean = (await b.evaluate(() => window.__game.net.remoteMotions())).length === 0;
 } finally {
   console.log(JSON.stringify(report), "errors:", errors.length ? errors : "none");

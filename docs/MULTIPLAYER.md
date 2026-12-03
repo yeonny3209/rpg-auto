@@ -52,3 +52,4 @@ GitHub Pages 주소에서 쓰고 싶다면 `https://yeonny3209.github.io/rpg-aut
 - M8-4 파티 보스(보스 mirror·전조·다중 타깃), 실제 클라우드 배포 점검(사용자가 Fly.io 시도하면 막히는 곳 해결)
 
 - 보스 장판(`pool`): 담당 클라가 `{t:"pool",x,z,r,delay,mul,enemy}`를 보내면 서버가 값을 검사해(숫자 범위·enemy 이름 형식) 보낸 사람 빼고 전달. 받은 쪽은 화면에 같이 그리고 터질 때 **자기 캐릭터 기준으로** 맞는 판정을 한다. 검증: `tests/presence.test.ts`, `scripts/boss-coop-check.mjs`.
+- 공격·스킬 모션(`mv`): 내가 모션을 시작하면 `{t:"mv",id,tempo}`를 보내고, 서버는 id 형식(`xx_name`)·tempo(0.4~3)를 검사해 `{t:"mv",name,id,tempo}`로 보낸 사람 빼고 전달. 받은 쪽은 그 사람 몸(`net.ts stepRemoteMotion`)에 같은 키프레임과 궤적 리본을 재생한다(위치는 `pos`가 따로 맞춤, 판정은 각자). 검증: `tests/presence.test.ts`, `scripts/motion-coop-check.mjs`.

@@ -3,20 +3,23 @@
 import * as THREE from "three";
 import { makeHero, type Hero, type Limbs } from "./heroModel";
 import { classDef, type ClassId } from "../logic/classes";
-import { $, camera, player, scene, toast } from "./core";
+import { $, camera, fx, player, scene, toast } from "./core";
 import { heightAt } from "../logic/terrain";
 import { beacons } from "./core";
 import { setLit } from "./beacons";
 import { reportQuest } from "./questflow";
 import { coop } from "./coop";
-import { applyPose } from "./attackRig";
+import { applyPose, weaponSpan } from "./attackRig";
+import type { Trail } from "./fx";
 import { compileMotion, classMotion, emptyPose, samplePose, type Motion, type Pose } from "../logic/attackMotion";
 import { enemies, applyRemoteHit, applyKill, setOwner, applyStream, ownedStates, releaseAll, spawnRemotePool } from "./enemies";
 import { hurtPlayer } from "./player";
 import { playerInvulnerable, floater } from "./core";
 
 const classColor = (cls: string) => (cls ? classDef(cls as ClassId).color : "#9aa3b2");
-interface Remote { cls: string; hero: Hero; rest: { p: THREE.Vector3; r: THREE.Euler }; mv: { m: Motion; t: number; tempo: number } | null; tick: Hero["tick"]; limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
+interface Remote { cls: string; hero: Hero; rest: { p: THREE.Vector3; r: THREE.Euler }; mv: { m: Motion; t: number; tempo: number } | null; trail: Trail | null; tick: Hero["tick"]; limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
+const trailPool: Trail[] = []; // 접속자가 나가면 궤적 리본을 비워 두었다가 다음 사람이 재사용한다
+const _tb = new THREE.Vector3(), _tt = new THREE.Vector3();
 const remotes = new Map<string, Remote>();
 let ws: WebSocket | null = null, me = "", wantOn = false, retry: number | undefined, posTimer: number | undefined;
 let auth = { token: "", base: "" };
@@ -45,7 +48,7 @@ function makeRemote(p: { name: string; x: number; z: number; ry: number; cls: st
   group.position.set(p.x, heightAt(p.x, p.z), p.z);
   group.rotation.y = p.ry;
   scene.add(group);
-  return { group, tx: p.x, tz: p.z, try: p.ry, name: p.name, hp: p.hp ?? 1, bar, limbs: hero.limbs, walk: 0, tick: hero.tick, cls: p.cls, hero, rest: { p: hero.sword.position.clone(), r: hero.sword.rotation.clone() }, mv: null };
+  return { group, tx: p.x, tz: p.z, try: p.ry, name: p.name, hp: p.hp ?? 1, bar, limbs: hero.limbs, walk: 0, tick: hero.tick, cls: p.cls, hero, rest: { p: hero.sword.position.clone(), r: hero.sword.rotation.clone() }, mv: null, trail: null };
 }
 function applyPlayers(list: any[]) {
   for (const p of list) {
@@ -57,6 +60,7 @@ function applyPlayers(list: any[]) {
 }
 function drop(name: string) {
   const r = remotes.get(name); if (!r) return;
+  if (r.trail) { r.trail.clear(); trailPool.push(r.trail); r.trail = null; }
   scene.remove(r.group); r.group.traverse((o: any) => { o.geometry?.dispose?.(); o.material?.map?.dispose?.(); o.material?.dispose?.(); });
   remotes.delete(name);
 }
@@ -166,7 +170,7 @@ function stepRemoteMotion(r: Remote, dt: number) {
   if (!s) return;
   s.t += dt * s.tempo;
   if (s.t >= s.m.total) {
-    r.mv = null;
+    r.mv = null; r.trail?.clear();
     h.root.position.y = 0; h.root.rotation.set(0, 0, 0);
     h.sword.position.copy(r.rest.p); h.sword.rotation.copy(r.rest.r);
     for (const a of [r.limbs.armL, r.limbs.armR]) { a.quaternion.identity(); a.scale.set(1, 1, 1); }
@@ -174,7 +178,16 @@ function stepRemoteMotion(r: Remote, dt: number) {
     return;
   }
   samplePose(s.m, s.t, _rp);
+  const d = s.m.def, tr = d.trail ?? [0, 1.1];
+  const inTrail = tr[1] > tr[0] && s.t >= d.windup + d.strike * tr[0] && s.t <= d.windup + d.strike * tr[1] + 0.05;
   applyPose({ mesh: h.root, sword: h.sword, limbs: r.limbs }, _rp, { facing: 0, baseY: 0, grip2: classMotion((r.cls || "vanguard") as ClassId).grip2, walkLeg: 0, walkArm: 0, walkSword: 0, walkW: 0, bob: 0 });
+  if (inTrail) { // 무기 궤적 리본
+    if (!r.trail) r.trail = trailPool.pop() ?? fx.makeTrail();
+    r.trail.color.set(classColor(r.cls)); r.trail.life = r.cls === "tracker" ? 0.16 : 0.24;
+    r.group.updateMatrixWorld(true);
+    weaponSpan(h.sword, classMotion((r.cls || "vanguard") as ClassId).span, _tb, _tt);
+    r.trail.push(_tb, _tt);
+  }
 }
 export function updateRemotes(dt: number) {
   const k = Math.min(1, dt * 10);

@@ -142,3 +142,10 @@ describe("콤보·취소·돌진", () => {
     expect(IDLE_POSE.sx).toBe(0.45);
   });
 });
+
+describe("협동 동기화", () => {
+  it("모든 모션 id가 서버 mv 검사 형식을 통과한다(안 그러면 다른 접속자 화면에서 모션이 사라진다)", async () => {
+    const { MOTION_DEFS } = await import("../src/logic/attackMotion");
+    for (const id of Object.keys(MOTION_DEFS)) expect(id).toMatch(/^[a-z]{2}_[a-z0-9]{1,12}$/);
+  });
+});
