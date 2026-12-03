@@ -60,7 +60,7 @@ npm run build && node scripts/screenshot.mjs shots   # 헤드리스 브라우저
 ```
 
 ## 검증 스크립트 (`scripts/`, 빌드 후 실행, Playwright 필요)
-`screenshot.mjs`(전체 회귀) · `models-sheet.mjs`(모델 시트: `<출력폴더> <id…>`, `player:<직업>`·`npc:<id>`) · `perf-check.mjs`(장소별 삼각형·draw call) · `village-check.mjs` · `patrol-check.mjs` · `walk-check.mjs` · `chatter-check.mjs` · `specfx-check.mjs` · `slash-check.mjs` · `nova-check.mjs` · `touch-check.mjs` · `acct-touch-check.mjs` · `online-check.mjs`·`boss-coop-check.mjs`(서버 필요, 2클라)
+`screenshot.mjs`(전체 회귀) · `models-sheet.mjs`(모델 시트: `<출력폴더> <id…>`, `player:<직업>`·`npc:<id>`) · `perf-check.mjs`(장소별 삼각형·draw call) · `village-check.mjs` · `patrol-check.mjs` · `walk-check.mjs` · `chatter-check.mjs` · `specfx-check.mjs` · `slash-check.mjs` · `nova-check.mjs` · `touch-check.mjs` · `acct-touch-check.mjs` · `online-check.mjs`·`boss-coop-check.mjs`·`rift-coop-check.mjs`·`handoff-check.mjs`(서버 필요, 2클라)
 
 ## 에셋
 모든 그래픽은 코드로 만든 도형, 효과음은 WebAudio로 절차 생성한다. 외부 에셋 없음.
