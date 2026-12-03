@@ -6,7 +6,8 @@ import { classDef, type ClassId } from "../logic/classes";
 import { $, camera, fx, player, scene, toast } from "./core";
 import { heightAt } from "../logic/terrain";
 import { pvpDamage } from "../logic/pvp";
-import { settings } from "./settings";
+import { settings, pvpBoard } from "./settings";
+import { recordKill, recordDeath } from "../logic/pvpRecord";
 import { beacons } from "./core";
 import { setLit } from "./beacons";
 import { reportQuest } from "./questflow";
@@ -137,7 +138,7 @@ function connect() {
       if (playerInvulnerable()) floater(player.pos.clone().setY(player.pos.y + 2), "회피!", "exp");
       else hurtPlayer(pvpDamage(Number(m.amount), player.def, player.maxHp), { pvpBy: m.from });
     }
-    else if (m.t === "pvpkill") { if (typeof m.killer === "string" && typeof m.victim === "string") { const msg = m.killer === coop.me ? `${m.victim}을(를) 쓰러뜨렸다!` : `${m.killer}이(가) ${m.victim}을(를) 쓰러뜨렸다`; toast(msg); addChat("", msg); } }
+    else if (m.t === "pvpkill") { if (typeof m.killer === "string" && typeof m.victim === "string") { if (m.killer === coop.me) { const k = recordKill(pvpBoard.rec, m.victim); pvpBoard.rec = k.rec; if (k.note) toast(k.note); } else if (m.victim === coop.me) pvpBoard.rec = recordDeath(pvpBoard.rec, m.killer); const msg = m.killer === coop.me ? `${m.victim}을(를) 쓰러뜨렸다!` : `${m.killer}이(가) ${m.victim}을(를) 쓰러뜨렸다`; toast(msg); addChat("", msg); } }
     else if (m.t === "pool") spawnRemotePool(m.enemy, m.x, m.z, m.r, m.delay, m.mul);
     else if (m.t === "mv") { const r = remotes.get(m.name); if (r && typeof m.id === "string") { try { r.mv = { m: compileMotion(m.id), t: 0, tempo: Number(m.tempo) || 1 }; } catch { /* 모르는 모션이면 무시 */ } } }
     else if (m.t === "leave") drop(m.name);

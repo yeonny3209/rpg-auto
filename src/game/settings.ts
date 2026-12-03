@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { camera, renderer, scene } from "./core";
 import { setMasterVolume } from "./sfx";
+import { newPvpRecord, kdText } from "../logic/pvpRecord";
 import { DEFAULT_SETTINGS, SENS_RANGE, parseSettings, renderProfile, type Quality, type Settings } from "../logic/settings";
 
 const KEY = "emberlands.settings";
@@ -28,6 +29,8 @@ const btn = document.createElement("button");
 btn.id = "setBtn"; btn.textContent = "⚙ 설정"; btn.title = "설정 (O)";
 document.body.appendChild(btn);
 
+/** 이번 접속의 PvP 전적(저장 안 함). 설정 창을 열 때 표시 */
+export const pvpBoard = { rec: newPvpRecord() };
 const modal = document.createElement("div");
 modal.id = "setModal";
 modal.innerHTML = `<div class="am-box">
@@ -36,6 +39,7 @@ modal.innerHTML = `<div class="am-box">
   <label class="set-row">카메라 감도 <span id="setSensV"></span><input id="setSens" type="range" min="${SENS_RANGE.min * 100}" max="${SENS_RANGE.max * 100}" step="10"></label>
   <label class="set-row">그래픽 품질<select id="setQual">${(["low", "medium", "high"] as Quality[]).map((q) => `<option value="${q}">${QUALITY_LABEL[q]}</option>`).join("")}</select></label>
   <label class="set-row">PvP (접속자끼리 공격)<input id="setPvp" type="checkbox"></label>
+  <p class="am-sub" id="setRec"></p>
   <p class="am-sub">PvP를 끄면 나도 다른 사람을 못 때리고 맞지도 않아. 끊기면 품질을 낮춰 봐. 설정은 이 기기에만 저장돼.</p>
   <div class="am-row"><button id="setReset">기본값</button><button id="setClose">닫기</button></div>
 </div>`;
@@ -49,6 +53,7 @@ function sync() {
   $m("setSensV").textContent = `${settings.cameraSens.toFixed(1)}배`;
   $m<HTMLSelectElement>("setQual").value = settings.quality;
   $m<HTMLInputElement>("setPvp").checked = settings.pvp;
+  $m("setRec").textContent = `이번 접속 PvP 전적: ${kdText(pvpBoard.rec)}`;
 }
 function commit() { write(JSON.stringify(settings)); applySettings(); sync(); }
 
