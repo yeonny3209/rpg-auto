@@ -166,4 +166,20 @@ describe("지역 6 잠긴 해안", () => {
     const I: any = (await import("../data/bossIntro.json")).default;
     expect(I[E.brineCaptain.name]).toBeDefined();
   });
+  it("해안 장 퀘스트: 엔딩 뒤에 이어지고, 등대지기가 해안 안에 있다", async () => {
+    const { QUESTS, NPCS } = await import("../src/logic/quests");
+    const ids = ["coast1", "coast2", "coast3", "coast4"];
+    expect(ids.map((id) => QUESTS.find((q) => q.id === id)?.requires[0])).toEqual(["main17", "coast1", "coast2", "coast3"]);
+    const rg = regionById("drownedCoast"), k: any = (NPCS as any[]).find((n) => n.id === "keeper");
+    expect(Math.hypot(k.x - rg.x, k.z - rg.z)).toBeLessThan(rg.r);
+    const last = QUESTS.find((q) => q.id === "coast4")!;
+    expect(last.objectives[0].target).toBe("brineCaptain");
+    const exps = ids.map((id) => QUESTS.find((q) => q.id === id)!.rewards.exp);
+    expect([...exps].sort((a, b) => a - b)).toEqual(exps);
+  });
+  it("해안 재료는 제작에 쓰인다", async () => {
+    const R: any[] = (await import("../data/recipes.json")).default as any;
+    const used = new Set(R.flatMap((r) => Object.keys(r.needs)));
+    for (const m of ["saltCrystal", "wreckTimber", "deepPearl"]) expect(used.has(m), m).toBe(true);
+  });
 });

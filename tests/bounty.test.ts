@@ -11,7 +11,7 @@ describe("의뢰 제안", () => {
     expect(makeOffers(6, 4)).not.toEqual(a);
   });
   it("레벨이 높을수록 목표와 보상이 크다", () => {
-    const lo = makeOffers(7, 26), hi = makeOffers(7, 31); // 같은 템플릿 풀(서리 성주 토벌 해금 이상, 재의 군주 토벌 미만)에서 비교
+    const lo = makeOffers(7, 26), hi = makeOffers(7, 29); // 같은 템플릿 풀(서리 성주 토벌 해금 이상, 해안 의뢰 해금 미만)에서 비교
     for (let i = 0; i < lo.length; i++) { expect(hi[i].tpl).toBe(lo[i].tpl); if (!lo[i].tpl.startsWith("boss")) { expect(hi[i].goal).toBeGreaterThan(lo[i].goal); expect(hi[i].gold).toBeGreaterThan(lo[i].gold); } else expect(hi[i].gold).toBeGreaterThanOrEqual(lo[i].gold); }
   });
   it("처치 대상은 실제 적이고 보상은 양수, 비급은 가끔만", () => {
@@ -102,12 +102,12 @@ describe("의뢰 템플릿 전수 점검 + 보스 토벌", () => {
   });
   it("지역마다 돌진형 일반 적 의뢰가 있다(사막·성채·심연)", () => {
     const ids = BOUNTY.templates.map((t) => t.id);
-    for (const id of ["huntRusher", "huntKnight", "huntWarden"]) expect(ids).toContain(id);
+    for (const id of ["huntRusher", "huntKnight", "huntWarden", "huntWraith"]) expect(ids).toContain(id);
   });
   it("보스 토벌 의뢰: 목표는 항상 1이고, 보스가 나오는 레벨 근처부터만 제안된다", async () => {
     const enemies = (await import("../data/enemies.json")).default as Record<string, { ai: string; level?: number; lv?: number }>;
     const bosses = BOUNTY.templates.filter((t) => enemies[t.target]?.ai === "boss");
-    expect(bosses).toHaveLength(5);
+    expect(bosses).toHaveLength(6);
     for (const t of bosses) {
       const bl = (enemies[t.target] as any).level ?? (enemies[t.target] as any).lv ?? 0;
       expect((t as any).minLevel).toBeGreaterThanOrEqual(bl - 1);

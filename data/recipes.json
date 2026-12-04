@@ -315,5 +315,59 @@
         "rarity": "legendary"
       }
     }
+  },
+  {
+    "id": "tideWeapon",
+    "name": "해안 단조 무기 (전설)",
+    "needs": {
+      "saltCrystal": 10,
+      "wreckTimber": 6
+    },
+    "gold": 1800,
+    "gives": {
+      "item": {
+        "kinds": [
+          "weapon"
+        ],
+        "rarity": "legendary"
+      }
+    }
+  },
+  {
+    "id": "tideArmor",
+    "name": "해안 단조 방어구 (전설)",
+    "needs": {
+      "saltCrystal": 8,
+      "wreckTimber": 8
+    },
+    "gold": 1700,
+    "gives": {
+      "item": {
+        "kinds": [
+          "head",
+          "body",
+          "hands",
+          "feet"
+        ],
+        "rarity": "legendary"
+      }
+    }
+  },
+  {
+    "id": "pearlRing",
+    "name": "선장의 진주 반지 (전설)",
+    "needs": {
+      "saltCrystal": 12,
+      "deepPearl": 1
+    },
+    "gold": 2800,
+    "gives": {
+      "item": {
+        "kinds": [
+          "ring"
+        ],
+        "rarity": "legendary"
+      }
+    }
   }
 ]

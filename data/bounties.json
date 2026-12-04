@@ -312,6 +312,43 @@
       "goldPer": 800,
       "expPer": 1700,
       "levelCap": 6
+    },
+    {
+      "id": "huntWraith",
+      "type": "kill",
+      "target": "lanternWraith",
+      "name": "등불 망령 사냥",
+      "text": "등불 망령 {goal}마리 처치",
+      "minLevel": 30,
+      "base": 3,
+      "perLevel": 0.2,
+      "goldPer": 170,
+      "expPer": 220
+    },
+    {
+      "id": "gatherSalt",
+      "type": "collect",
+      "target": "saltCrystal",
+      "name": "소금 결정 납품",
+      "text": "소금 결정 {goal}개 납품",
+      "minLevel": 30,
+      "base": 4,
+      "perLevel": 0.2,
+      "goldPer": 150,
+      "expPer": 200
+    },
+    {
+      "id": "bossBrine",
+      "type": "kill",
+      "target": "brineCaptain",
+      "name": "보스 토벌: 소금 선장",
+      "text": "소금 선장 {goal}번 처치",
+      "minLevel": 36,
+      "base": 1,
+      "perLevel": 0,
+      "goldPer": 1100,
+      "expPer": 2300,
+      "levelCap": 6
     }
   ],
   "goldLevelMul": 0.08,

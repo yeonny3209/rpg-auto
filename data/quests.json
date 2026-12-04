@@ -726,6 +726,138 @@
         "progress": "군주는 모든 패턴이 이전 보스들의 연장이면서 더 빠르고 더 아프다네. 얼음의 성주를 이긴 자네라면 할 수 있어.",
         "done": "…불이 돌아왔네. 정말 끝났군. 고맙네, 불을 지키는 자여."
       }
+    },
+    {
+      "id": "coast1",
+      "chapter": "6장 · 잠긴 해안",
+      "name": "물에 잠긴 땅",
+      "giver": "priest",
+      "turnIn": "keeper",
+      "requires": [
+        "main17"
+      ],
+      "objectives": [
+        {
+          "type": "beacon",
+          "target": "coastGate",
+          "count": 1,
+          "label": "해안 관문 봉화 점화"
+        }
+      ],
+      "rewards": {
+        "exp": 12000,
+        "gold": 4000
+      },
+      "text": {
+        "offer": "심연 서쪽 끝에서 바닷물 냄새가 올라오네. 재가 걷힌 자리에 바다가 들어온 모양이야. 관문에 불을 밝히고, 거기 있는 등대지기를 만나 보게.",
+        "progress": "심연에서 서쪽으로 난 다리를 끝까지 건너면 닻 모양 기둥 관문이 있다네.",
+        "done": "불이 보였네. 등대지기가 아직 살아 있었다니… 그의 이야기를 들어 주게."
+      }
+    },
+    {
+      "id": "coast2",
+      "chapter": "6장 · 잠긴 해안",
+      "name": "난파선 무덤",
+      "giver": "keeper",
+      "turnIn": "keeper",
+      "requires": [
+        "coast1"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "tideCrawler",
+          "count": 8,
+          "label": "조수 게 8마리 처치"
+        },
+        {
+          "type": "kill",
+          "target": "lanternWraith",
+          "count": 4,
+          "label": "등불 망령 4마리 처치"
+        },
+        {
+          "type": "beacon",
+          "target": "wreckGrave",
+          "count": 1,
+          "label": "난파선 무덤 봉화 점화"
+        }
+      ],
+      "rewards": {
+        "exp": 14000,
+        "gold": 4500
+      },
+      "text": {
+        "offer": "저 난파선들 사이를 오가는 푸른 불이 보이시오? 배와 함께 가라앉은 이들의 등불이오. 게와 망령을 정리하고, 난파선 무덤에 불을 밝혀 주시오.",
+        "progress": "게는 집게를 모아 돌진하오. 망령의 푸른 불은 옆으로 빠지면 피할 수 있소.",
+        "done": "무덤에 불이 켜졌구려. 오랜만에 파도 소리가 편하게 들리오."
+      }
+    },
+    {
+      "id": "coast3",
+      "chapter": "6장 · 잠긴 해안",
+      "name": "꺼진 등대",
+      "giver": "keeper",
+      "turnIn": "keeper",
+      "requires": [
+        "coast2"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "wreckBrute",
+          "count": 4,
+          "label": "난파 거한 4마리 처치"
+        },
+        {
+          "type": "beacon",
+          "target": "lighthouseFoot",
+          "count": 1,
+          "label": "등대 아래 봉화 점화"
+        }
+      ],
+      "rewards": {
+        "exp": 16000,
+        "gold": 5000,
+        "item": {
+          "rarity": "epic"
+        }
+      },
+      "text": {
+        "offer": "등대로 가는 길목을 거한들이 막고 있소. 난파선 닻을 휘두르는 놈들이오. 길을 열고 등대 발치의 봉화를 밝혀 주시오. 일지도 거기 있을 거요.",
+        "progress": "거한은 느리지만 한 방이 무겁소. 돌진 전에 멈추는 모습을 잘 보시오.",
+        "done": "일지가 맞았소… 소금 선장이 배째로 등대 앞바다를 막고 있다는 거요."
+      }
+    },
+    {
+      "id": "coast4",
+      "chapter": "6장 · 잠긴 해안",
+      "name": "소금 선장",
+      "giver": "keeper",
+      "turnIn": "keeper",
+      "requires": [
+        "coast3"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "brineCaptain",
+          "count": 1,
+          "label": "소금 선장 처치"
+        }
+      ],
+      "rewards": {
+        "exp": 30000,
+        "gold": 9000,
+        "item": {
+          "rarity": "legendary"
+        }
+      },
+      "text": {
+        "offer": "선장은 한때 이 등대의 불을 보고 항구로 돌아오던 사람이었소. 지금은 소금에 절어 닻을 끌고 다니지. 그를 쓰러뜨려 이 바다를 쉬게 해 주시오.",
+        "progress": "닻 휘두르기와 조류 노바, 바닥 물웅덩이를 조심하시오. 2페이즈에선 훨씬 빨라지오.",
+        "done": "…등대 불이 다시 보이오. 배들이 돌아올 수 있겠구려. 고맙소, 불을 지키는 이여."
+      }
     }
   ]
 }
