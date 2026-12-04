@@ -31,6 +31,19 @@ try {
   }
   t = await page.evaluate(() => window.__game.titles());
   ok(t.treasures === 10 && t.unlocked.includes("shellCollector"), `보물 ${t.treasures}개 → 「조개 줍는 이」 (${t.unlocked})`);
+  // 밀물 처치 집계: 해안에서 밀물 중에만 센다
+  await page.evaluate(() => { window.__tideNow = 200; const g = window.__game; for (const e of g.enemies) e.attackCd = 999; g.player.pos.set(170, 0, -300); });
+  await page.waitForTimeout(1500);
+  const k0 = (await page.evaluate(() => window.__game.titles())).floodKills ?? 0;
+  const n1 = await page.evaluate(() => { const g = window.__game; let n = 0; for (const e of g.enemies) if (!e.rift && e.state !== "dead" && Math.hypot(e.pos.x - 170, e.pos.z + 300) < 60) { g.kill(e); n++; } return n; });
+  await page.waitForTimeout(500);
+  const k1 = (await page.evaluate(() => window.__game.titles())).floodKills ?? 0;
+  ok(n1 > 0 && k1 - k0 === n1, `밀물 중 해안 처치 ${n1}마리 → 집계 +${k1 - k0}`);
+  await page.evaluate(() => { window.__tideNow = 55; });
+  await page.waitForTimeout(1500);
+  const n2 = await page.evaluate(() => { const g = window.__game; let n = 0; for (const e of g.enemies) if (!e.rift && e.state !== "dead" && Math.hypot(e.pos.x - 170, e.pos.z + 300) < 60) { g.kill(e); n++; } return n; });
+  const k2 = (await page.evaluate(() => window.__game.titles())).floodKills ?? 0;
+  ok(k2 === k1, `썰물 중 처치 ${n2}마리는 집계 안 됨 (${k2})`);
   // 캐릭터 창에서 선택
   await page.keyboard.press("KeyC"); await page.waitForTimeout(400);
   await page.click('.ttl[data-t="coveGuest"]'); await page.waitForTimeout(300);

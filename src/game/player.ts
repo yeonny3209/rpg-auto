@@ -8,7 +8,7 @@ import { heightAt } from "../logic/terrain";
 import prog from "../../data/progression.json";
 import combatCfg from "../../data/combat.json";
 import { clampWalkable, moveSpeedMul, regionAt, staminaRegenMul } from "../logic/regions";
-import { tideMoveMul } from "../logic/tide";
+import { tideMoveMul, tideRegion } from "../logic/tide";
 import { tideNow } from "./tide";
 import { onDeath } from "../logic/embers";
 import { sfx } from "./sfx";
@@ -482,7 +482,7 @@ export function killEnemy(e: Enemy, opt: { reward?: boolean; silent?: boolean } 
   gainEmber(player.sk, EMBER.gainKill);
   reportQuest("kill", e.id);
   reportBounty(e.id);
-  titleKill(e.id);
+  titleKill(e.id, tideRegion(regionAt(player.pos.x, player.pos.z).id) && tideNow().phase === "flood");
   const gold = rollRange(e.def.gold as [number, number]);
   player.gold += gold;
   const r = gainExp(player.lv, e.def.exp);

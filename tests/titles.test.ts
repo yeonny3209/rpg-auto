@@ -48,7 +48,7 @@ describe("칭호", () => {
   it("저장 정리: 깨진 값·없는 칭호 제거, 선택은 해금된 것만", () => {
     expect(sanitizeTitles(null)).toEqual(emptyTitles());
     const s = sanitizeTitles({ kills: { a: 3, b: -1, c: "x" }, regions: ["r", 5, "r"], treasures: 7.9, unlocked: ["keeper", "nope", "keeper"], active: "coveGuest" });
-    expect(s).toEqual({ kills: { a: 3 }, regions: ["r"], treasures: 7, unlocked: ["keeper"], active: null, riftBest: 0, riftThemes: [] });
+    expect(s).toEqual({ kills: { a: 3 }, regions: ["r"], treasures: 7, unlocked: ["keeper"], active: null, riftBest: 0, riftThemes: [], floodKills: 0 });
     expect(sanitizeTitles({ unlocked: ["keeper"], active: "keeper" }).active).toBe("keeper");
   });
   it("협동 번호: 왕복되고 범위 밖은 없음", () => {

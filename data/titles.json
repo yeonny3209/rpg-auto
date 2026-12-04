@@ -15,6 +15,7 @@
     { "id": "pearlHunter", "name": "진주 사냥꾼", "desc": "보물 조개를 50개 주웠다", "cond": { "type": "treasure", "count": 50 } },
     {"id": "riftWalker", "name": "균열을 걷는 자", "desc": "재의 균열 10단계를 클리어했다", "cond": {"type": "rift", "tier": 10}},
     {"id": "tideRift", "name": "조수를 건넌 자", "desc": "조수 균열을 한 번 클리어했다", "cond": {"type": "riftTheme", "target": "coast"}},
-    {"id": "riftMaster", "name": "균열의 주인", "desc": "재의 균열 50단계를 클리어했다", "cond": {"type": "rift", "tier": 50}}
+    {"id": "riftMaster", "name": "균열의 주인", "desc": "재의 균열 50단계를 클리어했다", "cond": {"type": "rift", "tier": 50}},
+    {"id": "floodHunter", "name": "밀물 속의 사냥꾼", "desc": "밀물 때 해안에서 적을 40마리 잡았다", "cond": {"type": "floodKill", "count": 40}}
   ]
 }
