@@ -660,6 +660,7 @@ export function hurtPlayer(rawAmount: number, opts: { pvpBy?: string } = {}) {
       player.pos.copy(b.pos).add(new THREE.Vector3(0, 0, 3));
       camera.position.copy(player.pos).addScaledVector(camForward(), -cam.dist * 0.74).setY(player.pos.y + cam.height);
       playerMesh.rotation.z = 0;
+      if (opts.pvpBy) { player.skillInvT = Math.max(player.skillInvT, PVP.spawnProtectSec); toast(`부활 보호 ${PVP.spawnProtectSec}초`); }
     }, opts.pvpBy ? PVP.respawnSec * 1000 : 2500);
   }
 }

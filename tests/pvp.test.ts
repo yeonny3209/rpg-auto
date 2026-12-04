@@ -63,3 +63,10 @@ describe("PvP 밸런스(속성 포인트 없는 같은 레벨끼리)", () => {
     });
   }
 });
+
+describe("PvP 부활 보호", () => {
+  it("부활 보호 시간은 양수이고 리스폰 대기보다 짧지 않게 의미 있는 값", () => {
+    expect(PVP.spawnProtectSec).toBeGreaterThan(0.5);
+    expect(PVP.spawnProtectSec).toBeLessThanOrEqual(5);
+  });
+});
