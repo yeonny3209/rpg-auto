@@ -81,3 +81,17 @@ describe("items", () => {
     expect(s.equipment.weapon).toEqual(it);
   });
 });
+
+import { WEAPON_BASES, weaponBaseIndex, weaponBaseAt } from "../src/logic/items";
+describe("무기 종류 번호", () => {
+  it("번호와 이름이 서로 돌아온다", () => {
+    expect(WEAPON_BASES.length).toBeGreaterThanOrEqual(2);
+    for (const id of WEAPON_BASES) expect(weaponBaseAt(weaponBaseIndex(id))).toBe(id);
+  });
+  it("모르는 값은 안전하게 처리", () => {
+    expect(weaponBaseIndex("없는무기")).toBe(0);
+    expect(weaponBaseIndex(undefined)).toBe(0);
+    expect(weaponBaseAt(999)).toBe(WEAPON_BASES[WEAPON_BASES.length - 1]);
+    expect(weaponBaseAt("x")).toBe(WEAPON_BASES[0]);
+  });
+});

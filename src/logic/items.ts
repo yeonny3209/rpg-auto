@@ -113,3 +113,8 @@ export function formatStat(k: StatKey, v: number): string {
 }
 
 export const ITEM_CFG = { inventorySize: data.inventorySize, slotNames: data.slots as Record<SlotId, string> };
+
+/** 무기 종류 목록(순서 고정): 위치 메시지로 보낼 때 번호로 바꾼다 */
+export const WEAPON_BASES: string[] = data.bases.filter((b) => b.kind === "weapon").map((b) => b.id);
+export const weaponBaseIndex = (baseId: string | undefined): number => Math.max(0, WEAPON_BASES.indexOf(baseId ?? ""));
+export const weaponBaseAt = (i: unknown): string => WEAPON_BASES[Math.max(0, Math.min(WEAPON_BASES.length - 1, Math.floor(Number(i) || 0)))] ?? "";

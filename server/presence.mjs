@@ -46,7 +46,7 @@ export function attachPresence(httpServer, opts = {}) {
     const old = players.get(name);
     if (old) { send(old.ws, { t: "kicked", why: "다른 곳에서 접속했다" }); old.ws.close(); players.delete(name); for (const [i, o] of [...owners]) if (o === name) { owners.delete(i); broadcast({ t: "free", i }); } }
     if (players.size >= MAX_PLAYERS) { send(ws, { t: "full" }); return ws.close(); }
-    const c = { ws, p: { name, x: 0, z: 0, ry: 0, cls: "", lv: 1, hp: 1, pv: true, wg: 0 }, lastChat: 0, dirty: true };
+    const c = { ws, p: { name, x: 0, z: 0, ry: 0, cls: "", lv: 1, hp: 1, pv: true, wg: 0, wb: 0 }, lastChat: 0, dirty: true };
     players.set(name, c);
     send(ws, { t: "hello", you: name, players: [...players.values()].map((o) => o.p), lit: [...lit], owners: Object.fromEntries(owners), kills: Object.fromEntries(kills) });
     sys(`${name}님이 들어왔다`);
@@ -56,7 +56,7 @@ export function attachPresence(httpServer, opts = {}) {
       if (m.t === "pos") {
         const x = num(m.x), z = num(m.z), ry = num(m.ry, 7);
         if (x === null || z === null) return;
-        c.p = { name, x, z, ry: ry ?? 0, cls: CLS.has(m.cls) ? m.cls : "", lv: Math.max(1, Math.min(99, Math.floor(num(m.lv, 99) ?? 1))), hp: Math.max(0, Math.min(1, num(m.hp, 1) ?? 1)), pv: m.pv !== false && m.pv !== 0, wg: Math.max(0, Math.min(4, Math.floor(num(m.wg, 4) ?? 0))) };
+        c.p = { name, x, z, ry: ry ?? 0, cls: CLS.has(m.cls) ? m.cls : "", lv: Math.max(1, Math.min(99, Math.floor(num(m.lv, 99) ?? 1))), hp: Math.max(0, Math.min(1, num(m.hp, 1) ?? 1)), pv: m.pv !== false && m.pv !== 0, wg: Math.max(0, Math.min(4, Math.floor(num(m.wg, 4) ?? 0))), wb: Math.max(0, Math.min(7, Math.floor(num(m.wb, 7) ?? 0))) };
         c.dirty = true;
       } else if (m.t === "claim") {
         if (!isIdx(m.i)) return;
