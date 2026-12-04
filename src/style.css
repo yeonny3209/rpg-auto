@@ -218,3 +218,9 @@ body.touch #skillbar { bottom: calc(150px + env(safe-area-inset-bottom)); }
 body.touch .am-box { width: min(340px, 92vw); max-height: 92vh; overflow-y: auto; box-sizing: border-box; }
 body.touch .am-box input { font-size: 16px; padding: 10px 12px; }
 body.touch .am-row button { min-height: 44px; font-size: 14px; }
+
+#bossIntro { position: absolute; top: 25%; left: 0; width: 100%; text-align: center; pointer-events: none; opacity: 0; }
+#bossIntro .bi-t { font-size: 46px; font-weight: 800; letter-spacing: 6px; color: #ffd9a0; text-shadow: 0 0 22px #ff6a1a, 0 2px 0 #000; }
+#bossIntro .bi-s { margin-top: 6px; font-size: 17px; letter-spacing: 4px; color: #e8d9b0; text-shadow: 0 0 8px #000; }
+#bossIntro.play { animation: bossIntro 3.2s ease-out forwards; }
+@keyframes bossIntro { 0% { opacity: 0; transform: scale(1.35); letter-spacing: 18px; } 12% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(0.98); } }

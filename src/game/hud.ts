@@ -4,7 +4,7 @@ import { castBlock, EMBER } from "../logic/skills";
 import { engrave, engraveBonus, nextLevelProgress } from "../logic/embers";
 import { expToNext } from "../logic/progression";
 import { rarityOf } from "../logic/items";
-import { $, toast, BC, HC, beacons, cam, camera, env, floaters, player, scene, ui } from "./core";
+import { $, fx, toast, BC, HC, beacons, cam, camera, env, floaters, player, scene, ui } from "./core";
 import * as THREE from "three";
 import { darknessAt, fogFarAt } from "../logic/darkness";
 import { regionAt, dangerOf } from "../logic/regions";
@@ -12,6 +12,7 @@ import { enemies } from "./enemies";
 import { riftActive } from "./rift";
 import { nearBeacon } from "./sanctuary";
 import { loots } from "./loot";
+import { bossIntro, nextIntro } from "../logic/bossIntro";
 import { nearNpc } from "./npcs";
 
 // ---------- 미니맵 ----------
@@ -105,8 +106,22 @@ export function updateDarkness(dt: number) {
   $("darkTag").textContent = env.dark > 0.15 ? `어둠 ${Math.round(env.dark * 100)}% · 받는 피해 +${Math.round(env.dark * 35)}%` : "";
 }
 
+let introSeen = new Set<string>();
+/** 보스와 처음 맞붙는 순간: 이름 배너, 시야각이 좁아지며 밀려 들어옴, 짧은 정지와 흔들림 */
+function bossEncounter(active: string[]) {
+  const r = nextIntro(introSeen, active);
+  introSeen = r.seen;
+  if (!r.fire) return;
+  const b = bossIntro(r.fire);
+  const el = $("bossIntro");
+  el.innerHTML = `<div class="bi-t">◆ ${b.title} ◆</div><div class="bi-s">${b.sub}</div>`;
+  el.classList.remove("play"); void el.offsetWidth; el.classList.add("play");
+  fx.kick({ fov: -9, push: 1.4 }); fx.addShake(0.5); fx.addHitstop(0.22);
+}
+
 export function updateHud() {
   syncSkillBar();
+  bossEncounter(enemies.filter((x) => x.boss && x.state !== "dead" && x.state !== "wander").map((x) => x.def.name));
   { // 보스 체력바: 전투 중인 보스가 있을 때만
     const boss = enemies.find((x) => x.boss && x.state !== "dead" && x.state !== "wander");
     const bb = $("bossBar");
