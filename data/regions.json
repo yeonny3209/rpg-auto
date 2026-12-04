@@ -162,6 +162,27 @@
       "fog": "#2a1214",
       "recommendedLevel": 8,
       "relief": 0.4
+    },
+    {
+      "id": "whisperCove",
+      "name": "속삭이는 만",
+      "x": 0,
+      "z": 170,
+      "r": 44,
+      "enemies": [
+        "sandSnapper",
+        "foamEmber",
+        "kelpLurker"
+      ],
+      "count": 9,
+      "ground": [
+        "#b0a07a",
+        "#c9b98e",
+        "#e0d2a8"
+      ],
+      "fog": "#22384a",
+      "recommendedLevel": 4,
+      "relief": 0.7
     }
   ],
   "bridges": [
@@ -189,6 +210,11 @@
       "from": "ashAbyss",
       "to": "drownedCoast",
       "halfWidth": 8
+    },
+    {
+      "from": "ashenPlains",
+      "to": "whisperCove",
+      "halfWidth": 7
     }
   ]
 }

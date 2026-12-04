@@ -9,6 +9,7 @@ import { buildDesertDecor } from "./desertDecor";
 import { buildFrostDecor } from "./frostDecor";
 import { buildAbyssDecor } from "./abyssDecor";
 import { buildCoastDecor } from "./coastDecor";
+import { buildCoveDecor } from "./coveDecor";
 import { buildRiftDecor } from "./riftDecor";
 import { buildVillage } from "./village";
 
@@ -149,6 +150,8 @@ export function buildWorld(scene: THREE.Scene): World {
   buildAbyssDecor(scene, obstacles, (x, z) => clearR(x, z) || Math.hypot(x - 322, z + 272) < 7 || Math.hypot(x - aRg.x, z - (aRg.z + aRg.r)) < 10);
   const kRg = regionById("drownedCoast");
   buildCoastDecor(scene, obstacles, (x, z) => clearR(x, z) || Math.hypot(x - 140, z + 300) < 6 || Math.hypot(x - (kRg.x + kRg.r), z - kRg.z) < 10);
+  const wRg = regionById("whisperCove");
+  buildCoveDecor(scene, obstacles, (x, z) => clearR(x, z) || Math.hypot(x - 20, z - 150) < 5 || Math.hypot(x + 26, z - 182) < 5 || Math.hypot(x - 12, z - 152) < 4 || Math.hypot(x - 0, z - (wRg.z - wRg.r)) < 10);
   buildRiftDecor(scene, obstacles);
   buildVillage(scene, obstacles);
 

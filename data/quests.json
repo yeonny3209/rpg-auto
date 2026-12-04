@@ -858,6 +858,111 @@
         "progress": "닻 휘두르기와 조류 노바, 바닥 물웅덩이를 조심하시오. 2페이즈에선 훨씬 빨라지오.",
         "done": "…등대 불이 다시 보이오. 배들이 돌아올 수 있겠구려. 고맙소, 불을 지키는 이여."
       }
+    },
+    {
+      "id": "cove1",
+      "chapter": "사이드 · 속삭이는 만",
+      "name": "선착장 불 밝히기",
+      "giver": "fisher",
+      "turnIn": "fisher",
+      "requires": [
+        "main3"
+      ],
+      "objectives": [
+        {
+          "type": "beacon",
+          "target": "coveLanding",
+          "count": 1,
+          "label": "선착장 봉화 점화"
+        },
+        {
+          "type": "kill",
+          "target": "sandSnapper",
+          "count": 5,
+          "label": "모래 집게 5마리 처치"
+        }
+      ],
+      "rewards": {
+        "exp": 180,
+        "gold": 90
+      },
+      "text": {
+        "offer": "초원 북쪽 다리를 건너면 속삭이는 만이 나오네. 선착장에 불을 밝히고, 모래 집게부터 좀 쫓아내 주겠나?",
+        "progress": "집게는 옆으로 돌아 때리면 쉬워. 선착장은 만 동쪽 끝이야.",
+        "done": "불빛이 보이니 마음이 놓이는군. 고맙네."
+      }
+    },
+    {
+      "id": "cove2",
+      "chapter": "사이드 · 속삭이는 만",
+      "name": "거품과 해초",
+      "giver": "fisher",
+      "turnIn": "fisher",
+      "requires": [
+        "cove1"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "foamEmber",
+          "count": 4,
+          "label": "거품 불씨 4마리 처치"
+        },
+        {
+          "type": "kill",
+          "target": "kelpLurker",
+          "count": 3,
+          "label": "해초 매복자 3마리 처치"
+        }
+      ],
+      "rewards": {
+        "exp": 260,
+        "gold": 130,
+        "item": {
+          "rarity": "uncommon"
+        }
+      },
+      "text": {
+        "offer": "그물이 번번이 찢어져. 거품 불씨는 멀리서 쏘고, 해초 매복자는 풀숲에서 튀어나온다네. 몇 마리만 정리해 주게.",
+        "progress": "해초 매복자는 돌진 전에 멈칫하네. 그때 옆으로 피하게.",
+        "done": "이제 그물을 던질 수 있겠어. 약속한 사례일세."
+      }
+    },
+    {
+      "id": "cove3",
+      "chapter": "사이드 · 속삭이는 만",
+      "name": "조개 수문장",
+      "giver": "fisher",
+      "turnIn": "fisher",
+      "requires": [
+        "cove2"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "target": "shellWarden",
+          "count": 1,
+          "label": "조개 수문장 처치"
+        },
+        {
+          "type": "beacon",
+          "target": "shellHill",
+          "count": 1,
+          "label": "조개 언덕 봉화 점화"
+        }
+      ],
+      "rewards": {
+        "exp": 400,
+        "gold": 200,
+        "item": {
+          "rarity": "rare"
+        }
+      },
+      "text": {
+        "offer": "서쪽 조개 언덕에 껍질을 두른 거대한 수문장이 버티고 있어. 쓰러뜨리고 언덕에 불을 밝혀 주게. 껍질 재료는 가져가도 좋네.",
+        "progress": "수문장은 내려찍기 전에 한참 올려다보니 그때 빠지게.",
+        "done": "대단하군! 이제 만 전체가 환해졌어. 껍질로 대장장이에게 장비를 부탁해 보게."
+      }
     }
   ]
 }

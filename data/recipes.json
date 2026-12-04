@@ -369,5 +369,42 @@
         "rarity": "legendary"
       }
     }
+  },
+  {
+    "id": "coveBlade",
+    "name": "만의 조개 무기 (희귀)",
+    "needs": {
+      "fineShell": 8,
+      "kelpFiber": 4
+    },
+    "gold": 90,
+    "gives": {
+      "item": {
+        "kinds": [
+          "weapon"
+        ],
+        "rarity": "rare"
+      }
+    }
+  },
+  {
+    "id": "coveGuard",
+    "name": "만의 조개 방어구 (희귀)",
+    "needs": {
+      "fineShell": 6,
+      "kelpFiber": 4
+    },
+    "gold": 80,
+    "gives": {
+      "item": {
+        "kinds": [
+          "head",
+          "body",
+          "hands",
+          "feet"
+        ],
+        "rarity": "rare"
+      }
+    }
   }
 ]

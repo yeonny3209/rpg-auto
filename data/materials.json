@@ -105,5 +105,19 @@
     "max": 99,
     "price": 40,
     "desc": "소금 선장이 품고 있던 푸른 진주. 해안 단조 재료"
+  },
+  "fineShell": {
+    "name": "고운 조개껍질",
+    "type": "material",
+    "max": 99,
+    "price": 8,
+    "desc": "속삭이는 만 모래밭에서 나는 매끈한 조개껍질. 제작 재료"
+  },
+  "kelpFiber": {
+    "name": "해초 섬유",
+    "type": "material",
+    "max": 99,
+    "price": 12,
+    "desc": "질기고 미끈한 해초 줄기. 제작 재료"
   }
 }

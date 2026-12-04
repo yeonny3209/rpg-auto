@@ -406,6 +406,55 @@ const B: Record<string, Builder> = {
     eyesAt(g, em, [[-0.12, 2.5, 0.62, 0.06], [0.2, 2.5, 0.62, 0.06]]);
     return g;
   },
+  sandSnapper(mat, em) { // 모래 집게: 모래색 소라게 — 얼룩 소라 껍데기를 등에 지고 양쪽 집게를 든다
+    const g = new THREE.Group(), shell = std("#d8c49a", { roughness: 0.7 }), stripe = std("#8a6a4a", { roughness: 0.8 }), claw = std("#b0743a", { roughness: 0.6 });
+    g.add(M(ico(0.38, 1), mat, [0, 0.36, 0.1], [1.2, 0.6, 1.1])); // 몸
+    g.add(M(ico(0.5, 1), shell, [0, 0.8, -0.2], [1, 1.05, 1.2], [0.2, 0, 0])); // 소라 껍데기
+    g.add(M(ico(0.32, 0), shell, [0, 1.15, -0.42], [1, 1, 1], [0.3, 0.5, 0])); // 껍데기 꼭대기
+    for (let i = 0; i < 4; i++) g.add(M(new THREE.TorusGeometry(0.46 - i * 0.04, 0.025, 5, 14), stripe, [0, 0.62 + i * 0.16, -0.2 - i * 0.05], [1, 1, 1], [Math.PI / 2 + 0.2, 0, 0])); // 껍데기 줄무늬
+    for (const z of [-0.1, 0.2]) for (const x of [-1, 1]) leg(g, mat, x * 0.32, z, 0.32, 0.04, 0.3);
+    arm(g, [-0.35, 0.4, 0.3], [M(cyl(0.06, 0.05, 0.4, 5), claw, [-0.5, 0.42, 0.5], [1, 1, 1], [-1.1, 0, 0.4]), M(box(0.26, 0.14, 0.34), claw, [-0.6, 0.34, 0.8]), M(cone(0.08, 0.28, 4), claw, [-0.62, 0.34, 1.05], [1, 1, 1], [Math.PI / 2, 0, 0])], 1);
+    arm(g, [0.35, 0.4, 0.3], [M(cyl(0.05, 0.04, 0.34, 5), claw, [0.48, 0.42, 0.5], [1, 1, 1], [-1.1, 0, -0.4]), M(box(0.18, 0.1, 0.24), claw, [0.56, 0.34, 0.74]), M(cone(0.05, 0.2, 4), claw, [0.58, 0.34, 0.92], [1, 1, 1], [Math.PI / 2, 0, 0])], -1);
+    for (const x of [-1, 1]) g.add(M(cyl(0.02, 0.02, 0.22, 4), mat, [x * 0.12, 0.62, 0.5], [1, 1, 1], [0.3, 0, 0]));
+    eyesAt(g, em, [[-0.12, 0.74, 0.56, 0.05], [0.12, 0.74, 0.56, 0.05]]);
+    return g;
+  },
+  foamEmber(mat, em) { // 거품 불씨: 거품이 뭉친 작은 물방울 정령 — 가운데 불씨가 비쳐 보인다
+    const g = new THREE.Group(), foam = std("#e6f4f8", { roughness: 0.3 }), core = glow("#ff9a40", 2.2), wet = std("#7ab4c4", { roughness: 0.2 });
+    g.add(M(new THREE.SphereGeometry(0.42, 12, 10), wet, [0, 0.8, 0], [1, 1.1, 1]));
+    g.add(M(new THREE.SphereGeometry(0.16, 10, 8), core, [0, 0.8, 0.05]));
+    for (let i = 0; i < 9; i++) { const a = i * 0.7; g.add(M(new THREE.SphereGeometry(0.1 + (i % 3) * 0.04, 8, 6), foam, [Math.cos(a) * 0.42, 0.55 + (i % 4) * 0.18, Math.sin(a) * 0.38])); } // 거품 덩이
+    g.add(M(cone(0.35, 0.55, 8), wet, [0, 0.28, 0], [1, 1, 1], [Math.PI, 0, 0])); // 아래로 풀리는 물
+    for (let i = 0; i < 5; i++) g.add(M(new THREE.SphereGeometry(0.05, 6, 5), foam, [Math.cos(i * 1.3) * 0.6, 0.25 + i * 0.12, Math.sin(i * 1.3) * 0.5])); // 떠오르는 방울
+    eyesAt(g, em, [[-0.14, 0.95, 0.36, 0.06], [0.14, 0.95, 0.36, 0.06]]);
+    return g;
+  },
+  kelpLurker(mat, em) { // 해초 매복자: 해초 가닥이 엉킨 덩어리 — 아래로 늘어진 줄기와 가시, 풀숲에 숨는 형태
+    const g = new THREE.Group(), kelp = std("#2f5a3a", { roughness: 0.9 }), dark = std("#1e3a28", { roughness: 0.95 }), bulb = std("#8aa84a", { roughness: 0.6 });
+    g.add(M(ico(0.6, 1), mat, [0, 0.85, 0], [1.1, 1.15, 1]));
+    for (let i = 0; i < 10; i++) { const a = i * 0.63; g.add(M(box(0.07, 0.9 + (i % 3) * 0.25, 0.04), i % 2 ? kelp : dark, [Math.cos(a) * 0.55, 0.75, Math.sin(a) * 0.5], [1, 1, 1], [Math.sin(a) * 0.25, a, Math.cos(a) * 0.2])); } // 늘어진 줄기
+    for (let i = 0; i < 6; i++) g.add(M(new THREE.SphereGeometry(0.07, 6, 5), bulb, [Math.cos(i * 1.05) * 0.5, 1.2 + (i % 2) * 0.15, Math.sin(i * 1.05) * 0.4])); // 공기주머니
+    for (let i = 0; i < 4; i++) g.add(M(cone(0.07, 0.4, 4), dark, [(i - 1.5) * 0.28, 1.45, 0.1], [1, 1, 1], [-0.3, 0, (i - 1.5) * 0.2])); // 등 가시
+    for (const x of [-1, 1]) arm(g, [x * 0.55, 1.0, 0.1], [M(cyl(0.09, 0.06, 0.8, 5), kelp, [x * 0.75, 0.7, 0.4], [1, 1, 1], [-0.7, 0, -x * 0.4]), M(cone(0.1, 0.35, 4), dark, [x * 0.82, 0.4, 0.8], [1, 1, 1], [Math.PI / 2, 0, 0])], x);
+    eyesAt(g, em, [[-0.18, 1.1, 0.5, 0.07], [0.18, 1.1, 0.5, 0.07]]);
+    return g;
+  },
+  shellWarden(mat, em) { // 조개 수문장: 거대한 조개껍데기를 방패처럼 등과 팔에 두른 골렘 — 가슴에 진주가 박혀 있다
+    const g = new THREE.Group(), shell = std("#c9b6c0", { roughness: 0.5 }), rim = std("#8a7480", { roughness: 0.7 }), pearl = glow("#fff2d0", 1.6), stone = std("#6a6a74", { roughness: 0.9 });
+    g.add(M(cone(0.75, 1.3, 8), stone, [0, 0.65, 0], [1, 1, 0.9])); // 하의
+    g.add(M(ico(0.8, 1), mat, [0, 1.6, 0], [1.1, 1.1, 0.9])); // 몸통
+    g.add(M(new THREE.SphereGeometry(0.2, 10, 8), pearl, [0, 1.6, 0.68])); // 가슴 진주
+    g.add(M(new THREE.TorusGeometry(0.3, 0.05, 6, 16), rim, [0, 1.6, 0.66])); // 진주 테
+    g.add(M(ico(0.38, 1), mat, [0, 2.55, 0.05])); // 머리
+    for (let i = 0; i < 5; i++) { const a = -0.8 + i * 0.4; g.add(M(box(0.34, 0.05, 0.5), i % 2 ? shell : rim, [Math.sin(a) * 0.6, 1.9 + Math.cos(a) * 0.4, -0.6], [1, 1, 1], [-0.5, a, 0])); } // 등을 덮은 조개 껍질 부채
+    g.add(M(box(1.5, 0.14, 0.9), stone, [0, 2.25, 0])); // 어깨띠
+    for (const x of [-1, 1]) {
+      g.add(M(ico(0.42, 0), shell, [x * 1.0, 2.2, 0], [1, 0.7, 1]));
+      arm(g, [x * 1.0, 2.15, 0], [M(cyl(0.26, 0.2, 1.2, 6), mat, [x * 1.15, 1.5, 0.15], [1, 1, 1], [0.15, 0, -x * 0.12]), M(ico(0.45, 0), shell, [x * 1.2, 0.85, 0.3], [0.7, 1.25, 1.1]), M(box(0.08, 0.7, 0.5), rim, [x * 1.5, 0.85, 0.3])], -x);
+    }
+    eyesAt(g, em, [[-0.14, 2.6, 0.3, 0.07], [0.14, 2.6, 0.3, 0.07]]);
+    return g;
+  },
 };
 
 export const hasModel = (id: string) => id in B;
@@ -575,6 +624,29 @@ const DETAIL: Record<string, (g: THREE.Group, mat: THREE.MeshStandardMaterial, e
     for (let i = 0; i < 4; i++) g.add(M(box(0.8, 0.05, 0.05), rope, [0, 1.2 + i * 0.28, 0.46], [1, 1, 1], [0, 0, (i % 2 ? 1 : -1) * 0.5]));
     for (const x of [-1, 1]) g.add(M(box(0.12, 0.7, 0.1), plank, [x * 0.5, 0.75, 0.38], [1, 1, 1], [0, 0, x * 0.1]));
     g.add(M(box(0.3, 0.12, 0.12), glow("#7af0d0", 0.8), [0, 1.0, 0.45]));
+  },
+  sandSnapper(g, mat) {
+    const sand = std("#e8d9b0", { roughness: 0.8 }), dark = std("#6a4a2a", { roughness: 0.8 });
+    for (let i = 0; i < 5; i++) g.add(M(cone(0.05, 0.14, 4), sand, [Math.cos(i * 1.2) * 0.28, 1.05 + (i % 2) * 0.1, -0.3 + Math.sin(i * 1.2) * 0.22], [1, 1, 1], [-0.2, 0, 0])); // 껍데기 돌기
+    for (const x of [-1, 1]) { g.add(M(box(0.16, 0.03, 0.03), dark, [x * 0.5, 0.55, 0.15])); g.add(M(new THREE.SphereGeometry(0.04, 6, 5), dark, [x * 0.3, 0.46, 0.4])); }
+  },
+  foamEmber(g, mat) {
+    const foam = std("#ffffff", { roughness: 0.2 }), spark = glow("#ffd090", 1.6);
+    for (let i = 0; i < 4; i++) g.add(M(new THREE.SphereGeometry(0.06, 6, 5), spark, [Math.cos(i * 1.57) * 0.22, 0.7 + i * 0.1, Math.sin(i * 1.57) * 0.2]));
+    for (let i = 0; i < 4; i++) g.add(M(new THREE.SphereGeometry(0.08, 6, 5), foam, [Math.cos(i * 1.57 + 0.7) * 0.5, 1.15 + (i % 2) * 0.12, Math.sin(i * 1.57 + 0.7) * 0.4]));
+  },
+  kelpLurker(g, mat) {
+    const dark = std("#1e3a28", { roughness: 0.95 }), kelp = std("#2f5a3a", { roughness: 0.9 });
+    for (let i = 0; i < 5; i++) g.add(M(box(0.05, 0.6, 0.03), i % 2 ? kelp : dark, [(i - 2) * 0.22, 0.35, 0.55], [1, 1, 1], [0.3, 0, (i - 2) * 0.15])); // 앞으로 늘어진 줄기
+    for (let i = 0; i < 4; i++) g.add(M(cone(0.04, 0.2, 4), dark, [(i - 1.5) * 0.3, 0.1, 0.35], [1, 1, 1], [Math.PI, 0, 0]));
+  },
+  shellWarden(g, mat) {
+    const rim = std("#8a7480", { roughness: 0.7 }), pearl = glow("#fff2d0", 1.4), shell = std("#c9b6c0", { roughness: 0.5 });
+    for (let i = 0; i < 5; i++) g.add(M(box(0.04, 0.5, 0.06), rim, [(i - 2) * 0.22, 1.2, 0.72], [1, 1, 1], [0, 0, (i - 2) * 0.2])); // 조개결 무늬
+    for (const x of [-1, 1]) { for (let k = 0; k < 3; k++) g.add(M(box(0.3 - k * 0.05, 0.04, 0.04), rim, [x * 1.2, 1.05 - k * 0.12, 0.62])); g.add(M(new THREE.SphereGeometry(0.06, 6, 5), pearl, [x * 1.0, 2.35, 0.3])); }
+    for (let i = 0; i < 6; i++) g.add(M(cone(0.05, 0.3, 4), shell, [Math.cos(i * 1.05) * 0.5, 0.15, Math.sin(i * 1.05) * 0.5], [1, 1, 1], [0, 0, 0])); // 아래 조개 조각
+    g.add(M(box(0.9, 0.05, 0.05), rim, [0, 2.0, 0.55]));
+    g.add(M(new THREE.TorusGeometry(0.5, 0.04, 6, 16), rim, [0, 0.95, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
   },
 };
 

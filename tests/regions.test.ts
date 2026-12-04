@@ -65,7 +65,7 @@ describe("권장 레벨 위험도", () => {
 describe("지역 3 유리 사막", () => {
   it("숲과 사막을 잇는 통로가 있고 양쪽이 이어진다", async () => {
     const { BRIDGES } = await import("../src/logic/regions");
-    expect(BRIDGES).toHaveLength(5);
+    expect(BRIDGES).toHaveLength(6);
     const f = regionById("sunkenForest"), d = regionById("glassDesert");
     expect(walkable((f.x + d.x) / 2, 0)).toBe(true);
     expect(walkable((f.x + d.x) / 2, 7.5)).toBe(true);
@@ -181,5 +181,21 @@ describe("지역 6 잠긴 해안", () => {
     const R: any[] = (await import("../data/recipes.json")).default as any;
     const used = new Set(R.flatMap((r) => Object.keys(r.needs)));
     for (const m of ["saltCrystal", "wreckTimber", "deepPearl"]) expect(used.has(m), m).toBe(true);
+  });
+  it("속삭이는 만: 초원 북쪽, 초반 레벨, 적·봉화·퀘스트가 지역 안에서 이어진다", async () => {
+    const rg = regionById("whisperCove"), plains = regionById("ashenPlains");
+    expect(rg.z).toBeGreaterThan(plains.z + plains.r);
+    expect(rg.recommendedLevel).toBeLessThan(8);
+    const E: any = (await import("../data/enemies.json")).default, W: any = (await import("../data/world.json")).default;
+    for (const id of rg.enemies) { expect(E[id].level).toBeGreaterThanOrEqual(3); expect(E[id].level).toBeLessThanOrEqual(7); }
+    for (const b of ["coveLanding", "shellHill"]) { const bc = W.beacons.find((x: any) => x.id === b); expect(Math.hypot(bc.x - rg.x, bc.z - rg.z)).toBeLessThan(rg.r - 8); }
+    const { bossCfg } = await import("../src/logic/boss");
+    const h = bossCfg("shellWarden" as any).home;
+    expect(Math.hypot(h.x - rg.x, h.z - rg.z)).toBeLessThan(rg.r - 8);
+    expect(E.shellWarden.hp).toBeLessThan(E.boarKing.hp);
+    const { QUESTS, NPCS } = await import("../src/logic/quests");
+    const f: any = (NPCS as any[]).find((n) => n.id === "fisher");
+    expect(Math.hypot(f.x - rg.x, f.z - rg.z)).toBeLessThan(rg.r);
+    expect(["cove1", "cove2", "cove3"].map((id) => QUESTS.find((q) => q.id === id)?.requires[0])).toEqual(["main3", "cove1", "cove2"]);
   });
 });

@@ -119,6 +119,20 @@
       "z": -292,
       "litAtStart": false,
       "major": true
+    },
+    {
+      "id": "coveLanding",
+      "name": "선착장 봉화",
+      "x": 20,
+      "z": 150,
+      "litAtStart": false
+    },
+    {
+      "id": "shellHill",
+      "name": "조개 언덕 봉화",
+      "x": -26,
+      "z": 182,
+      "litAtStart": false
     }
   ],
   "beacon": {
