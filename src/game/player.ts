@@ -8,6 +8,8 @@ import { heightAt } from "../logic/terrain";
 import prog from "../../data/progression.json";
 import combatCfg from "../../data/combat.json";
 import { clampWalkable, moveSpeedMul, regionAt, staminaRegenMul } from "../logic/regions";
+import { tideMoveMul } from "../logic/tide";
+import { tideNow } from "./tide";
 import { onDeath } from "../logic/embers";
 import { sfx } from "./sfx";
 import { scaledList } from "../logic/skillLevel";
@@ -615,7 +617,7 @@ export function updatePlayer(dt: number) {
   if (moving && swing?.kind === "emote") endSwing(false);
   if (moving) {
     dir.normalize();
-    let speed = prog.base.moveSpeed * player.moveMul * moveSpeedMul(regionAt(player.pos.x, player.pos.z));
+    let speed = prog.base.moveSpeed * player.moveMul * moveSpeedMul(regionAt(player.pos.x, player.pos.z)) * tideMoveMul(regionAt(player.pos.x, player.pos.z).id, tideNow().phase);
     // 공격 중엔 느리게(타격 전엔 거의 제자리, 타격 뒤 여운에서 조금 풀림)
     if (swing) speed *= swing.t < (swing.m.hitAt[swing.m.hitAt.length - 1] ?? 0) ? 0.18 : 0.5;
     if (player.charging) speed *= HC.moveSlow;

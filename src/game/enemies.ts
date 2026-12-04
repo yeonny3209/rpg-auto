@@ -15,6 +15,8 @@ import { playerInvulnerable, DC, PC, camera, floater, fx, player, scene, world }
 import { hurtPlayer, killEnemy } from "./player";
 import { coop, rng32 } from "./coop";
 import { BOSS_IDS, bossCfg, phaseOf, patternParams, nextPattern, cooldownFor, fanAngles, novaAngles, poolSpots, inPool, inSlam, type PatternId, type Phase, type BossId } from "../logic/boss";
+import { tideAtkMul } from "../logic/tide";
+import { tideNow } from "./tide";
 
 // ---------- 적 ----------
 export type EnemyId = keyof typeof enemyData;
@@ -123,7 +125,7 @@ export function fireProjectile(e: Enemy, at?: THREE.Vector3, dmgOverride?: numbe
   const target = (at ?? player.pos).clone().setY((at ?? player.pos).y + 1.0);
   const vel = target.sub(mesh.position).normalize().multiplyScalar(e.def.projectileSpeed ?? 8);
   scene.add(mesh);
-  projectiles.push({ mesh, vel, life: 2.5, dmg: dmgOverride ?? computeDamage({ atk: e.def.atk, def: player.def }).amount });
+  projectiles.push({ mesh, vel, life: 2.5, dmg: dmgOverride ?? computeDamage({ atk: atkOf(e), def: player.def }).amount });
   sfx.spit();
 }
 export function updateProjectiles(dt: number) {
@@ -168,6 +170,8 @@ function resetBoss(e: Enemy) {
   b.pattern = null; b.prev = null; b.combo = 0; b.phase = 1; b.locked = false;
   b.ring.visible = false;
 }
+/** 밀물이면 해안 지역의 적이 더 세게 때린다 */
+const atkOf = (e: Enemy) => e.def.atk * tideAtkMul(regionAt(e.pos.x, e.pos.z).id, tideNow().phase);
 export function bossOf(): Enemy | null { return enemies.find((x) => x.boss) ?? null; }
 
 // 보스별 탄 색: 군주들은 얼음(푸른)·재(주황) 탄을 쏜다
@@ -182,7 +186,7 @@ function fireBossShot(e: Enemy, angle: number, mul: number) {
   mesh.position.copy(e.pos).setY(e.pos.y + 1.4);
   const dir = new THREE.Vector3(Math.sin(e.mesh.root.rotation.y + angle), 0, Math.cos(e.mesh.root.rotation.y + angle));
   scene.add(mesh);
-  projectiles.push({ mesh, vel: dir.multiplyScalar(e.def.projectileSpeed ?? 10), life: 2.2, dmg: computeDamage({ atk: e.def.atk * mul, def: player.def }).amount, shooter: coop.connected && e.owner === coop.me ? { id: e.id } : undefined });
+  projectiles.push({ mesh, vel: dir.multiplyScalar(e.def.projectileSpeed ?? 10), life: 2.2, dmg: computeDamage({ atk: atkOf(e) * mul, def: player.def }).amount, shooter: coop.connected && e.owner === coop.me ? { id: e.id } : undefined });
 }
 // 바닥 장판: 잠시 경고가 번지다가 터지며, 그 안에 서 있으면 맞는다(재의 군주 불길 / 서리 성주 냉기)
 export interface Pool { x: number; z: number; r: number; t: number; delay: number; mul: number; e: Enemy; disc: THREE.Mesh; mat: THREE.MeshBasicMaterial; color: string }
@@ -220,7 +224,7 @@ function updatePools(dt: number) {
 }
 function bossHit(e: Enemy, mul: number) {
   if (playerInvulnerable()) floater(player.pos.clone().setY(player.pos.y + 2), "회피!", "exp");
-  else hurtPlayer(computeDamage({ atk: e.def.atk * mul, def: player.def }).amount);
+  else hurtPlayer(computeDamage({ atk: atkOf(e) * mul, def: player.def }).amount);
 }
 
 /** 보스 상태 기계. 새 yaw를 반환한다. */
@@ -291,7 +295,7 @@ function updateBossState(e: Enemy, dt: number, dist: number, dirTo: THREE.Vector
           sfx.heavyHit();
           if (inSlam(dist, params.radius!)) bossHit(e, params.mul);
           if (coop.connected && e.owner === coop.me) { // 내가 담당한 보스의 내려찍기는 범위 안 다른 접속자도 맞힌다(회피 판정은 맞은 쪽)
-            for (const o of coop.others()) if (inSlam(Math.hypot(o.x - e.pos.x, o.z - e.pos.z), params.radius!)) coop.send({ t: "phit", to: o.name, amount: computeDamage({ atk: e.def.atk * params.mul, def: player.def }).amount, enemy: e.id });
+            for (const o of coop.others()) if (inSlam(Math.hypot(o.x - e.pos.x, o.z - e.pos.z), params.radius!)) coop.send({ t: "phit", to: o.name, amount: computeDamage({ atk: atkOf(e) * params.mul, def: player.def }).amount, enemy: e.id });
           }
           e.attackCd = cooldownFor(id, b.phase);
           e.state = "recover"; e.t = 0;
@@ -337,7 +341,7 @@ function updateBossState(e: Enemy, dt: number, dist: number, dirTo: THREE.Vector
         for (const o of coop.others()) {
           if (e.chargeHit?.has(o.name) || Math.hypot(o.x - e.pos.x, o.z - e.pos.z) >= e.def.size + 0.8) continue;
           (e.chargeHit ??= new Set()).add(o.name);
-          coop.send({ t: "phit", to: o.name, amount: computeDamage({ atk: e.def.atk * params.mul, def: player.def }).amount, enemy: e.id });
+          coop.send({ t: "phit", to: o.name, amount: computeDamage({ atk: atkOf(e) * params.mul, def: player.def }).amount, enemy: e.id });
         }
       }
       if (e.t % 0.06 < dt) fx.burst(e.pos.clone().setY(e.pos.y + 0.3), "#6b6157", 3, 2);
@@ -530,11 +534,11 @@ export function updateEnemies(dt: number) {
           e.t = 0;
           e.attackCd = e.def.attackCooldown;
           if (e.def.ai === "melee") {
-            if (!tDead && dist < e.def.attackRange + 0.5) hurtTarget(e, tname, computeDamage({ atk: e.def.atk, def: player.def }).amount);
+            if (!tDead && dist < e.def.attackRange + 0.5) hurtTarget(e, tname, computeDamage({ atk: atkOf(e), def: player.def }).amount);
             e.state = "recover";
           } else if (e.def.ai === "ranged") {
             if (tname !== null) { // 다른 접속자를 겨냥: 탄은 연출만, 도착 시각에 맞춰 맞은 쪽에서 회피 판정
-              const amt = computeDamage({ atk: e.def.atk, def: player.def }).amount;
+              const amt = computeDamage({ atk: atkOf(e), def: player.def }).amount;
               fireProjectile(e, tgt.pos, 0);
               window.setTimeout(() => { if (coop.connected && e.state !== "dead") coop.send({ t: "phit", to: tname, amount: amt, enemy: e.id }); }, (dist / (e.def.projectileSpeed ?? 8)) * 1000);
             } else fireProjectile(e);
@@ -551,7 +555,7 @@ export function updateEnemies(dt: number) {
         e.pos.addScaledVector(e.chargeDir, (e.def.chargeSpeed ?? 12) * dt);
         if (!e.hitPlayer && !tDead && dist < e.def.size + 0.6) {
           e.hitPlayer = true;
-          hurtTarget(e, tname, computeDamage({ atk: e.def.atk, def: player.def }).amount, e.chargeDir);
+          hurtTarget(e, tname, computeDamage({ atk: atkOf(e), def: player.def }).amount, e.chargeDir);
         }
         if (e.t % 0.08 < dt) fx.burst(e.pos.clone().setY(e.pos.y + (0.2)), "#6b6157", 2, 1.5);
         if (e.t >= (e.def.chargeTime ?? 0.6) || resolveCircle(e.pos, e.def.size * 0.8, world.obstacles)) {

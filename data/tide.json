@@ -1,0 +1,14 @@
+{
+  "ebbSec": 110,
+  "floodSec": 130,
+  "regions": ["whisperCove", "drownedCoast"],
+  "floodMove": 0.85,
+  "floodAtk": 1.1,
+  "treasureCount": { "whisperCove": 6, "drownedCoast": 8 },
+  "treasurePickR": 1.8,
+  "rewards": {
+    "whisperCove": { "gold": [18, 45], "mat": "fineShell", "matChance": 0.6 },
+    "drownedCoast": { "gold": [260, 520], "mat": "saltCrystal", "matChance": 0.6 }
+  },
+  "waterMaxRise": 0.7
+}
