@@ -119,8 +119,25 @@ function bossEncounter(active: string[]) {
   fx.kick({ fov: -9, push: 1.4 }); fx.addShake(0.5); fx.addHitstop(0.22);
 }
 
+const felled = new WeakSet<object>();
+const fought = new WeakSet<object>(); // 이번 접속에서 맞붙은 보스(불러오기·원격으로 이미 죽은 보스에는 연출 없음)
+/** 보스 격파 순간: 긴 정지와 큰 흔들림, 격파 배너 */
+function bossFelled() {
+  for (const e of enemies) {
+    if (e.boss && e.state !== "dead" && e.state !== "wander") fought.add(e);
+    if (e.boss && e.state !== "dead") felled.delete(e);
+    if (!e.boss || e.state !== "dead" || felled.has(e) || !fought.has(e)) continue;
+    felled.add(e); fought.delete(e);
+    const el = $("bossIntro");
+    el.innerHTML = `<div class="bi-t">◆ 격파 ◆</div><div class="bi-s">${e.def.name}</div>`;
+    el.classList.remove("play"); void el.offsetWidth; el.classList.add("play");
+    fx.kick({ fov: 8, push: -0.8 }); fx.addShake(0.8); fx.addHitstop(0.45);
+  }
+}
+
 export function updateHud() {
   syncSkillBar();
+  bossFelled();
   bossEncounter(enemies.filter((x) => x.boss && x.state !== "dead" && x.state !== "wander").map((x) => x.def.name));
   { // 보스 체력바: 전투 중인 보스가 있을 때만
     const boss = enemies.find((x) => x.boss && x.state !== "dead" && x.state !== "wander");

@@ -31,5 +31,10 @@ try {
     await page.waitForTimeout(ms);
     await page.screenshot({ path: join(out, `boss-intro-${i}.png`) });
   }
+  await page.evaluate(() => { const b = window.__game.enemies.find((e) => e.boss); window.__game.kill(b, { reward: false }); });
+  await page.waitForTimeout(1500);
+  console.log("state:", await page.evaluate(() => window.__game.enemies.find((e) => e.boss).state));
+  console.log("felled banner:", await page.evaluate(() => document.getElementById("bossIntro").textContent));
+  await page.screenshot({ path: join(out, "boss-felled.png") });
   console.log("errors:", errors.length ? errors.slice(0, 3) : "none");
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }
