@@ -62,6 +62,16 @@
         "abyssWarden"
       ],
       "boss": "ashLord"
+    },
+    {
+      "id": "coast",
+      "name": "조수 균열",
+      "pool": [
+        "tideCrawler",
+        "lanternWraith",
+        "wreckBrute"
+      ],
+      "boss": "brineCaptain"
     }
   ],
   "roomKinds": {

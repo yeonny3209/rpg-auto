@@ -24,6 +24,10 @@ describe("rift generator", () => {
     const deep = new Set(Array.from({ length: 120 }, (_, s) => generateRift(s, 60).theme));
     expect(deep.size).toBe(5);
     expect(deep.has("abyss")).toBe(true);
+    expect(deep.has("coast")).toBe(false);
+    const top = new Set(Array.from({ length: 200 }, (_, s) => generateRift(s, 80).theme));
+    expect(top.size).toBe(6);
+    expect(top.has("coast")).toBe(true);
   });
 });
 describe("rift scaling & rewards", () => {
