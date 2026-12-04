@@ -146,6 +146,30 @@ describe("지역 5(재의 심연) 난이도", () => {
   });
 });
 
+describe("지역 6(잠긴 해안)과 속삭이는 만 난이도", () => {
+  const COAST = ["tideCrawler", "lanternWraith", "wreckBrute"], COVE = ["sandSnapper", "foamEmber", "kelpLurker"];
+  it("해안: 레벨 30 기준 일반 적 처치 120초 이내, 소금 선장은 레벨 35에서 평타만으로 20분 안", () => {
+    const rows = COAST.map((k) => ({ k, t: CLASS_IDS.map((id) => Math.round(secondsToKill(id, 30, E[k]))) }));
+    const boss = CLASS_IDS.map((id) => Math.round(secondsToKill(id, 35, E.brineCaptain)));
+    console.log("coast ttk:", JSON.stringify({ rows, boss }));
+    for (const r of rows) for (const t of r.t) expect(t).toBeLessThan(120);
+    for (const t of boss) expect(t).toBeLessThan(1200);
+  });
+  it("만: 레벨 4 기준 일반 적 처치 40초 이내, 조개 수문장은 레벨 6에서 5분 안", () => {
+    const rows = COVE.map((k) => ({ k, t: CLASS_IDS.map((id) => Math.round(secondsToKill(id, 4, E[k]))) }));
+    const boss = CLASS_IDS.map((id) => Math.round(secondsToKill(id, 6, E.shellWarden)));
+    console.log("cove ttk:", JSON.stringify({ rows, boss }));
+    for (const r of rows) for (const t of r.t) expect(t).toBeLessThan(40);
+    for (const t of boss) expect(t).toBeLessThan(300);
+  });
+  it("해안 적 한 마리 경험치로 레벨 30→31에 20~250마리", () => {
+    const w = COAST.map((k) => E[k].spawnWeight), sum = w.reduce((a, b) => a + b, 0);
+    const kills = expToNext(30) / COAST.reduce((s, k, i) => s + E[k].exp * (w[i] / sum), 0);
+    console.log("coast kills per level 30:", Math.round(kills));
+    expect(kills).toBeGreaterThan(20); expect(kills).toBeLessThan(250);
+  });
+});
+
 describe("보스 현상금 보상", () => {
   const bounties = require("../data/bounties.json") as any;
   it("보스 현상금은 처치 드랍(골드 평균)의 0.5~4배 보너스다(레벨 상한 적용 시점)", () => {
