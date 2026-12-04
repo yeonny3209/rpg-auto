@@ -1,11 +1,12 @@
 // 터치 조작(M7-3): 태블릿·폰용 가상 조이스틱 + 버튼. 터치 기기이거나 ?touch가 있을 때만 켜진다.
-import { cam, keys, $ } from "./core";
-import { castSkill, drinkPotion, releaseCharge, startCharge, tryAttack, tryDodge } from "./player";
+import { cam, keys, $, toast } from "./core";
+import { castSkill, drinkPotion, releaseCharge, startCharge, tryAttack, tryDodge, playEmote } from "./player";
 import { interact } from "./sanctuary";
 import { dialogOpen, openTravel } from "./dialog";
 import { toggleCharPanel, toggleInvPanel } from "./panels";
 import { canvas } from "./input";
 import { clampStick, stickKeys, wantsTouchUi, type MoveKey } from "../logic/touch";
+import { EMOTES } from "../logic/emotes";
 
 if (wantsTouchUi(matchMedia("(pointer: coarse)").matches, location.search)) {
   document.body.classList.add("touch");
@@ -21,7 +22,7 @@ if (wantsTouchUi(matchMedia("(pointer: coarse)").matches, location.search)) {
       <button id="tPot" data-k="pot">물약</button>
       <button id="tAct" data-k="act">상호작용</button>
     </div>
-    <div id="tMenu"><button data-k="inv">가방</button><button data-k="char">능력</button><button data-k="travel">이동</button></div>`;
+    <div id="tMenu"><button data-k="inv">가방</button><button data-k="char">능력</button><button data-k="travel">이동</button><button data-k="emote">이모트</button></div>`;
   document.body.appendChild(root);
 
   const stick = root.querySelector<HTMLElement>("#tStick")!, knob = root.querySelector<HTMLElement>("#tKnob")!;
@@ -43,6 +44,7 @@ if (wantsTouchUi(matchMedia("(pointer: coarse)").matches, location.search)) {
   const endStick = (e: PointerEvent) => { if (e.pointerId !== stickId) return; stickId = -1; knob.style.transform = ""; setKeys([]); };
   stick.addEventListener("pointerup", endStick); stick.addEventListener("pointercancel", endStick);
 
+  let emoteIdx = 0; // 이모트 버튼: 누를 때마다 다음 동작
   // 버튼: 누르는 즉시 동작(강공격은 누르고 있는 동안 모으기)
   root.querySelectorAll<HTMLButtonElement>("button[data-k]").forEach((b) => {
     const k = b.dataset.k!;
@@ -52,6 +54,7 @@ if (wantsTouchUi(matchMedia("(pointer: coarse)").matches, location.search)) {
       if (k === "atk") tryAttack(); else if (k === "dodge") tryDodge(); else if (k === "heavy") startCharge();
       else if (k === "pot") drinkPotion(); else if (k === "act") interact();
       else if (k === "inv") toggleInvPanel(); else if (k === "char") toggleCharPanel(); else if (k === "travel") openTravel();
+      else if (k === "emote") { const em = EMOTES[emoteIdx++ % EMOTES.length]; playEmote(em.id); toast(em.name); }
     });
     const up = () => { b.classList.remove("down"); if (k === "heavy") releaseCharge(); };
     b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up);
