@@ -5,6 +5,19 @@ import { regionById, pointInRegion } from "../logic/regions";
 import { mulberry32 } from "./world";
 import { mergeStatic } from "./mergeStatic";
 
+let roomMat: THREE.MeshStandardMaterial | null = null, lampLight: THREE.PointLight | null = null, beam: THREE.Group | null = null;
+let lamp = 0;
+/** 등대 불: litNow가 참이면 0→1로 서서히 켜지고 빛줄기가 돈다 */
+export function updateLighthouse(litNow: boolean, t: number, dt: number) {
+  if (!roomMat || !lampLight || !beam) return;
+  lamp = Math.max(0, Math.min(1, lamp + (litNow ? dt / 2.5 : -dt / 2.5)));
+  roomMat.emissiveIntensity = 0.05 + lamp * 2.6;
+  lampLight.intensity = lamp * (22 + Math.sin(t * 5) * 2);
+  beam.visible = lamp > 0.01; beam.rotation.y = t * 0.9;
+  ((beam.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.16 * lamp;
+}
+export const lighthouseLamp = () => lamp;
+
 /** 잠긴 해안 전용 장식: 난파선 선체, 등대, 산호·조개, 소금 결정, 밧줄 말뚝, 물웅덩이, 관문. 전부 코드 모델링. */
 export function buildCoastDecor(scene: THREE.Scene, obstacles: Circle[], avoid: (x: number, z: number) => boolean) {
   const rg = regionById("drownedCoast");
@@ -45,12 +58,19 @@ export function buildCoastDecor(scene: THREE.Scene, obstacles: Circle[], avoid: 
   const lx = 140, lz = -300, ly = heightAt(lx, lz);
   const tower = new THREE.Group();
   for (let i = 0; i < 6; i++) { const seg = new THREE.Mesh(new THREE.CylinderGeometry(2.1 - i * 0.22, 2.3 - i * 0.22, 2.4, 10), i % 2 ? stripeWhite : stripeRed); seg.position.y = 1.2 + i * 2.4; seg.castShadow = true; tower.add(seg); }
-  const room = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1.8, 10), lampMat); room.position.y = 15.3; tower.add(room);
   const cap = new THREE.Mesh(new THREE.ConeGeometry(1.9, 1.6, 10), stripeRed); cap.position.y = 17.0; tower.add(cap);
   const rail = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.07, 5, 18), stone); rail.rotation.x = Math.PI / 2; rail.position.y = 14.3; tower.add(rail);
   tower.position.set(lx, ly - 0.2, lz); scene.add(tower); mergeStatic(tower);
   obstacles.push({ x: lx, z: lz, r: 2.6 });
-  const lampLight = new THREE.PointLight("#7fd8f0", 9, 26, 2); lampLight.position.set(lx, ly + 15.3, lz); scene.add(lampLight);
+  // 등실: 봉화(등대 아래)를 밝히기 전엔 꺼져 있고, 밝히면 불이 켜지며 빛줄기가 돈다(updateLighthouse)
+  roomMat = new THREE.MeshStandardMaterial({ color: "#26343a", emissive: "#9fe8ff", emissiveIntensity: 0.05, roughness: 0.4 });
+  const room = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1.8, 10), roomMat); room.position.set(lx, ly + 15.1, lz); scene.add(room);
+  lampLight = new THREE.PointLight("#7fd8f0", 0, 40, 2); lampLight.position.set(lx, ly + 15.3, lz); scene.add(lampLight);
+  beam = new THREE.Group();
+  const beamMat = new THREE.MeshBasicMaterial({ color: "#aef0ff", transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(4.2, 34, 14, 1, true), beamMat); cone.rotation.z = Math.PI / 2; cone.position.x = 17; beam.add(cone);
+  const cone2 = cone.clone(); cone2.position.x = -17; cone2.rotation.z = -Math.PI / 2; beam.add(cone2);
+  beam.position.set(lx, ly + 15.2, lz); beam.visible = false; scene.add(beam);
 
   // 산호·조개·소금 결정
   const coralG = new THREE.ConeGeometry(0.16, 1, 5).translate(0, 0.5, 0);
