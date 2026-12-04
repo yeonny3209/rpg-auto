@@ -106,8 +106,10 @@ import { riftLoot } from "../src/logic/rift";
 import { MATS } from "../src/logic/bag";
 import { evaluate, emptyTitles, recordRift, sanitizeTitles, TITLES } from "../src/logic/titles";
 describe("조수 균열 보상·균열 칭호", () => {
-  it("조수 균열만 소금 결정·진주를 주고 단계에 비례", () => {
-    expect(riftLoot("plains", 50)).toEqual({});
+  it("테마마다 전용 재료를 주고 단계에 비례(조수 = 소금 결정·진주)", () => {
+    expect(riftLoot("plains", 50)).toEqual({ ashLump: 12 });
+    expect(riftLoot("forest", 20).mireSap).toBe(5);
+    expect(riftLoot("nope", 5)).toEqual({});
     expect(riftLoot("coast", 1).saltCrystal).toBe(3);
     expect(riftLoot("coast", 1).deepPearl).toBeUndefined();
     expect(riftLoot("coast", 100).saltCrystal).toBe(15);

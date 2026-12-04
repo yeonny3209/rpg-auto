@@ -300,7 +300,7 @@ function renderRift() {
   const sample = scaleStats((enemyDataR as Record<string, { hp: number; atk: number; level: number; exp: number; gold: number[] }>).ashCharger, tier, 1, riftHeats), hm = heatMods(riftHeats), wk = weeklyPlan(thisWeek()), top = Object.entries(riftRec.bestTime).sort((a, b) => Number(b[0]) - Number(a[0])).slice(0, 4);
   const bt = riftRec.bestTime[String(tier)];
   $("dialog").innerHTML = `<div class="dn">${current!.def.name} <span class="dr">재의 균열 · 최고 ${riftRec.best}단계 · 클리어 ${riftRec.clears}회</span></div>
-    <div class="shop-h">방 ${RIFT.rooms}개를 차례로 돌파하고 보스를 쓰러뜨린다. 쓰러지면 보상 없이 쫓겨난다. 단계가 오를수록 적이 강해지고 보상이 늘어난다.${riftRec.unlocked >= 70 ? " 70단계 이상에서 나오는 조수 균열은 클리어하면 소금 결정·심해 진주를 준다." : ""}</div>
+    <div class="shop-h">방 ${RIFT.rooms}개를 차례로 돌파하고 보스를 쓰러뜨린다. 쓰러지면 보상 없이 쫓겨난다. 단계가 오를수록 적이 강해지고 보상이 늘어난다. 클리어하면 그 균열 테마의 재료를 준다${riftRec.unlocked >= 70 ? "(70단계 이상의 조수 균열은 소금 결정·심해 진주)" : ""}.</div>
     <div class="shop-cols" style="grid-template-columns:1fr">
       <div class="shop-row" style="border-color:#ffb347"><span><b>${tier}단계</b> / 해금 ${riftRec.unlocked}<br><span class="craft-need">돌격병 기준 적 Lv ${sample.level} · 체력 ${sample.hp} · 공격 ${sample.atk}${bt ? ` · 최단 ${Math.floor(bt / 60)}:${String(bt % 60).padStart(2, "0")}` : ""}</span></span><span class="sp"><button data-act="dn">▼</button> <button data-act="up">▲</button> <button data-act="go">입장</button></span></div>
       <div class="shop-h" style="margin-top:6px">열기(선택) — 켤수록 어려워지고 보상 +${Math.round(hm.reward * 100)}%${riftHeats.length ? " (최단 기록에는 반영되지 않음)" : ""}</div>

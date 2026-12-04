@@ -21,7 +21,10 @@
         "ashSpitter",
         "ashCharger"
       ],
-      "boss": "boarKing"
+      "boss": "boarKing",
+      "loot": [
+        { "id": "ashLump", "base": 2, "perTier": 0.2 }
+      ]
     },
     {
       "id": "forest",
@@ -31,7 +34,10 @@
         "sporeCaster",
         "bogBrute"
       ],
-      "boss": "mireMother"
+      "boss": "mireMother",
+      "loot": [
+        { "id": "mireSap", "base": 2, "perTier": 0.15 }
+      ]
     },
     {
       "id": "desert",
@@ -41,7 +47,10 @@
         "shardSpitter",
         "duneRusher"
       ],
-      "boss": "glassColossus"
+      "boss": "glassColossus",
+      "loot": [
+        { "id": "glassShard", "base": 2, "perTier": 0.15 }
+      ]
     },
     {
       "id": "frost",
@@ -51,7 +60,10 @@
         "icicleArcher",
         "frostKnight"
       ],
-      "boss": "frozenLord"
+      "boss": "frozenLord",
+      "loot": [
+        { "id": "frostShard", "base": 2, "perTier": 0.12 }
+      ]
     },
     {
       "id": "abyss",
@@ -61,7 +73,10 @@
         "ashSeer",
         "abyssWarden"
       ],
-      "boss": "ashLord"
+      "boss": "ashLord",
+      "loot": [
+        { "id": "abyssAsh", "base": 2, "perTier": 0.12 }
+      ]
     },
     {
       "id": "coast",
