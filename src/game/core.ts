@@ -15,6 +15,7 @@ import { engraveBonus, type Trace } from "../logic/embers";
 import { type LevelState } from "../logic/progression";
 import { derive, emptyAttrs, ATTR_KEYS, type Attrs } from "../logic/stats";
 import { serialize, deserialize } from "../logic/save";
+import { emptyTitles, type TitleState } from "../logic/titles";
 import { generateItem, RARITIES, rarityOf, equipmentStats, ITEM_CFG, type Item, type Equipment } from "../logic/items";
 import { makeStamina, isInvulnerable } from "../logic/stamina";
 import { emptyQuests, type QuestState } from "../logic/quests";
@@ -67,6 +68,7 @@ export const player = {
   skillLv: {} as SkillLevels, // 스킬 수련 단계(2 이상만 기록)
   spec: null as SpecId | null, // 15레벨 전문화
   bounty: emptyBounty() as BountyState, // 의뢰 게시판 상태
+  titles: emptyTitles() as TitleState, // 칭호
   ng: 0, // 회차
   potionCd: 0,
   attackT: 0, // 공격 모션 남은 시간
@@ -147,7 +149,7 @@ export function saveGame() {
   if (saveGuard.locked) return;
   try {
     const raw = serialize({ level: player.lv.level, exp: player.lv.exp, statPoints: player.lv.statPoints, attrs: player.attrs, gold: player.gold, inventory: player.inventory, equipment: player.equipment,
-      embers: player.embers, litBeacons: beacons.filter((b) => b.lit).map((b) => b.def.id), respawnBeacon: player.respawnBeacon, trace: player.trace, classId: player.cls, quests: player.quests, bag: player.bag, skillLv: player.skillLv, spec: player.spec, bounty: player.bounty, ng: player.ng });
+      embers: player.embers, litBeacons: beacons.filter((b) => b.lit).map((b) => b.def.id), respawnBeacon: player.respawnBeacon, trace: player.trace, classId: player.cls, quests: player.quests, bag: player.bag, skillLv: player.skillLv, spec: player.spec, bounty: player.bounty, titles: player.titles, ng: player.ng });
     localStorage.setItem(SAVE_KEY, raw);
     for (const h of savedHooks) h(raw);
   } catch { /* 저장 불가 환경(시크릿 모드 등)은 무시 */ }
@@ -172,6 +174,7 @@ export function loadGame(): boolean {
   player.spec = validSpec(d.classId, d.spec);
   player.bounty = d.bounty;
   player.ng = d.ng ?? 0;
+  player.titles = d.titles ?? emptyTitles();
   setClass(d.classId, false);
   return true;
 }

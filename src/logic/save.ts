@@ -8,9 +8,10 @@ import { sanitizeBag, type Bag } from "./bag";
 import { SLOT_IDS, type Equipment, type Item } from "./items";
 import type { EmberState, Trace } from "./embers";
 import { emptyQuests, sanitize as sanitizeQuests, type QuestState } from "./quests";
+import { sanitizeTitles, type TitleState } from "./titles";
 import { isClassId, DEFAULT_CLASS, type ClassId } from "./classes";
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 export interface SaveData {
   version: number;
@@ -32,6 +33,7 @@ export interface SaveData {
   spec: SpecId | null;
   bounty: BountyState;
   ng?: number; // 회차(0 = 첫 회차)
+  titles?: TitleState; // 칭호(처치·방문 기록과 해금·선택)
   savedAt: number;
 }
 
@@ -57,6 +59,7 @@ function migrate(o: any): any {
   if (o.version === 6) o = { ...o, version: 7, skillLv: {} };
   if (o.version === 7) o = { ...o, version: 8, spec: null, bounty: emptyBounty() };
   if (o.version === 8) o = { ...o, version: 9, ng: 0 };
+  if (o.version === 9) o = { ...o, version: 10 };
   return o;
 }
 
@@ -84,7 +87,7 @@ export function deserialize(raw: string | null, maxLevel = 40, invCap = 30): Sav
   const attrs = Object.fromEntries(ATTR_KEYS.map((k) => [k, Math.floor(o.attrs[k])])) as Attrs;
   return {
     version: SAVE_VERSION, level: o.level, exp: o.exp, statPoints: Math.floor(o.statPoints), attrs, gold: Math.floor(o.gold),
-    inventory, equipment, embers: { held: Math.floor(o.embers.held), banked: Math.floor(o.embers.banked) }, litBeacons, respawnBeacon, trace, classId, quests: sanitizeQuests(o.quests), bag: sanitizeBag(o.bag), skillLv: sanitizeSkillLevels(o.skillLv), spec: validSpec(isClassId(o.classId) ? o.classId : null, o.spec), bounty: sanitizeBounty(o.bounty), ng: clampNg(o.ng),
+    inventory, equipment, embers: { held: Math.floor(o.embers.held), banked: Math.floor(o.embers.banked) }, litBeacons, respawnBeacon, trace, classId, quests: sanitizeQuests(o.quests), bag: sanitizeBag(o.bag), skillLv: sanitizeSkillLevels(o.skillLv), spec: validSpec(isClassId(o.classId) ? o.classId : null, o.spec), bounty: sanitizeBounty(o.bounty), ng: clampNg(o.ng), titles: sanitizeTitles(o.titles),
     savedAt: isNum(o.savedAt) ? o.savedAt : 0,
   };
 }

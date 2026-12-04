@@ -91,6 +91,7 @@ if (loaded) toast(`이어하기 — Lv ${player.lv.level}`);
 (window as any).__game = {
   tide: { now: tideNow, chests: tideChests },
   lighthouse: lighthouseLamp,
+  titles: () => player.titles,
   setClass,
   visibleCensus: () => { const fr = new THREE.Frustum(); fr.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const out: [string, number, number][] = []; scene.children.forEach((k: any) => { let n = 0, sh = 0; k.traverse((o: any) => { if (o.isMesh && o.visible && (o.frustumCulled === false || fr.intersectsObject(o))) { n++; if (o.castShadow) sh++; } }); if (n) out.push([k.name || k.type + ":" + k.children.length, n, sh]); }); return out.sort((a, b) => b[1] - a[1]).slice(0, 12); },
   sceneCensus: () => { const c: Record<string, number> = {}; scene.children.forEach((k: any) => { let n = 0; k.traverse((o: any) => { if (o.isMesh) n++; }); const key = k.isInstancedMesh ? "instanced" : k.type + (n > 150 ? ":big" : n > 40 ? ":mid" : n > 8 ? ":small" : ":tiny"); c[key] = (c[key] || 0) + n; c[key + "#"] = (c[key + "#"] || 0) + 1; }); return c; },

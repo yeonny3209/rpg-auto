@@ -226,3 +226,10 @@ body.touch .am-row button { min-height: 44px; font-size: 14px; }
 #bossIntro .bi-s { margin-top: 6px; font-size: 17px; letter-spacing: 4px; color: #e8d9b0; text-shadow: 0 0 8px #000; }
 #bossIntro.play { animation: bossIntro 3.2s ease-out forwards; }
 @keyframes bossIntro { 0% { opacity: 0; transform: scale(1.35); letter-spacing: 18px; } 12% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(0.98); } }
+
+#charPanel .ttl-h { margin: 12px 0 4px; font-size: 13px; color: #e8c880; }
+#charPanel .titles { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 4px; }
+#charPanel .ttl { padding: 4px 8px; border-radius: 6px; background: #1a1612; border: 1px solid #3a322a; font-size: 11px; color: #8a7e6c; display: grid; grid-template-columns: 1fr auto; gap: 0 8px; }
+#charPanel .ttl b { color: #8a7e6c; font-size: 12px; } #charPanel .ttl span { grid-column: 1; } #charPanel .ttl i { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: #c9b890; font-style: normal; }
+#charPanel .ttl.got { color: #cdbf9c; cursor: pointer; border-color: #6a5a3a; } #charPanel .ttl.got b { color: #f0d890; }
+#charPanel .ttl.on { background: #3a2f1a; border-color: #e8c880; }

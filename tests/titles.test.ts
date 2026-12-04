@@ -1,0 +1,54 @@
+import { describe, it, expect } from "vitest";
+import { TITLES, emptyTitles, recordKill, recordRegion, recordTreasure, evaluate, progressOf, setActive, sanitizeTitles, displayName, titleDef } from "../src/logic/titles";
+import enemies from "../data/enemies.json";
+import regions from "../data/regions.json";
+import { QUESTS } from "../src/logic/quests";
+
+describe("칭호", () => {
+  it("데이터: id 중복 없음, 조건 대상(적·지역·퀘스트)이 실제로 있다", () => {
+    expect(new Set(TITLES.map((t) => t.id)).size).toBe(TITLES.length);
+    for (const t of TITLES) {
+      const c = t.cond as any;
+      if (c.type === "kill") { expect((enemies as any)[c.target], t.id).toBeDefined(); expect(c.count).toBeGreaterThan(0); }
+      if (c.type === "region") expect(regions.regions.some((r) => r.id === c.target), t.id).toBe(true);
+      if (c.type === "quest") expect(QUESTS.some((q) => q.id === c.target), t.id).toBe(true);
+      if (c.type === "treasure") expect(c.count).toBeGreaterThan(0);
+      expect(t.name.length).toBeGreaterThan(1); expect(t.desc.length).toBeGreaterThan(3);
+    }
+  });
+  it("처치 누적: 조건 수만큼 잡아야 해금", () => {
+    let s = emptyTitles();
+    for (let i = 0; i < 49; i++) s = recordKill(s, "tideCrawler");
+    expect(evaluate(s, []).fresh).not.toContain("crabHunter");
+    s = recordKill(s, "tideCrawler");
+    const r = evaluate(s, []);
+    expect(r.fresh).toContain("crabHunter"); expect(r.state.unlocked).toContain("crabHunter");
+    expect(progressOf(titleDef("crabHunter")!, s, [])).toEqual([50, 50]);
+  });
+  it("보스 한 번, 지역 방문, 퀘스트 완료, 보물 줍기", () => {
+    let s = recordKill(emptyTitles(), "brineCaptain");
+    s = recordRegion(recordRegion(s, "whisperCove"), "whisperCove");
+    expect(s.regions).toEqual(["whisperCove"]);
+    s = recordTreasure(s, 10);
+    const r = evaluate(s, ["cove3", "main17"]);
+    for (const id of ["captainSlayer", "coveGuest", "shellCollector", "fisherFriend", "keeper"]) expect(r.fresh, id).toContain(id);
+    expect(r.fresh).not.toContain("pearlHunter");
+  });
+  it("이미 해금한 칭호는 다시 알리지 않는다", () => {
+    const first = evaluate(recordRegion(emptyTitles(), "drownedCoast"), []);
+    expect(first.fresh).toEqual(["coastGuest"]);
+    expect(evaluate(first.state, []).fresh).toEqual([]);
+  });
+  it("칭호 선택: 얻은 것만 고를 수 있고 null로 해제", () => {
+    let s = evaluate(recordRegion(emptyTitles(), "drownedCoast"), []).state;
+    expect(setActive(s, "crabHunter").active).toBeNull();
+    s = setActive(s, "coastGuest"); expect(displayName(s)).toBe("물에 잠긴 땅의 방문자");
+    expect(displayName(setActive(s, null))).toBeNull();
+  });
+  it("저장 정리: 깨진 값·없는 칭호 제거, 선택은 해금된 것만", () => {
+    expect(sanitizeTitles(null)).toEqual(emptyTitles());
+    const s = sanitizeTitles({ kills: { a: 3, b: -1, c: "x" }, regions: ["r", 5, "r"], treasures: 7.9, unlocked: ["keeper", "nope", "keeper"], active: "coveGuest" });
+    expect(s).toEqual({ kills: { a: 3 }, regions: ["r"], treasures: 7, unlocked: ["keeper"], active: null });
+    expect(sanitizeTitles({ unlocked: ["keeper"], active: "keeper" }).active).toBe("keeper");
+  });
+});

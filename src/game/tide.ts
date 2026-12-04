@@ -5,6 +5,7 @@ import { bagAdd, MATS } from "../logic/bag";
 import { tideAt, TIDE, treasureSpots, treasureReward, treasureKey, fmtLeft, waterRise, type TideState } from "../logic/tide";
 import { $, floater, player, scene } from "./core";
 import { sfx } from "./sfx";
+import { titleTreasure } from "./questflow";
 
 /** 밀물/썰물: 해안 두 지역의 물 면이 오르내리고, 썰물에는 드러난 보물 조개를 줍는다. 시각은 UTC 초라 협동 접속자 모두 같다. */
 export const nowSec = () => (window as any).__tideNow ?? Date.now() / 1000; // 검증용으로 시각을 덮어쓸 수 있다
@@ -54,6 +55,7 @@ export function updateTide(t: number) {
     let txt = `◆ +${r.gold}`;
     if (r.mat) { const res = bagAdd(player.bag, r.mat as any, 1); player.bag = res.bag; if (res.added) txt += `  ${(MATS as any)[r.mat].name} ×1`; }
     floater(c.mesh.position.clone().setY(c.mesh.position.y + 1.4), txt, "exp"); sfx.pickup();
+    titleTreasure();
     collected.add(c.key); scene.remove(c.mesh); chests.splice(i, 1);
   }
   const tag = $("tideTag");

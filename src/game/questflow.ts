@@ -2,6 +2,9 @@
 import { reportKill as bountyKill, progressOf } from "../logic/bounty";
 import { $, player, saveGame, toast, floater } from "./core";
 import { progress, questDef, isReady, NPCS, type Rewards } from "../logic/quests";
+import { evaluate, recordKill, recordRegion, recordTreasure, titleDef, type TitleState } from "../logic/titles";
+import { sfx } from "./sfx";
+import { renderCharPanel } from "./panels";
 import { gainExp } from "../logic/progression";
 import { generateItem, ITEM_CFG } from "../logic/items";
 import { onLevelUp } from "./player";
@@ -68,3 +71,15 @@ export function renderQuestLog() {
         q.objectives.map((o, i) => `<div class="qo">${o.label} ${player.quests.active[id][i]}/${o.count}</div>`).join("")) + `</div>`;
   }).join("");
 }
+
+/** 칭호: 기록을 바꾸고, 새로 해금된 게 있으면 알린다 */
+export function noteTitle(f: (s: TitleState) => TitleState) {
+  const r = evaluate(f(player.titles), player.quests.done);
+  player.titles = r.state;
+  for (const id of r.fresh) { toast(`칭호 획득 — 「${titleDef(id)!.name}」`); sfx.levelUp(); }
+  if (r.fresh.length) { saveGame(); renderCharPanel(); }
+}
+export const titleKill = (id: string) => noteTitle((s) => recordKill(s, id));
+export const titleRegion = (id: string) => noteTitle((s) => recordRegion(s, id));
+export const titleTreasure = () => noteTitle((s) => recordTreasure(s, 1));
+export const titleCheck = () => noteTitle((s) => s);

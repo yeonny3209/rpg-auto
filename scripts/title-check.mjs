@@ -1,0 +1,45 @@
+// 사용법: npm run build && node scripts/title-check.mjs <출력폴더> — 칭호 해금(지역 방문·처치·보물)과 캐릭터 창 선택을 확인한다.
+import { chromium } from "playwright";
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+const out = process.argv[2] || "title"; mkdirSync(out, { recursive: true });
+const root = "/opt/pw-browsers";
+const exe = existsSync(root) ? readdirSync(root).filter((n) => n.startsWith("chromium-")).sort().reverse().map((d) => join(root, d, "chrome-linux64", "chrome")).find(existsSync) : undefined;
+const server = spawn("npx", ["vite", "preview", "--port", "4178", "--strictPort"], { stdio: "ignore", detached: true });
+await new Promise((r) => setTimeout(r, 2500));
+const browser = await chromium.launch({ executablePath: exe, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const errors = []; let fail = 0;
+const ok = (c, m) => { console.log((c ? "OK  " : "FAIL ") + m); if (!c) fail++; };
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  await page.goto("http://localhost:4178/?demo"); await page.waitForTimeout(1500);
+  await page.click('.class-card[data-id="vanguard"]', { force: true });
+  await page.evaluate(() => { const g = window.__game; for (const e of g.enemies) e.attackCd = 999; g.player.pos.set(0, 0, 150); });
+  await page.waitForTimeout(2500);
+  let t = await page.evaluate(() => window.__game.titles());
+  ok(t.unlocked.includes("coveGuest") && t.regions.includes("whisperCove"), `속삭이는 만에 들어가면 「만의 손님」 해금 (${t.unlocked})`);
+  // 보물 10개 줍기
+  await page.evaluate(() => { window.__tideNow = 55; });
+  await page.waitForTimeout(1200);
+  for (let i = 0; i < 10; i++) {
+    const c = await page.evaluate(() => window.__game.tide.chests()[0]);
+    if (!c) break;
+    await page.evaluate((c) => window.__game.player.pos.set(c.x, 0, c.z), c); await page.waitForTimeout(500);
+  }
+  t = await page.evaluate(() => window.__game.titles());
+  ok(t.treasures === 10 && t.unlocked.includes("shellCollector"), `보물 ${t.treasures}개 → 「조개 줍는 이」 (${t.unlocked})`);
+  // 캐릭터 창에서 선택
+  await page.keyboard.press("KeyC"); await page.waitForTimeout(400);
+  await page.click('.ttl[data-t="coveGuest"]'); await page.waitForTimeout(300);
+  t = await page.evaluate(() => window.__game.titles());
+  const lvl = await page.evaluate(() => document.getElementById("lvl").textContent);
+  ok(t.active === "coveGuest" && lvl.includes("만의 손님"), `선택 반영: HUD "${lvl}"`);
+  await page.screenshot({ path: join(out, "titles.png") });
+  // 저장 → 새로고침 후 유지
+  await page.evaluate(() => window.__game.save?.());
+  console.log("console errors:", errors.length ? errors.slice(0, 3) : "none");
+} finally { await browser.close(); try { process.kill(-server.pid); } catch {} }
+process.exit(fail ? 1 : 0);

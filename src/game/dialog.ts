@@ -16,7 +16,7 @@ import { buyPrice, sellPrice, makeStock, tryBuy, trySell } from "../logic/shop";
 import { ITEM_CFG } from "../logic/items";
 import { itemTooltip, renderInvPanel } from "./panels";
 import { dialogFor, accept, turnIn, isReady, type Dialog } from "../logic/quests";
-import { grantRewards, renderQuestLog } from "./questflow";
+import { grantRewards, renderQuestLog, titleCheck } from "./questflow";
 import { sfx } from "./sfx";
 import { rarityOf, type RarityId } from "../logic/items";
 import type { Npc } from "./npcs";
@@ -418,6 +418,7 @@ export function dialogPrimary() {
     if (r) { player.quests = r.qs; grantRewards(r.rewards); toast(`퀘스트 완료 — ${d.quest.name}`); sfx.levelUp(); if (d.quest.id === NG.unlockQuest && player.quests.done.includes(d.quest.id)) endingFlag = true; }
   }
   renderQuestLog();
+  titleCheck();
   saveGame();
   closeDialog();
   if (endingFlag) { endingFlag = false; setTimeout(showEnding, 600); }

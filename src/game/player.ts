@@ -28,7 +28,7 @@ import { enemies, type Enemy } from "./enemies";
 import { syncTrace } from "./sanctuary";
 import { spawnLoot } from "./loot";
 import { renderCharPanel } from "./panels";
-import { reportBounty, reportQuest } from "./questflow";
+import { reportBounty, reportQuest, titleKill } from "./questflow";
 import { tutorialEvent } from "./tutorial";
 import { bossCfg, type BossId } from "../logic/boss";
 import { applyPose, weaponSpan, type RigOpts } from "./attackRig";
@@ -482,6 +482,7 @@ export function killEnemy(e: Enemy, opt: { reward?: boolean; silent?: boolean } 
   gainEmber(player.sk, EMBER.gainKill);
   reportQuest("kill", e.id);
   reportBounty(e.id);
+  titleKill(e.id);
   const gold = rollRange(e.def.gold as [number, number]);
   player.gold += gold;
   const r = gainExp(player.lv, e.def.exp);

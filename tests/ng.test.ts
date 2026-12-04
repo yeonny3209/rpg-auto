@@ -25,7 +25,7 @@ describe("NG+ 회차", () => {
   });
   it("저장 v9: 회차 저장·불러오기, v8은 0회차로 이주", () => {
     const d = { level: 2, exp: 0, statPoints: 0, attrs: { str: 0, agi: 0, wis: 0, vit: 0 }, gold: 0, inventory: [], equipment: {}, embers: { held: 0, banked: 0 }, litBeacons: [], respawnBeacon: "lastLight", trace: null, classId: null, quests: { active: {}, done: [] }, bag: {}, skillLv: {}, spec: null, bounty: { seed: 1, active: null, done: 0 } };
-    expect(SAVE_VERSION).toBe(9);
+    expect(SAVE_VERSION).toBe(10);
     expect(deserialize(serialize({ ...d, ng: 3 }))!.ng).toBe(3);
     expect(deserialize(serialize({ ...d, ng: 99 }))!.ng).toBe(NG.max);
     const v8 = JSON.stringify({ ...d, version: 8, savedAt: 1 });

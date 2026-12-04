@@ -1,4 +1,5 @@
 import { itemIcon } from "./icons";
+import { TITLES, titleDef, progressOf, setActive } from "../logic/titles";
 import { MAT_IDS, MATS } from "../logic/bag";
 import { classDef } from "../logic/classes";
 import prog from "../../data/progression.json";
@@ -117,7 +118,13 @@ export function renderCharPanel() {
       <div>방어력 <b>${d.def}</b></div><div>스태미나 <b>${d.maxStamina}</b></div>
       <div>치명타 <b>${(d.critChance * 100).toFixed(1)}%</b></div><div>회피 비용 <b>${Math.round(DC.staminaCost * d.dodgeCostMul)}</b></div>
     </div>
-    <div class="hint">C 닫기 · 진행 상황은 자동 저장</div>`;
+    <h4 class="ttl-h">칭호 ${player.titles.unlocked.length}/${TITLES.length}${player.titles.active ? ` · 지금: 「${titleDef(player.titles.active)!.name}」` : ""}</h4>
+    <div class="titles">${TITLES.map((t) => { const got = player.titles.unlocked.includes(t.id), [a, b] = progressOf(t, player.titles, player.quests.done);
+      return `<div class="ttl ${got ? "got" : ""} ${player.titles.active === t.id ? "on" : ""}" ${got ? `data-t="${t.id}"` : ""}><b>${got ? t.name : "???"}</b><span>${got ? t.desc : t.desc.replace(/\d+/g, "◇")}</span>${got ? "" : `<i>${b > 1 ? `${a}/${b}` : "미달성"}</i>`}</div>`; }).join("")}</div>
+    <div class="hint">C 닫기 · 얻은 칭호를 눌러 선택/해제 · 진행 상황은 자동 저장</div>`;
+  el.querySelectorAll(".ttl[data-t]").forEach((n) =>
+    n.addEventListener("click", (ev) => { ev.stopPropagation(); const id = (n as HTMLElement).dataset.t!; player.titles = setActive(player.titles, player.titles.active === id ? null : id); saveGame(); renderCharPanel(); })
+  );
   el.querySelectorAll("button[data-k]").forEach((b) =>
     b.addEventListener("click", (ev) => { ev.stopPropagation(); spendPoint((b as HTMLElement).dataset.k as AttrKey); })
   );

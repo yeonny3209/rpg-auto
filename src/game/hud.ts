@@ -1,4 +1,6 @@
 import { scaledList, levelOf } from "../logic/skillLevel";
+import { titleRegion } from "./questflow";
+import { displayName } from "../logic/titles";
 import { activeSkills } from "../logic/specs";
 import { castBlock, EMBER } from "../logic/skills";
 import { engrave, engraveBonus, nextLevelProgress } from "../logic/embers";
@@ -97,7 +99,7 @@ export function updateDarkness(dt: number) {
     if (scene.fog instanceof THREE.Fog) scene.fog.color.lerp(fogTarget, Math.min(1, dt * 1.5));
     if (scene.background instanceof THREE.Color) scene.background.lerp(fogTarget, Math.min(1, dt * 1.5));
     if (rg.name !== regionNow) {
-      const first = regionNow === ""; regionNow = rg.name; $("zoneTag").textContent = `${rg.name} · 권장 Lv ${rg.recommendedLevel}${rg.trait ? ` · ${rg.trait.name}(${rg.trait.desc})` : ""}`;
+      const first = regionNow === ""; regionNow = rg.name; titleRegion(rg.id); $("zoneTag").textContent = `${rg.name} · 권장 Lv ${rg.recommendedLevel}${rg.trait ? ` · ${rg.trait.name}(${rg.trait.desc})` : ""}`;
       const dg = dangerOf(rg, player.lv.level);
       if (!first && dg !== "safe") toast(dg === "deadly" ? `${rg.name}: 권장 Lv ${rg.recommendedLevel} — 지금은 매우 위험해` : `${rg.name}: 권장 Lv ${rg.recommendedLevel} — 조금 버거울 수 있어`);
     }
@@ -165,7 +167,7 @@ export function updateHud() {
   if (player.buff.t > 0) bt.textContent = `🔥 강화 ${player.buff.t.toFixed(1)}s`;
   $("stFill").style.width = `${(player.stamina.value / player.stamina.max) * 100}%`;
   $("stFill").parentElement!.classList.toggle("empty", ui.stFlash > 0);
-  $("lvl").textContent = String(player.lv.level) + (player.ng ? ` · ${player.ng}회차` : "");
+  $("lvl").textContent = String(player.lv.level) + (player.ng ? ` · ${player.ng}회차` : "") + (displayName(player.titles) ? ` · ${displayName(player.titles)}` : "");
   $("hpFill").style.width = `${(player.hp / player.maxHp) * 100}%`;
   $("hpText").textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
   const need = expToNext(player.lv.level);
