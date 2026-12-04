@@ -72,6 +72,14 @@ export function riftReward(tier: number, timeSec: number, deaths: number, heats:
   return { gold: Math.round(rw.goldPerTier * tier * speed * pen), exp: Math.round(rw.expPerTier * tier * speed * pen), book: tier % rw.bookEvery === 0 ? 1 : 0 };
 }
 
+/** 테마 전용 재료 보상(조수 균열 = 소금 결정·심해 진주). 단계에 비례, 죽거나 열기를 켜도 줄지 않는다. 일반 균열의 개수이고 주간은 ×2 */
+export function riftLoot(theme: string, tier: number, mul = 1): Record<string, number> {
+  const t = cfg.themes.find((x) => x.id === theme) as { loot?: { id: string; base: number; perTier: number }[] } | undefined;
+  const out: Record<string, number> = {};
+  for (const l of t?.loot ?? []) { const n = Math.floor((l.base + l.perTier * clampTier(tier)) * mul); if (n > 0) out[l.id] = n; }
+  return out;
+}
+
 export function recordClear(rec: RiftRecord, tier: number, timeSec: number): RiftRecord {
   tier = clampTier(tier);
   const prev = rec.bestTime[tier];

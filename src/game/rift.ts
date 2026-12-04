@@ -3,10 +3,10 @@ import * as THREE from "three";
 import enemyData from "../../data/enemies.json";
 import { $, camera, cam, player, saveGame, toast } from "./core";
 import { createEnemy, clearRiftEnemies, enemies, type Enemy, type EnemyDef, type EnemyId } from "./enemies";
-import { generateRift, scaleStats, riftReward, recordClear, parseRecord, heatMods, heatOf, weekId, weeklyPlan, weeklyReward, RIFT, type RiftPlan, type RiftRecord } from "../logic/rift";
+import { generateRift, scaleStats, riftReward, recordClear, parseRecord, heatMods, heatOf, weekId, weeklyPlan, weeklyReward, riftLoot, RIFT, type RiftPlan, type RiftRecord } from "../logic/rift";
 import { clampWalkable } from "../logic/regions";
-import { bagAdd } from "../logic/bag";
-import { grantRewards } from "./questflow";
+import { bagAdd, isMatId, MATS } from "../logic/bag";
+import { grantRewards, titleRift, titleCheck } from "./questflow";
 import { sfx } from "./sfx";
 
 const KEY = "emberlands.rift";
@@ -85,8 +85,12 @@ function clear(r: Run) {
   saveRecord();
   grantRewards({ gold: rw.gold, exp: rw.exp });
   if (rw.book) player.bag = bagAdd(player.bag, "skillBook", rw.book).bag;
+  const loot = riftLoot(r.plan.theme, r.plan.tier, r.weekly !== undefined ? 2 : 1);
+  const lootTxt: string[] = [];
+  for (const [id, n] of Object.entries(loot)) if (isMatId(id)) { player.bag = bagAdd(player.bag, id, n).bag; lootTxt.push(`${MATS[id].name} +${n}`); }
+  if (r.weekly === undefined) titleRift(r.plan.tier, r.plan.theme); else titleCheck();
   sfx.levelUp();
-  toast(`균열 ${r.plan.tier}단계 클리어! ${fmt(r.t)} · ◆ +${rw.gold} · 경험치 +${rw.exp}${rw.book ? " · 비급 +1" : ""}`);
+  toast(`균열 ${r.plan.tier}단계 클리어! ${fmt(r.t)} · ◆ +${rw.gold} · 경험치 +${rw.exp}${rw.book ? " · 비급 +1" : ""}${lootTxt.length ? " · " + lootTxt.join(" · ") : ""}`);
   saveGame();
   r.wait = 5;
 }

@@ -101,3 +101,36 @@ describe("weekly rift", () => {
     expect(sanitizeRecord({ weekly: 2987.9 }).weekly).toBe(2987);
   });
 });
+
+import { riftLoot } from "../src/logic/rift";
+import { MATS } from "../src/logic/bag";
+import { evaluate, emptyTitles, recordRift, sanitizeTitles, TITLES } from "../src/logic/titles";
+describe("조수 균열 보상·균열 칭호", () => {
+  it("조수 균열만 소금 결정·진주를 주고 단계에 비례", () => {
+    expect(riftLoot("plains", 50)).toEqual({});
+    expect(riftLoot("coast", 1).saltCrystal).toBe(3);
+    expect(riftLoot("coast", 1).deepPearl).toBeUndefined();
+    expect(riftLoot("coast", 100).saltCrystal).toBe(15);
+    expect(riftLoot("coast", 100).deepPearl).toBe(3);
+    expect(riftLoot("coast", 100, 2).saltCrystal).toBe(30);
+    expect(riftLoot("coast", 70).saltCrystal).toBeGreaterThan(riftLoot("coast", 70 - 30).saltCrystal ?? 0);
+  });
+  it("보상 재료 id는 실제 재료이고 한 번에 상한(99)을 넘지 않는다", () => {
+    for (const t of RIFT.themes as { loot?: { id: string }[] }[]) for (const l of t.loot ?? []) expect(MATS).toHaveProperty(l.id);
+    for (const v of Object.values(riftLoot("coast", 100, 2))) expect(v).toBeLessThanOrEqual(99);
+  });
+  it("균열 칭호: 10단계·50단계·조수 테마", () => {
+    let s = recordRift(emptyTitles(), 5, "plains");
+    expect(evaluate(s, []).fresh).toEqual([]);
+    s = recordRift(s, 10, "plains");
+    expect(evaluate(s, []).fresh).toContain("riftWalker");
+    s = recordRift(s, 80, "coast");
+    const f = evaluate(s, []).fresh;
+    expect(f).toContain("tideRift"); expect(f).toContain("riftMaster");
+  });
+  it("옛 저장(riftBest 없음)도 안전, 칭호 순서는 뒤에만 추가", () => {
+    const o = sanitizeTitles({ kills: {}, regions: [], treasures: 2, unlocked: ["keeper"], active: "keeper" });
+    expect(o.riftBest).toBe(0); expect(o.riftThemes).toEqual([]);
+    expect(TITLES[12].id).toBe("pearlHunter"); expect(TITLES.length).toBe(16);
+  });
+});

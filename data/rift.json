@@ -71,7 +71,11 @@
         "lanternWraith",
         "wreckBrute"
       ],
-      "boss": "brineCaptain"
+      "boss": "brineCaptain",
+      "loot": [
+        { "id": "saltCrystal", "base": 3, "perTier": 0.12 },
+        { "id": "deepPearl", "base": 0, "perTier": 0.03 }
+      ]
     }
   ],
   "roomKinds": {

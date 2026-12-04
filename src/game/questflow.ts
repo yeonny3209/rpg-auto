@@ -2,7 +2,7 @@
 import { reportKill as bountyKill, progressOf } from "../logic/bounty";
 import { $, player, saveGame, toast, floater } from "./core";
 import { progress, questDef, isReady, NPCS, type Rewards } from "../logic/quests";
-import { evaluate, recordKill, recordRegion, recordTreasure, titleDef, type TitleState } from "../logic/titles";
+import { evaluate, recordKill, recordRegion, recordTreasure, recordRift, titleDef, type TitleState } from "../logic/titles";
 import { sfx } from "./sfx";
 import { renderCharPanel } from "./panels";
 import { gainExp } from "../logic/progression";
@@ -82,4 +82,5 @@ export function noteTitle(f: (s: TitleState) => TitleState) {
 export const titleKill = (id: string) => noteTitle((s) => recordKill(s, id));
 export const titleRegion = (id: string) => noteTitle((s) => recordRegion(s, id));
 export const titleTreasure = () => noteTitle((s) => recordTreasure(s, 1));
+export const titleRift = (tier: number, theme: string) => noteTitle((s) => recordRift(s, tier, theme));
 export const titleCheck = () => noteTitle((s) => s);

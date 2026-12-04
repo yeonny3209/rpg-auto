@@ -5,17 +5,22 @@ export type TitleCond =
   | { type: "quest"; target: string }
   | { type: "kill"; target: string; count: number }
   | { type: "region"; target: string }
-  | { type: "treasure"; count: number };
+  | { type: "treasure"; count: number }
+  | { type: "rift"; tier: number }
+  | { type: "riftTheme"; target: string };
 export interface TitleDef { id: string; name: string; desc: string; cond: TitleCond }
 export const TITLES = raw.titles as TitleDef[];
-export interface TitleState { kills: Record<string, number>; regions: string[]; treasures: number; unlocked: string[]; active: string | null }
+export interface TitleState { kills: Record<string, number>; regions: string[]; treasures: number; unlocked: string[]; active: string | null; riftBest: number; riftThemes: string[] }
 
-export const emptyTitles = (): TitleState => ({ kills: {}, regions: [], treasures: 0, unlocked: [], active: null });
+export const emptyTitles = (): TitleState => ({ kills: {}, regions: [], treasures: 0, unlocked: [], active: null, riftBest: 0, riftThemes: [] });
 export const titleDef = (id: string) => TITLES.find((t) => t.id === id);
 
 export const recordKill = (s: TitleState, enemyId: string): TitleState => ({ ...s, kills: { ...s.kills, [enemyId]: (s.kills[enemyId] ?? 0) + 1 } });
 export const recordRegion = (s: TitleState, regionId: string): TitleState => (s.regions.includes(regionId) ? s : { ...s, regions: [...s.regions, regionId] });
 export const recordTreasure = (s: TitleState, n = 1): TitleState => ({ ...s, treasures: s.treasures + n });
+
+/** 균열 클리어 기록: 일반 균열의 최고 단계와 클리어한 테마 */
+export const recordRift = (s: TitleState, tier: number, theme: string): TitleState => ({ ...s, riftBest: Math.max(s.riftBest, tier), riftThemes: s.riftThemes.includes(theme) ? s.riftThemes : [...s.riftThemes, theme] });
 
 /** [현재, 목표] — 조건 하나짜리라 진행도는 숫자 하나로 충분하다 */
 export function progressOf(t: TitleDef, s: TitleState, done: string[]): [number, number] {
@@ -23,6 +28,8 @@ export function progressOf(t: TitleDef, s: TitleState, done: string[]): [number,
   if (c.type === "quest") return [done.includes(c.target) ? 1 : 0, 1];
   if (c.type === "region") return [s.regions.includes(c.target) ? 1 : 0, 1];
   if (c.type === "kill") return [Math.min(s.kills[c.target] ?? 0, c.count), c.count];
+  if (c.type === "rift") return [Math.min(s.riftBest, c.tier), c.tier];
+  if (c.type === "riftTheme") return [s.riftThemes.includes(c.target) ? 1 : 0, 1];
   return [Math.min(s.treasures, c.count), c.count];
 }
 export const satisfied = (t: TitleDef, s: TitleState, done: string[]) => { const [a, b] = progressOf(t, s, done); return a >= b; };
@@ -45,7 +52,9 @@ export function sanitizeTitles(v: any): TitleState {
   const regions = Array.isArray(v.regions) ? [...new Set(v.regions.filter((r: any) => typeof r === "string"))] as string[] : [];
   const unlocked = Array.isArray(v.unlocked) ? [...new Set(v.unlocked.filter((id: any) => typeof id === "string" && titleDef(id)))] as string[] : [];
   const active = typeof v.active === "string" && unlocked.includes(v.active) ? v.active : null;
-  return { kills, regions, treasures: typeof v.treasures === "number" && Number.isFinite(v.treasures) && v.treasures > 0 ? Math.floor(v.treasures) : 0, unlocked, active };
+  const riftThemes = Array.isArray(v.riftThemes) ? [...new Set(v.riftThemes.filter((r: any) => typeof r === "string"))] as string[] : [];
+  const riftBest = typeof v.riftBest === "number" && Number.isFinite(v.riftBest) && v.riftBest > 0 ? Math.min(100, Math.floor(v.riftBest)) : 0;
+  return { kills, regions, riftBest, riftThemes, treasures: typeof v.treasures === "number" && Number.isFinite(v.treasures) && v.treasures > 0 ? Math.floor(v.treasures) : 0, unlocked, active };
 }
 export const displayName = (s: TitleState) => (s.active ? titleDef(s.active)?.name ?? null : null);
 /** 협동 접속자에게 보내는 번호(-1 = 없음). 데이터 순서가 곧 번호라 칭호를 중간에 끼워 넣지 말고 뒤에 추가한다. */

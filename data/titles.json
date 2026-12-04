@@ -12,6 +12,9 @@
     { "id": "lanternSnuffer", "name": "등불을 끄는 자", "desc": "등불 망령을 30마리 잡았다", "cond": { "type": "kill", "target": "lanternWraith", "count": 30 } },
     { "id": "captainSlayer", "name": "소금 선장을 눕힌 자", "desc": "소금 선장을 쓰러뜨렸다", "cond": { "type": "kill", "target": "brineCaptain", "count": 1 } },
     { "id": "lighthouseKeeper", "name": "불을 지키는 이", "desc": "등대지기 노아의 부탁을 모두 마쳤다", "cond": { "type": "quest", "target": "coast4" } },
-    { "id": "pearlHunter", "name": "진주 사냥꾼", "desc": "보물 조개를 50개 주웠다", "cond": { "type": "treasure", "count": 50 } }
+    { "id": "pearlHunter", "name": "진주 사냥꾼", "desc": "보물 조개를 50개 주웠다", "cond": { "type": "treasure", "count": 50 } },
+    {"id": "riftWalker", "name": "균열을 걷는 자", "desc": "재의 균열 10단계를 클리어했다", "cond": {"type": "rift", "tier": 10}},
+    {"id": "tideRift", "name": "조수를 건넌 자", "desc": "조수 균열을 한 번 클리어했다", "cond": {"type": "riftTheme", "target": "coast"}},
+    {"id": "riftMaster", "name": "균열의 주인", "desc": "재의 균열 50단계를 클리어했다", "cond": {"type": "rift", "tier": 50}}
   ]
 }
