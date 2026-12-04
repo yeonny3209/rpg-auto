@@ -174,8 +174,8 @@ describe("지역 6 잠긴 해안", () => {
     expect(Math.hypot(k.x - rg.x, k.z - rg.z)).toBeLessThan(rg.r);
     const last = QUESTS.find((q) => q.id === "coast4")!;
     expect(last.objectives[0].target).toBe("brineCaptain");
-    const exps = ids.map((id) => QUESTS.find((q) => q.id === id)!.rewards.exp);
-    expect([...exps].sort((a, b) => a - b)).toEqual(exps);
+    const exps = ids.map((id) => QUESTS.find((q) => q.id === id)!.rewards.exp as number);
+    expect([...exps].sort((a: number, b: number) => a - b)).toEqual(exps);
   });
   it("해안 재료는 제작에 쓰인다", async () => {
     const R: any[] = (await import("../data/recipes.json")).default as any;
