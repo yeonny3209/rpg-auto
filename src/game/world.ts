@@ -8,6 +8,7 @@ import { buildForestDecor } from "./forestDecor";
 import { buildDesertDecor } from "./desertDecor";
 import { buildFrostDecor } from "./frostDecor";
 import { buildAbyssDecor } from "./abyssDecor";
+import { buildCoastDecor } from "./coastDecor";
 import { buildRiftDecor } from "./riftDecor";
 import { buildVillage } from "./village";
 
@@ -146,6 +147,8 @@ export function buildWorld(scene: THREE.Scene): World {
   buildFrostDecor(scene, obstacles, (x, z) => clearR(x, z) || Math.hypot(x - 322, z + 122) < 7 || Math.hypot(x - cRg.x, z - (cRg.z + cRg.r)) < 10);
   const aRg = regionById("ashAbyss");
   buildAbyssDecor(scene, obstacles, (x, z) => clearR(x, z) || Math.hypot(x - 322, z + 272) < 7 || Math.hypot(x - aRg.x, z - (aRg.z + aRg.r)) < 10);
+  const kRg = regionById("drownedCoast");
+  buildCoastDecor(scene, obstacles, (x, z) => clearR(x, z) || Math.hypot(x - 140, z + 300) < 6 || Math.hypot(x - (kRg.x + kRg.r), z - kRg.z) < 10);
   buildRiftDecor(scene, obstacles);
   buildVillage(scene, obstacles);
 

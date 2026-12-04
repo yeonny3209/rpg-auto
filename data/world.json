@@ -97,6 +97,28 @@
       "z": -272,
       "litAtStart": false,
       "major": true
+    },
+    {
+      "id": "coastGate",
+      "name": "해안 관문 봉화",
+      "x": 226,
+      "z": -300,
+      "litAtStart": false
+    },
+    {
+      "id": "wreckGrave",
+      "name": "난파선 무덤 봉화",
+      "x": 170,
+      "z": -322,
+      "litAtStart": false
+    },
+    {
+      "id": "lighthouseFoot",
+      "name": "등대 아래 봉화",
+      "x": 132,
+      "z": -292,
+      "litAtStart": false,
+      "major": true
     }
   ],
   "beacon": {

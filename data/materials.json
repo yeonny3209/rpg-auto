@@ -84,5 +84,26 @@
     "max": 10,
     "price": 0,
     "desc": "재의 군주 안에서 마지막까지 타던 불씨. 최상급 장비 재료"
+  },
+  "saltCrystal": {
+    "name": "소금 결정",
+    "type": "material",
+    "max": 99,
+    "price": 12,
+    "desc": "잠긴 해안의 적에게서만 나오는 푸르스름한 결정. 해안 단조 재료"
+  },
+  "wreckTimber": {
+    "name": "난파 목재",
+    "type": "material",
+    "max": 99,
+    "price": 14,
+    "desc": "바닷물에 단단히 절은 난파선 목재. 해안 단조 재료"
+  },
+  "deepPearl": {
+    "name": "심해 진주",
+    "type": "material",
+    "max": 99,
+    "price": 40,
+    "desc": "소금 선장이 품고 있던 푸른 진주. 해안 단조 재료"
   }
 }

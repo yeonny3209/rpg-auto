@@ -121,6 +121,32 @@
       "relief": 2.4
     },
     {
+      "id": "drownedCoast",
+      "name": "잠긴 해안",
+      "x": 170,
+      "z": -300,
+      "r": 60,
+      "enemies": [
+        "tideCrawler",
+        "lanternWraith",
+        "wreckBrute"
+      ],
+      "count": 12,
+      "ground": [
+        "#274a52",
+        "#33606a",
+        "#5e8a8c"
+      ],
+      "fog": "#0c2128",
+      "recommendedLevel": 30,
+      "trait": {
+        "name": "차오르는 물",
+        "desc": "이동 속도 -8%",
+        "moveSpeed": 0.92
+      },
+      "relief": 1.6
+    },
+    {
       "id": "emberRift",
       "name": "재의 균열",
       "x": -250,
@@ -157,6 +183,11 @@
     {
       "from": "frozenCitadel",
       "to": "ashAbyss",
+      "halfWidth": 8
+    },
+    {
+      "from": "ashAbyss",
+      "to": "drownedCoast",
       "halfWidth": 8
     }
   ]

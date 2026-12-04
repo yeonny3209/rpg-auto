@@ -174,7 +174,9 @@ export function bossOf(): Enemy | null { return enemies.find((x) => x.boss) ?? n
 const shotMats: Record<string, THREE.MeshStandardMaterial> = {
   frozenLord: new THREE.MeshStandardMaterial({ color: "#bff3ff", emissive: "#4fc3ff", emissiveIntensity: 2 }),
   ashLord: new THREE.MeshStandardMaterial({ color: "#ffd38a", emissive: "#ff6a1a", emissiveIntensity: 2.2 }),
+  brineCaptain: new THREE.MeshStandardMaterial({ color: "#d6f6ff", emissive: "#3fb6d8", emissiveIntensity: 2.2 }),
 };
+const bossTint = (id: string, ice: string, ash: string, sea: string) => (id === "frozenLord" ? ice : id === "brineCaptain" ? sea : ash);
 function fireBossShot(e: Enemy, angle: number, mul: number) {
   const mesh = new THREE.Mesh(projGeo, shotMats[e.id] ?? projMat);
   mesh.position.copy(e.pos).setY(e.pos.y + 1.4);
@@ -193,7 +195,7 @@ export function spawnRemotePool(enemyId: string, x: number, z: number, r: number
 }
 function spawnPool(e: Enemy, x: number, z: number, r: number, delay: number, mul: number, remote = false) {
   if (!remote && coop.connected && e.owner === coop.me) coop.send({ t: "pool", x: +x.toFixed(2), z: +z.toFixed(2), r, delay, mul, enemy: e.id });
-  const color = e.id === "frozenLord" ? "#6cd8ff" : "#ff6a1a";
+  const color = bossTint(e.id, "#6cd8ff", "#ff6a1a", "#4fd0e8");
   const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide });
   const disc = new THREE.Mesh(poolGeo, mat);
   disc.rotation.x = -Math.PI / 2; disc.scale.setScalar(r); disc.position.set(x, heightAt(x, z) + 0.1, z);
@@ -273,7 +275,7 @@ function updateBossState(e: Enemy, dt: number, dist: number, dirTo: THREE.Vector
       }
       if (p === "nova") { // 전방위 탄 전조: 보스 둘레에 모이는 푸른/붉은 고리
         const k = Math.min(1, e.t / need), rm = b.ring.material as THREE.MeshBasicMaterial;
-        rm.color.set(id === "frozenLord" ? "#6cd8ff" : "#ff9a3a");
+        rm.color.set(bossTint(id, "#6cd8ff", "#ff9a3a", "#5fd8f0"));
         b.ring.visible = true;
         b.ring.position.set(e.pos.x, e.pos.y + 0.08, e.pos.z);
         b.ring.scale.setScalar(Math.max(0.1, 6 * (1 - k) + 1.5));
@@ -298,7 +300,7 @@ function updateBossState(e: Enemy, dt: number, dist: number, dirTo: THREE.Vector
           (b.ring.material as THREE.MeshBasicMaterial).color.set("#ff3a1a");
           const off = Math.random() * Math.PI * 2;
           for (const a of novaAngles(params.count!, off)) fireBossShot(e, a, params.mul);
-          fx.ring(e.pos.clone().setY(e.pos.y + 0.3), 3.5, id === "frozenLord" ? "#9ee8ff" : "#ff8a3c", 8, 0.5);
+          fx.ring(e.pos.clone().setY(e.pos.y + 0.3), 3.5, bossTint(id, "#9ee8ff", "#ff8a3c", "#8ff0ff"), 8, 0.5);
           fx.addShake(0.5);
           sfx.spit();
           e.attackCd = cooldownFor(id, b.phase);
@@ -480,7 +482,7 @@ export function updateEnemies(dt: number) {
             (e.boss.ring.material as THREE.MeshBasicMaterial).opacity = 0.25 + 0.35 * k;
           } else if (e.state === "windup" && mr.pat === "nova") {
             const need = patternParams(e.id as BossId, "nova", e.boss.phase).windup, k = Math.min(1, e.t / need), rm = e.boss.ring.material as THREE.MeshBasicMaterial;
-            rm.color.set(e.id === "frozenLord" ? "#6cd8ff" : "#ff9a3a");
+            rm.color.set(bossTint(e.id, "#6cd8ff", "#ff9a3a", "#5fd8f0"));
             e.boss.ring.visible = true;
             e.boss.ring.position.set(e.pos.x, e.pos.y + 0.08, e.pos.z);
             e.boss.ring.scale.setScalar(Math.max(0.1, 6 * (1 - k) + 1.5));

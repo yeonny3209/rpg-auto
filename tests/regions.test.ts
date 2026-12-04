@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { REGIONS, BRIDGE, regionById, walkable, clampWalkable, regionAt, pointInRegion, weightsFor } from "../src/logic/regions";
+import { REGIONS, BRIDGE, regionById, BRIDGES, walkable, clampWalkable, regionAt, pointInRegion, weightsFor } from "../src/logic/regions";
 import enemies from "../data/enemies.json";
 import world from "../data/world.json";
 const mulberry32 = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -65,7 +65,7 @@ describe("권장 레벨 위험도", () => {
 describe("지역 3 유리 사막", () => {
   it("숲과 사막을 잇는 통로가 있고 양쪽이 이어진다", async () => {
     const { BRIDGES } = await import("../src/logic/regions");
-    expect(BRIDGES).toHaveLength(4);
+    expect(BRIDGES).toHaveLength(5);
     const f = regionById("sunkenForest"), d = regionById("glassDesert");
     expect(walkable((f.x + d.x) / 2, 0)).toBe(true);
     expect(walkable((f.x + d.x) / 2, 7.5)).toBe(true);
@@ -134,5 +134,36 @@ describe("지역 5 재의 심연", () => {
     const lv = (r: string) => Math.min(...regionById(r).enemies.map((id) => (enemies as any)[id].level));
     expect(lv("ashAbyss")).toBeGreaterThan(Math.max(...regionById("frozenCitadel").enemies.map((id) => (enemies as any)[id].level)));
     expect(regionById("ashAbyss").trait?.staminaRegen).toBeLessThan(1);
+  });
+});
+
+describe("지역 6 잠긴 해안", () => {
+  it("재의 심연 서쪽에 통로로 이어진다", () => {
+    const a = regionById("ashAbyss"), c = regionById("drownedCoast");
+    expect(c.x).toBeLessThan(a.x);
+    expect(BRIDGES.some((b) => b.from === "ashAbyss" && b.to === "drownedCoast")).toBe(true);
+    expect(regionAt(c.x, c.z).id).toBe("drownedCoast");
+  });
+  it("적은 심연보다 강하고 재료·봉화가 모두 정의돼 있다", async () => {
+    const enemiesM = (await import("../data/enemies.json")).default as any;
+    const mats = (await import("../data/materials.json")).default as any;
+    const world = (await import("../data/world.json")).default as any;
+    const c = regionById("drownedCoast"), a = regionById("ashAbyss");
+    const lv = (r: any) => Math.min(...r.enemies.map((id: string) => enemiesM[id].level));
+    expect(lv(c)).toBeGreaterThan(Math.max(...a.enemies.map((id: string) => enemiesM[id].level)));
+    expect(c.recommendedLevel).toBeGreaterThan(a.recommendedLevel);
+    for (const id of c.enemies) for (const m of Object.keys(enemiesM[id].matDrops ?? {})) expect(mats[m], m).toBeTruthy();
+    const inside = world.beacons.filter((b: any) => Math.hypot(b.x - c.x, b.z - c.z) < c.r + 10);
+    expect(inside.length).toBeGreaterThanOrEqual(3);
+  });
+  it("소금 선장: 해안 안에 거점, 재료·소개 문구가 있다", async () => {
+    const { bossCfg } = await import("../src/logic/boss");
+    const rg = regionById("drownedCoast"), h = bossCfg("brineCaptain" as any).home;
+    expect(Math.hypot(h.x - rg.x, h.z - rg.z)).toBeLessThan(rg.r - 10);
+    const E: any = (await import("../data/enemies.json")).default, M: any = (await import("../data/materials.json")).default;
+    for (const k of Object.keys(E.brineCaptain.matDrops)) expect(M[k], k).toBeDefined();
+    expect(E.brineCaptain.level).toBeGreaterThan(E.ashLord.level);
+    const I: any = (await import("../data/bossIntro.json")).default;
+    expect(I[E.brineCaptain.name]).toBeDefined();
   });
 });

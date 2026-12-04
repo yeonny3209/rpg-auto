@@ -634,5 +634,129 @@
       "abyssAsh": 1.0,
       "emberHeart": 1.0
     }
+  },
+  "tideCrawler": {
+    "name": "조수 게",
+    "ai": "melee",
+    "spawnWeight": 6,
+    "level": 30,
+    "hp": 480,
+    "atk": 78,
+    "def": 26,
+    "exp": 125,
+    "gold": [
+      34,
+      62
+    ],
+    "poise": 110,
+    "moveSpeed": 4.8,
+    "aggroRange": 13,
+    "attackRange": 2.0,
+    "attackCooldown": 0.95,
+    "windup": 0.32,
+    "recover": 0.4,
+    "color": "#3f7d86",
+    "eyeColor": "#ffe27a",
+    "size": 1.05,
+    "dropChance": 0.4,
+    "embers": 42,
+    "matDrops": {
+      "saltCrystal": 0.4
+    }
+  },
+  "lanternWraith": {
+    "name": "등불 망령",
+    "ai": "ranged",
+    "spawnWeight": 4,
+    "level": 31,
+    "hp": 300,
+    "atk": 94,
+    "def": 16,
+    "exp": 140,
+    "gold": [
+      36,
+      66
+    ],
+    "poise": 60,
+    "moveSpeed": 2.5,
+    "aggroRange": 18,
+    "attackRange": 15,
+    "preferredRange": 12,
+    "attackCooldown": 1.7,
+    "windup": 0.6,
+    "recover": 0.45,
+    "projectileSpeed": 13,
+    "color": "#4a6a78",
+    "eyeColor": "#9fe8ff",
+    "size": 0.9,
+    "dropChance": 0.45,
+    "embers": 48,
+    "matDrops": {
+      "saltCrystal": 0.3
+    }
+  },
+  "wreckBrute": {
+    "name": "난파 거한",
+    "ai": "charger",
+    "spawnWeight": 2,
+    "level": 33,
+    "hp": 1000,
+    "atk": 114,
+    "def": 42,
+    "exp": 250,
+    "gold": [
+      52,
+      104
+    ],
+    "poise": 260,
+    "moveSpeed": 2.3,
+    "aggroRange": 13,
+    "attackRange": 10,
+    "attackCooldown": 2.8,
+    "windup": 0.75,
+    "recover": 1.1,
+    "chargeSpeed": 17,
+    "chargeTime": 0.75,
+    "color": "#4d4338",
+    "eyeColor": "#7af0d0",
+    "size": 1.6,
+    "dropChance": 0.75,
+    "embers": 110,
+    "matDrops": {
+      "wreckTimber": 0.6
+    }
+  },
+  "brineCaptain": {
+    "name": "소금 선장",
+    "ai": "boss",
+    "spawnWeight": 0,
+    "level": 36,
+    "hp": 13500,
+    "atk": 118,
+    "def": 52,
+    "exp": 11000,
+    "gold": [
+      1800,
+      2600
+    ],
+    "poise": 1800,
+    "moveSpeed": 3.6,
+    "aggroRange": 20,
+    "attackRange": 5.8,
+    "attackCooldown": 1.25,
+    "windup": 0.8,
+    "recover": 0.8,
+    "color": "#3a5560",
+    "eyeColor": "#9fe8ff",
+    "size": 3.0,
+    "dropChance": 1,
+    "embers": 3200,
+    "projectileSpeed": 14,
+    "chargeSpeed": 19,
+    "chargeTime": 0.7,
+    "matDrops": {
+      "deepPearl": 1.0,
+      "saltCrystal": 1.0
+    }
   }
 }
