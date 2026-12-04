@@ -39,6 +39,7 @@ try {
   const salt = (after.bag.saltCrystal ?? 0) - (before.saltCrystal ?? 0), pearl = (after.bag.deepPearl ?? 0) - (before.deepPearl ?? 0);
   ok(salt >= 12 && pearl >= 2, `80단계 보상(적 드롭 포함): 소금 결정 +${salt}(≥12), 심해 진주 +${pearl}(≥2)`);
   ok(after.titles.unlocked.includes("tideRift") && after.titles.unlocked.includes("riftWalker"), `균열 칭호 해금 (${after.titles.unlocked})`);
+  await page.keyboard.press("KeyC"); await page.waitForTimeout(500);
   await page.screenshot({ path: join(out, "rift-loot.png") });
   console.log("console errors:", errors.length ? errors.slice(0, 3) : "none");
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }
