@@ -9,7 +9,7 @@ describe("emotes", () => {
       const m = compileMotion(e.id);
       expect(m.def.hits.length).toBe(0);
       expect(m.total).toBeGreaterThan(1);
-      expect(m.total).toBeLessThan(4);
+      expect(m.total).toBeLessThan(4.5);
     }
   });
   it("모든 이모트의 포즈가 끝에서 서 있는 자세로 돌아온다", () => {

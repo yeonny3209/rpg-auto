@@ -28,5 +28,23 @@
   "cmd": "경례",
   "key": "KeyM",
   "name": "경례"
+ },
+ {
+  "id": "em_sit",
+  "cmd": "앉기",
+  "key": "KeyU",
+  "name": "앉기"
+ },
+ {
+  "id": "em_point",
+  "cmd": "가리키기",
+  "key": "KeyY",
+  "name": "가리키기"
+ },
+ {
+  "id": "em_dance",
+  "cmd": "춤",
+  "key": "KeyL",
+  "name": "춤"
  }
 ]
