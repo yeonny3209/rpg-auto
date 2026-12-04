@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TITLES, emptyTitles, recordKill, recordRegion, recordTreasure, evaluate, progressOf, setActive, sanitizeTitles, displayName, titleDef } from "../src/logic/titles";
+import { titleIndex, titleAtIndex, TITLES, emptyTitles, recordKill, recordRegion, recordTreasure, evaluate, progressOf, setActive, sanitizeTitles, displayName, titleDef } from "../src/logic/titles";
 import enemies from "../data/enemies.json";
 import regions from "../data/regions.json";
 import { QUESTS } from "../src/logic/quests";
@@ -50,5 +50,11 @@ describe("칭호", () => {
     const s = sanitizeTitles({ kills: { a: 3, b: -1, c: "x" }, regions: ["r", 5, "r"], treasures: 7.9, unlocked: ["keeper", "nope", "keeper"], active: "coveGuest" });
     expect(s).toEqual({ kills: { a: 3 }, regions: ["r"], treasures: 7, unlocked: ["keeper"], active: null });
     expect(sanitizeTitles({ unlocked: ["keeper"], active: "keeper" }).active).toBe("keeper");
+  });
+  it("협동 번호: 왕복되고 범위 밖은 없음", () => {
+    expect(titleIndex(null)).toBe(-1);
+    for (const t of TITLES) expect(titleAtIndex(titleIndex(t.id))!.id).toBe(t.id);
+    expect(titleAtIndex(-1)).toBeUndefined(); expect(titleAtIndex(99)).toBeUndefined(); expect(titleAtIndex(1.5)).toBeUndefined();
+    expect(TITLES.length).toBeLessThan(100);
   });
 });

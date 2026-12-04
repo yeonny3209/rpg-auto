@@ -48,3 +48,6 @@ export function sanitizeTitles(v: any): TitleState {
   return { kills, regions, treasures: typeof v.treasures === "number" && Number.isFinite(v.treasures) && v.treasures > 0 ? Math.floor(v.treasures) : 0, unlocked, active };
 }
 export const displayName = (s: TitleState) => (s.active ? titleDef(s.active)?.name ?? null : null);
+/** 협동 접속자에게 보내는 번호(-1 = 없음). 데이터 순서가 곧 번호라 칭호를 중간에 끼워 넣지 말고 뒤에 추가한다. */
+export const titleIndex = (id: string | null) => (id ? TITLES.findIndex((t) => t.id === id) : -1);
+export const titleAtIndex = (i: number) => (Number.isInteger(i) && i >= 0 ? TITLES[i] : undefined);

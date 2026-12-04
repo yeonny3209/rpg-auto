@@ -1,6 +1,7 @@
 // 실시간 접속(M8-2a): 로그인 중이면 서버에 연결해 내 위치를 보내고, 다른 접속자를 보여 준다. 채팅 포함.
 // 전투/적은 아직 각자 클라이언트에서 돈다(서버는 위치·채팅 중계만). 서버가 없거나 로그아웃이면 아무것도 하지 않는다.
 import * as THREE from "three";
+import { titleIndex, titleAtIndex } from "../logic/titles";
 import { makeHero, type Hero, type Limbs } from "./heroModel";
 import { classDef, type ClassId } from "../logic/classes";
 import { $, camera, fx, player, scene, toast } from "./core";
@@ -23,7 +24,7 @@ import { hurtPlayer } from "./player";
 import { playerInvulnerable, floater } from "./core";
 
 const classColor = (cls: string) => (cls ? classDef(cls as ClassId).color : "#9aa3b2");
-interface Remote { wg?: number; wb?: number; cls: string; pv: boolean; tag: THREE.Sprite; hero: Hero; rest: { p: THREE.Vector3; r: THREE.Euler }; mv: { m: Motion; t: number; tempo: number } | null; trail: Trail | null; tick: Hero["tick"]; limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
+interface Remote { wg?: number; wb?: number; ti?: number; cls: string; pv: boolean; tag: THREE.Sprite; hero: Hero; rest: { p: THREE.Vector3; r: THREE.Euler }; mv: { m: Motion; t: number; tempo: number } | null; trail: Trail | null; tick: Hero["tick"]; limbs: Limbs; walk: number; group: THREE.Group; tx: number; tz: number; try: number; name: string; hp: number; bar: THREE.Mesh }
 const trailPool: Trail[] = []; // 접속자가 나가면 궤적 리본을 비워 두었다가 다음 사람이 재사용한다
 const _tb = new THREE.Vector3(), _tt = new THREE.Vector3();
 const remotes = new Map<string, Remote>();
@@ -32,24 +33,25 @@ let auth = { token: "", base: "" };
 let lastSent = { x: 1e9, z: 1e9, ry: 0, t: 0 };
 
 /** 이름표 그림: PvP가 켜진 사람은 앞에 ⚔ 를 붙이고 붉은 기운을 준다(때릴 수 있다는 표시) */
-function drawName(c: HTMLCanvasElement, text: string, pv: boolean) {
+function drawName(c: HTMLCanvasElement, text: string, pv: boolean, ti = -1) {
   const g = c.getContext("2d")!;
   g.clearRect(0, 0, c.width, c.height);
-  const label = pv ? `⚔ ${text}` : text;
+  const label = pv ? `⚔ ${text}` : text, title = titleAtIndex(ti)?.name, y = title ? 42 : 32;
   g.font = "bold 30px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-  g.lineWidth = 6; g.strokeStyle = "#000c"; g.strokeText(label, 128, 32);
-  g.fillStyle = pv ? "#ffb9a0" : "#ffe9b8"; g.fillText(label, 128, 32);
+  g.lineWidth = 6; g.strokeStyle = "#000c"; g.strokeText(label, 128, y);
+  g.fillStyle = pv ? "#ffb9a0" : "#ffe9b8"; g.fillText(label, 128, y);
+  if (title) { g.font = "bold 22px sans-serif"; g.lineWidth = 5; g.strokeText(`「${title}」`, 128, 14); g.fillStyle = "#9fe0f0"; g.fillText(`「${title}」`, 128, 14); }
 }
 /** 다른 접속자 무기의 희귀도 단계(0~4) 반영 */
 function setGrade(h: Hero, wg: unknown) { const t = Math.max(0, Math.min(RARITIES.length - 1, Math.floor(Number(wg) || 0))); h.grade(t, RARITIES[t].color); }
-function nameSprite(text: string, pv = true): THREE.Sprite {
+function nameSprite(text: string, pv = true, ti = -1): THREE.Sprite {
   const c = document.createElement("canvas"); c.width = 256; c.height = 64;
-  drawName(c, text, pv);
+  drawName(c, text, pv, ti);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
   sp.scale.set(2.6, 0.65, 1); sp.position.y = 2.3; sp.renderOrder = 10;
   return sp;
 }
-function makeRemote(p: { name: string; x: number; z: number; ry: number; cls: string; hp?: number; pv?: boolean; wg?: number; wb?: number }): Remote {
+function makeRemote(p: { name: string; x: number; z: number; ry: number; cls: string; hp?: number; pv?: boolean; wg?: number; wb?: number; ti?: number }): Remote {
   const group = new THREE.Group();
   const hero = makeHero();
   hero.cloth.color.set(classColor(p.cls));
@@ -58,19 +60,19 @@ function makeRemote(p: { name: string; x: number; z: number; ry: number; cls: st
   hero.sword.scale.z = p.cls ? classDef(p.cls as ClassId).attack.rangeMul : 1;
   const bar = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.12), new THREE.MeshBasicMaterial({ color: "#d94a3a", depthTest: false, transparent: true }));
   bar.position.set(0, p.cls === "igniter" ? 2.7 : 2.4, 0); bar.renderOrder = 11;
-  const tag = nameSprite(p.name, p.pv !== false); tag.position.y = p.cls === "igniter" ? 3.0 : 2.75;
+  const tag = nameSprite(p.name, p.pv !== false, p.ti ?? -1); tag.position.y = p.cls === "igniter" ? 3.0 : 2.75;
   group.add(hero.root, tag, bar);
   group.position.set(p.x, heightAt(p.x, p.z), p.z);
   group.rotation.y = p.ry;
   scene.add(group);
-  return { group, tx: p.x, tz: p.z, try: p.ry, name: p.name, hp: p.hp ?? 1, bar, limbs: hero.limbs, walk: 0, tick: hero.tick, cls: p.cls, pv: p.pv !== false, tag, hero, rest: { p: hero.sword.position.clone(), r: hero.sword.rotation.clone() }, mv: null, trail: null };
+  return { group, tx: p.x, tz: p.z, try: p.ry, name: p.name, hp: p.hp ?? 1, bar, limbs: hero.limbs, walk: 0, tick: hero.tick, cls: p.cls, pv: p.pv !== false, ti: p.ti ?? -1, tag, hero, rest: { p: hero.sword.position.clone(), r: hero.sword.rotation.clone() }, mv: null, trail: null };
 }
 function applyPlayers(list: any[]) {
   for (const p of list) {
     if (p.name === me) continue;
     const r = remotes.get(p.name);
     if (!r) remotes.set(p.name, makeRemote(p));
-    else { r.cls = p.cls || r.cls; r.tx = p.x; r.tz = p.z; r.try = p.ry; r.hp = p.hp ?? 1; if (p.wg !== r.wg) { r.wg = p.wg; setGrade(r.hero, p.wg); } if (p.wb !== r.wb) { r.wb = p.wb; r.hero.shape(weaponBaseAt(p.wb)); } const pv = p.pv !== false; if (pv !== r.pv) { r.pv = pv; const m = r.tag.material as THREE.SpriteMaterial; drawName(m.map!.image as HTMLCanvasElement, r.name, pv); m.map!.needsUpdate = true; } }
+    else { r.cls = p.cls || r.cls; r.tx = p.x; r.tz = p.z; r.try = p.ry; r.hp = p.hp ?? 1; if (p.wg !== r.wg) { r.wg = p.wg; setGrade(r.hero, p.wg); } if (p.wb !== r.wb) { r.wb = p.wb; r.hero.shape(weaponBaseAt(p.wb)); } const pv = p.pv !== false, ti = p.ti ?? -1; if (pv !== r.pv || ti !== r.ti) { r.pv = pv; r.ti = ti; const m = r.tag.material as THREE.SpriteMaterial; drawName(m.map!.image as HTMLCanvasElement, r.name, pv, ti); m.map!.needsUpdate = true; } }
   }
 }
 function drop(name: string) {
@@ -170,7 +172,7 @@ function sendPos() {
   const moved = Math.abs(x - lastSent.x) > 0.02 || Math.abs(z - lastSent.z) > 0.02 || Math.abs(ry - lastSent.ry) > 0.05;
   if (!moved && t - lastSent.t < 1000) return; // 가만히 있어도 1초에 한 번은 알린다
   lastSent = { x, z, ry, t };
-  ws.send(JSON.stringify({ t: "pos", x: +x.toFixed(2), z: +z.toFixed(2), ry: +ry.toFixed(2), cls: player.cls, lv: player.lv.level, hp: +(player.hp / Math.max(1, player.maxHp)).toFixed(2), pv: settings.pvp ? 1 : 0, wb: weaponBaseIndex(player.equipment.weapon?.baseId), wg: Math.max(0, RARITIES.findIndex((r) => r.id === (player.equipment.weapon?.rarity ?? "common"))) }));
+  ws.send(JSON.stringify({ t: "pos", x: +x.toFixed(2), z: +z.toFixed(2), ry: +ry.toFixed(2), cls: player.cls, lv: player.lv.level, hp: +(player.hp / Math.max(1, player.maxHp)).toFixed(2), pv: settings.pvp ? 1 : 0, wb: weaponBaseIndex(player.equipment.weapon?.baseId), ti: titleIndex(player.titles.active), wg: Math.max(0, RARITIES.findIndex((r) => r.id === (player.equipment.weapon?.rarity ?? "common"))) }));
 }
 addEventListener("ember-auth", (e) => {
   const d = (e as CustomEvent).detail as { online: boolean; token: string | null; base: string };
@@ -231,7 +233,7 @@ export function updateRemotes(dt: number) {
   }
 }
 export const onlineCount = () => (ws?.readyState === 1 ? remotes.size + 1 : 0);
-export const remoteInfo = () => [...remotes.values()].map((r) => ({ name: r.name, x: +r.group.position.x.toFixed(1), z: +r.group.position.z.toFixed(1) }));
+export const remoteInfo = () => [...remotes.values()].map((r) => ({ name: r.name, ti: r.ti ?? -1, x: +r.group.position.x.toFixed(1), z: +r.group.position.z.toFixed(1) }));
 
 /** 디버그: 지금 재생 중인 원격 모션 */
 export const remoteMotions = () => [...remotes.values()].filter((r) => r.mv).map((r) => ({ name: r.name, id: r.mv!.m.id, t: +r.mv!.t.toFixed(2) }));
