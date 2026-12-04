@@ -52,6 +52,7 @@ try {
   report.embersKept = await b.evaluate(() => window.__game.player.embers.held);
   await sleep(3500);
   report.respawned = await b.evaluate(() => ({ dead: window.__game.player.dead, hp: window.__game.player.hp, max: window.__game.player.maxHp }));
+  report.spawnProtect = await b.evaluate(() => window.__game.player.skillInvT);
   // PvP 끄기: B가 설정에서 PvP를 끄면 A의 공격이 B에게 들어가지 않는다
   await b.evaluate(() => { document.querySelector("#setBtn").click(); const c = document.querySelector("#setPvp"); c.click(); window.__game.player.hp = window.__game.player.maxHp; });
   await sleep(1500);

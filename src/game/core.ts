@@ -48,7 +48,7 @@ export const AC = combatCfg.attack, HC = combatCfg.heavy, DC = combatCfg.dodge, 
 
 
 // ---------- 플레이어 ----------
-export const { root: playerMesh, sword, cloth: playerCloth, limbs: playerLimbs, offBlade: playerOffBlade, look: setPlayerLook, grade: setPlayerGrade, tick: tickPlayerMesh } = makePlayerMesh();
+export const { root: playerMesh, sword, cloth: playerCloth, limbs: playerLimbs, offBlade: playerOffBlade, look: setPlayerLook, grade: setPlayerGrade, shape: setPlayerShape, tick: tickPlayerMesh } = makePlayerMesh();
 scene.add(playerMesh);
 export const playerLight = new THREE.PointLight("#ffb366", 6, 7, 1.5);
 playerLight.position.y = 1.4;
@@ -119,6 +119,7 @@ export function setClass(id: ClassId | null, fresh: boolean) {
 export function applyDerived(fullHeal: boolean) {
   const w = player.equipment.weapon;
   const rid = w?.rarity ?? "common";
+  setPlayerShape(w?.baseId ?? "");
   setPlayerGrade(Math.max(0, RARITIES.findIndex((r) => r.id === rid)), rarityOf(rid).color);
   const gear = addGear(addGear(equipmentStats(player.equipment), classGear(player.cls)), specBonus(validSpec(player.cls, player.spec)));
   const eb = engraveBonus(player.embers.banked);

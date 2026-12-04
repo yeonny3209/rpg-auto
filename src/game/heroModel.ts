@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 type V = [number, number, number];
 export interface Limbs { legL: THREE.Group; legR: THREE.Group; armL: THREE.Group; armR: THREE.Group }
-export interface Hero { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial; limbs: Limbs; /** 추적자가 왼손에 든 단검(왼팔 좌표계). 궤적 이펙트가 쓴다 */ offBlade: THREE.Object3D; look: (id: string | null) => void; /** 장착 무기 희귀도(0 일반~4 전설)에 따라 칼날이 빛난다 */ grade: (tier: number, color: string) => void; tick: (t: number, speed: number) => void }
+export interface Hero { root: THREE.Group; sword: THREE.Group; cloth: THREE.MeshStandardMaterial; limbs: Limbs; /** 추적자가 왼손에 든 단검(왼팔 좌표계). 궤적 이펙트가 쓴다 */ offBlade: THREE.Object3D; look: (id: string | null) => void; /** 장착 무기 희귀도(0 일반~4 전설)에 따라 칼날이 빛난다 */ grade: (tier: number, color: string) => void; /** 무기 종류(녹슨 장검·잔불 칼날)에 따라 칼날 길이·색이 다르다 */ shape: (baseId: string) => void; tick: (t: number, speed: number) => void }
 
 const mat = (color: string, o: { r?: number; m?: number; e?: string; ei?: number } = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: o.r ?? 0.8, metalness: o.m ?? 0, emissive: o.e ?? "#000000", emissiveIntensity: o.ei ?? 0 });
@@ -232,9 +232,25 @@ export function makeHero(): Hero {
   };
   let curTier = 0, curId: string | null = null;
   const gradeVisible = (o: THREE.Object3D) => o === gem ? curTier >= 1 : (runes as THREE.Object3D[]).includes(o) ? curTier >= 2 : true;
+  const bladeOrig = bladeP.map((o) => ({ o, z: o.position.z, sx: o.scale.x, sz: o.scale.z }));
+  let curBase = "";
+  const SHAPES: Record<string, { len: number; wid: number; color: string; ember: number }> = {
+    rustySword: { len: 0.88, wid: 1.15, color: "#9d8f80", ember: 0 },   // 짧고 두툼하고 녹슨 칼날
+    emberBlade: { len: 1.1, wid: 0.9, color: "#f2d6b4", ember: 0.22 },   // 길고 얇고 잔불 빛이 도는 칼날
+  };
+  const shape = (baseId: string) => {
+    curBase = baseId;
+    const sh = SHAPES[baseId] ?? { len: 1, wid: 1, color: "#e6eaf1", ember: 0 };
+    for (const b of bladeOrig) { b.o.position.z = b.z * sh.len; b.o.scale.x = b.sx * sh.wid; b.o.scale.z = b.sz * sh.len; }
+    bladeM.color.set(sh.color);
+    grade(curTier, curColor);
+  };
+  let curColor = "#ffffff";
   const grade = (tier: number, color: string) => {
+    curColor = color;
     const t = Math.max(0, Math.min(4, Math.round(tier))); curTier = t;
-    bladeM.emissive.set(t > 0 ? color : "#000000"); bladeM.emissiveIntensity = [0, 0.18, 0.3, 0.5, 0.85][t];
+    const emb = SHAPES[curBase]?.ember ?? 0;
+    bladeM.emissive.set(t > 0 ? color : emb > 0 ? "#ff7a2a" : "#000000"); bladeM.emissiveIntensity = t > 0 ? [0, 0.18, 0.3, 0.5, 0.85][t] : emb;
     for (const o of [gem, ...runes]) o.visible = gradeVisible(o) && curId !== "igniter" && curId !== "tracker";
     gradeM.color.set(color); gradeM.emissive.set(color);
     gem.scale.setScalar(0.8 + t * 0.18);
@@ -254,5 +270,5 @@ export function makeHero(): Hero {
   for (const o of keep) o.userData.noMerge = true;
   mergeStatic(root, new Set([cloth, clothDark]));
   look(null);
-  return { root, sword, cloth, limbs: { legL, legR, armL, armR }, offBlade: dagL, look, grade, tick };
+  return { root, sword, cloth, limbs: { legL, legR, armL, armR }, offBlade: dagL, look, grade, shape, tick };
 }

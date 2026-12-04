@@ -21,17 +21,17 @@ try {
   await page.waitForTimeout(800);
   await page.evaluate((c) => { window.__close = c; }, process.argv[4] === "close");
   await page.evaluate(() => { let n = document.querySelector("canvas"); while (n && n !== document.body) { for (const sib of n.parentElement.children) if (sib !== n) sib.style.display = "none"; n = n.parentElement; } });
-  const tiers = ["common", "uncommon", "rare", "epic", "legendary"];
+  const tiers = process.env.BASES ? ["rustySword:common", "emberBlade:common", "rustySword:rare", "emberBlade:rare", "emberBlade:legendary"] : ["common", "uncommon", "rare", "epic", "legendary"];
   for (const t of tiers) {
     await page.evaluate((t) => {
       const g = window.__game;
       for (const e of g.enemies) { e.mesh.root.visible = false; e.attackCd = 999; }
       g.player.pos.set(0, 0, 40); g.player.hp = g.player.maxHp; g.playerMesh.visible = true;
-      g.player.equipment.weapon.rarity = t; g.setClass("vanguard", false);
+      const [b, r] = t.includes(":") ? t.split(":") : [null, t]; if (b) g.player.equipment.weapon.baseId = b; g.player.equipment.weapon.rarity = r; g.setClass("vanguard", false);
       g.player.facing = Math.PI - 1.3; g.cam.dist = 3.4; g.cam.height = 1.5; g.cam.yaw = 0;
     }, t);
     await page.waitForTimeout(700);
-    await page.screenshot({ path: join(out, `grade-${t}.png`), clip: { x: 150, y: 20, width: 500, height: 560 } });
+    await page.screenshot({ path: join(out, `grade-${t.replace(":", "_")}.png`), clip: { x: 150, y: 20, width: 500, height: 560 } });
   }
   console.log("errors:", errors.length ? errors.slice(0, 3) : "none");
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }
