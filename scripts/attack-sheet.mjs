@@ -26,7 +26,7 @@ try {
   await page.click('.class-card[data-id="vanguard"]');
   await page.waitForTimeout(800);
   await page.evaluate(() => { let n = document.querySelector("canvas"); while (n && n !== document.body) { for (const sib of n.parentElement.children) if (sib !== n) sib.style.display = "none"; n = n.parentElement; } });
-  const clsOf = (id) => ({ vg: "vanguard", gd: "vanguard", bs: "vanguard", tr: "tracker", sn: "tracker", sh: "tracker", ig: "igniter", py: "igniter", cr: "igniter" })[id.slice(0, 2)];
+  const clsOf = (id) => ({ vg: "vanguard", gd: "vanguard", bs: "vanguard", tr: "tracker", sn: "tracker", sh: "tracker", ig: "igniter", py: "igniter", cr: "igniter", em: "vanguard" })[id.slice(0, 2)];
   const rows = [];
   for (const id of ids) {
     await page.evaluate(({ cls, view }) => {

@@ -27,7 +27,7 @@ import { updateVillageLamps } from "./game/village";
 import { updateRift, startRift, startWeekly, abandonRift, riftState, record as riftRecord } from "./game/rift";
 import { renderQuestLog } from "./game/questflow";
 import { dialogPrimary, openDialog, closeDialog } from "./game/dialog";
-import { killEnemy, hitEnemy, previewMotion, swingInfo, freezePreview } from "./game/player";
+import { playEmote, killEnemy, hitEnemy, previewMotion, swingInfo, freezePreview } from "./game/player";
 import { compileMotion, MOTION_DEFS } from "./logic/attackMotion";
 import { createEnemy, bossOf } from "./game/enemies";
 import { heightAt } from "./logic/terrain";
@@ -118,6 +118,7 @@ if (loaded) toast(`이어하기 — Lv ${player.lv.level}`);
   hit: hitEnemy,
   spawn: (id: string, x: number, z: number) => createEnemy(id as any, new THREE.Vector3(x, 0, z)),
   cast: castSkill,
+  emote: playEmote,
   dodge: tryDodge,
   startCharge,
   releaseCharge,

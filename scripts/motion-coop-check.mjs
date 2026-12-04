@@ -31,18 +31,20 @@ try {
   await b.evaluate(() => { const g = window.__game; g.player.pos.set(20, 0, 14); g.cam.yaw = 0; g.cam.dist = 9; });
   await sleep(1500);
   const seen = [];
-  for (const [label, act] of [["콤보1", () => window.__game.attack()], ["스킬1", () => window.__game.cast(0)], ["스킬3", () => window.__game.cast(2)]]) {
+  for (const [label, act] of (process.env.ONLY_EMOTE ? [["이모트(환호)", () => window.__game.emote("em_cheer")]] : [["콤보1", () => window.__game.attack()], ["스킬1", () => window.__game.cast(0)], ["스킬3", () => window.__game.cast(2)], ["이모트(환호)", () => window.__game.emote("em_cheer")]])) {
     await a.evaluate(() => { const g = window.__game; g.player.attackCd = 0; g.player.sk.cds.fill(0); g.player.sk.ember = 100; g.player.stamina.value = g.player.stamina.max; });
     await sleep(900);
     await a.evaluate(act);
     let got = null;
     for (let i = 0; i < 20 && !got; i++) { await sleep(40); const m = await b.evaluate(() => window.__game.net.remoteMotions()); if (m.length) got = m[0]; }
+    if (label.startsWith("이모트")) { await sleep(700); await b.screenshot({ path: join(outDir, "friend-sees-emote.png") }); }
     if (label === "스킬1") { await sleep(120); await b.screenshot({ path: join(outDir, "friend-sees-skill.png") }); }
     seen.push({ label, got });
     await sleep(1600);
   }
   report.seen = seen;
-  await sleep(5000);
+  await sleep(process.env.ONLY_EMOTE ? 14000 : 5000);
+  report.after = await b.evaluate(() => window.__game.net.remoteMotions());
   report.endedClean = (await b.evaluate(() => window.__game.net.remoteMotions())).length === 0;
 } finally {
   console.log(JSON.stringify(report), "errors:", errors.length ? errors : "none");

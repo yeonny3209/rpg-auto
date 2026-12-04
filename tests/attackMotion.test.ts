@@ -5,6 +5,8 @@ import {
   MOTION_DEFS, CLASS_MOTION, SKILL_MOTION, POSE_KEYS, IDLE_POSE, compileMotion, samplePose, nextComboStep, canCancel, lungeFrac,
   comboMotion, heavyMotion, motionForSkill, chargePose, emptyPose, type Pose,
 } from "../src/logic/attackMotion";
+/** 이모트(em_*)는 타격이 없어 공격 모션 규칙에서 뺀다(tests/emotes.test.ts가 따로 검사) */
+const ATTACK_IDS = Object.keys(MOTION_DEFS).filter((id) => !id.startsWith("em_"));
 
 const allSkillIds = [
   ...Object.values(skillsJson.skills).flat().map((s: { id: string }) => s.id),
@@ -25,7 +27,7 @@ describe("공격 모션 데이터", () => {
     }
   });
   it("모든 모션의 키프레임이 시간순이고 범위 안이며 채널이 숫자다", () => {
-    for (const id of Object.keys(MOTION_DEFS)) {
+    for (const id of ATTACK_IDS) {
       const m = compileMotion(id);
       let prev = 0;
       for (const k of m.keys) {
@@ -40,7 +42,7 @@ describe("공격 모션 데이터", () => {
     }
   });
   it("타격이 있는 모션은 몫(mul)의 합이 1이고, 돌진·버프형이 아니면 타격 구간 안에서 맞는다", () => {
-    for (const [id, d] of Object.entries(MOTION_DEFS)) {
+    for (const [id, d] of Object.entries(MOTION_DEFS).filter(([id]) => !id.startsWith("em_"))) {
       if (!d.hits.length) { expect(d.dash, id).toBe(true); continue; }
       const sum = d.hits.reduce((s, h) => s + h.mul, 0);
       expect(sum, id).toBeCloseTo(1);
@@ -56,7 +58,7 @@ describe("공격 모션 데이터", () => {
 
 describe("포즈 보간", () => {
   it("모션은 서 있는 자세에서 시작해 서 있는 자세로 끝난다", () => {
-    for (const id of Object.keys(MOTION_DEFS)) {
+    for (const id of ATTACK_IDS) {
       const m = compileMotion(id);
       const a = samplePose(m, 0), b = samplePose(m, m.total);
       for (const k of POSE_KEYS) { expect(a[k], `${id}.${k}`).toBeCloseTo(IDLE_POSE[k], 3); expect(b[k], `${id}.${k}`).toBeCloseTo(IDLE_POSE[k], 3); }
@@ -68,7 +70,7 @@ describe("포즈 보간", () => {
     for (const k of POSE_KEYS) expect(p[k]).toBeCloseTo(m.keys[0].pose[k], 5);
   });
   it("모션 중 포즈가 연속이다(프레임 사이 큰 점프 없음)", () => {
-    for (const id of Object.keys(MOTION_DEFS)) {
+    for (const id of ATTACK_IDS) {
       const m = compileMotion(id);
       let prev = samplePose(m, 0);
       for (let i = 1; i <= 240; i++) {
@@ -105,7 +107,7 @@ describe("콤보·취소·돌진", () => {
     expect(nextComboStep(1, 0.8, 0.5)).toBe(0);
   });
   it("마지막 타격 전에는 끊을 수 없고, 그 뒤 cancel 비율부터 끊을 수 있다", () => {
-    for (const id of Object.keys(MOTION_DEFS)) {
+    for (const id of ATTACK_IDS) {
       const m = compileMotion(id);
       expect(canCancel(m, 0)).toBe(false);
       expect(canCancel(m, m.total)).toBe(true);

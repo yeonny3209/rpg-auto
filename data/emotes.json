@@ -1,0 +1,32 @@
+[
+ {
+  "id": "em_wave",
+  "cmd": "인사",
+  "key": "KeyG",
+  "name": "인사"
+ },
+ {
+  "id": "em_bow",
+  "cmd": "절",
+  "key": "KeyB",
+  "name": "절"
+ },
+ {
+  "id": "em_cheer",
+  "cmd": "환호",
+  "key": "KeyV",
+  "name": "환호"
+ },
+ {
+  "id": "em_spin",
+  "cmd": "빙글",
+  "key": "KeyN",
+  "name": "빙글"
+ },
+ {
+  "id": "em_salute",
+  "cmd": "경례",
+  "key": "KeyM",
+  "name": "경례"
+ }
+]

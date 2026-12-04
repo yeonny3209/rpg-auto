@@ -34,6 +34,7 @@ import { tintTrail } from "../logic/trailColor";
 import {
   BLEND_IN, BUFFER_WINDOW, IDLE_POSE, canCancel, chargePose, classMotion, comboMotion, easeFn, emptyPose, heavyMotion, lerpPose, lungeFrac, motionForSkill, nextComboStep, samplePose,
   type Motion, type Pose,
+  compileMotion,
 } from "../logic/attackMotion";
 
 export function moveInput(): THREE.Vector3 {
@@ -58,6 +59,7 @@ export function tryDodge() {
   if (player.dead || player.dodgeT !== null || player.dodgeCd > 0) return;
   if (!spend(player.stamina, DC.staminaCost * player.dodgeCostMul)) return flashStamina();
   const dir = moveInput();
+  if (swing?.kind === "emote") endSwing(false);
   if (dir.lengthSq() === 0) dir.set(Math.sin(player.facing), 0, Math.cos(player.facing));
   player.dodgeDir.copy(dir.normalize());
   player.facing = Math.atan2(dir.x, dir.z);
@@ -86,7 +88,7 @@ function slashFx(range: number, arcDeg: number, heavy: boolean) {
 // 한 번의 공격은 Swing 하나: 모션(키프레임)이 시간에 따라 몸 포즈를 정하고, 정해진 시각(hitAt)에 판정·이펙트가 터진다.
 // 같은 장치로 가벼운 3타 콤보, 강공격, 스킬 모두를 돌린다. 마지막 타격 뒤(cancel 비율)부터는 다음 입력으로 끊어 이을 수 있다.
 interface Swing {
-  m: Motion; kind: "light" | "heavy" | "skill"; step: number;
+  m: Motion; kind: "light" | "heavy" | "skill" | "emote"; step: number;
   t: number; tempo: number; next: number; startFired: boolean;
   start: Pose; dir: THREE.Vector3; lunge: number;
   sk?: SkillDef; heavy?: { dmgMul: number; poiseDmg: number }; dashed?: boolean; color: string;
@@ -144,7 +146,7 @@ function beginSwing(m: Motion, kind: Swing["kind"], tempo: number, color: string
   buffered = null;
   trailMain.clear(); trailOff.clear();
   player.attackKind = kind === "light" ? "light" : "heavy";
-  player.attackT = m.total / tempo;
+  player.attackT = kind === "emote" ? 0 : m.total / tempo;
   if (coop.connected) coop.send({ t: "mv", id: m.id, tempo: +tempo.toFixed(2) });
   return swing;
 }
@@ -159,8 +161,16 @@ function endSwing(flush: boolean) {
   buffered = null;
 }
 
+/** 이모트: 서 있을 때만. 움직이거나 공격·회피하면 끊긴다. 다른 접속자 화면에도 같은 동작이 보인다 */
+export function playEmote(id: string) {
+  if (player.dead || player.dodgeT !== null || player.charging || player.dash || swing) return;
+  const s = beginSwing(compileMotion(id), "emote", 1, "#ffffff");
+  s.lunge = 0;
+}
+
 export function tryAttack() {
   if (player.dead || player.dodgeT !== null || player.charging || player.dash) return;
+  if (swing?.kind === "emote") endSwing(false);
   if (swing && !canCancel(swing.m, swing.t)) { buffered = { kind: "atk", slot: 0, t: BUFFER_WINDOW }; return; }
   const cm = player.atkMod, cmot = classMotion(player.cls);
   const prev = swing ? (swing.kind === "light" ? swing.step : -1) : comboPrev;
@@ -174,6 +184,7 @@ export function tryAttack() {
 }
 
 export function startCharge() {
+  if (swing?.kind === "emote") endSwing(false);
   if (player.dead || player.dodgeT !== null || player.charging || player.dash) return;
   if (swing && !canCancel(swing.m, swing.t)) return;
   if (player.stamina.value <= 0) return flashStamina();
@@ -238,6 +249,7 @@ function sampleTrail(s: Swing, t0: number) {
 }
 
 function swingStart(s: Swing) {
+  if (s.kind === "emote") return;
   const fin = !!s.m.def.finisher || s.kind !== "light";
   fin ? sfx.heavySwing() : sfx.swing();
   if (s.m.def.dash && s.sk) { // 돌진 스킬: 준비가 끝나면 쏜살같이 나아간다
@@ -352,6 +364,7 @@ function strikePlayers(range: number, arcDeg: number, mul: number, opts: StrikeO
 let auraStyle: { fx: ReturnType<typeof specFx>; color: string } | null = null;
 let auraAcc = 0;
 export function castSkill(slot: number) {
+  if (swing?.kind === "emote") endSwing(false);
   const list = scaledList(activeSkills(player.cls, player.spec), player.skillLv);
   const sk = list[slot];
   if (!sk || player.dead || player.dodgeT !== null || player.dash || player.charging) return;
@@ -599,6 +612,7 @@ export function updatePlayer(dt: number) {
 
   const dir = moveInput();
   const moving = dir.lengthSq() > 0;
+  if (moving && swing?.kind === "emote") endSwing(false);
   if (moving) {
     dir.normalize();
     let speed = prog.base.moveSpeed * player.moveMul * moveSpeedMul(regionAt(player.pos.x, player.pos.z));

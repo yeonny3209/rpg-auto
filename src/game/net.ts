@@ -8,6 +8,8 @@ import { heightAt } from "../logic/terrain";
 import { pvpDamage } from "../logic/pvp";
 import { settings, pvpBoard } from "./settings";
 import { RARITIES } from "../logic/items";
+import { emoteFromChat, emoteHelp } from "../logic/emotes";
+import { playEmote } from "./player";
 import { recordKill, recordDeath } from "../logic/pvpRecord";
 import { beacons } from "./core";
 import { setLit } from "./beacons";
@@ -107,7 +109,7 @@ function openChat() { if (!ws || ws.readyState !== 1) return; input.classList.ad
 function closeChat() { input.classList.remove("open"); input.value = ""; input.blur(); }
 addEventListener("keydown", (e) => {
   if (e.target === input) {
-    if (e.key === "Enter") { const t = input.value.trim(); if (t && ws?.readyState === 1) ws.send(JSON.stringify({ t: "chat", text: t })); closeChat(); }
+    if (e.key === "Enter") { const t = input.value.trim(); const em = emoteFromChat(t); if (em) playEmote(em.id); else if (t === "/도움") addChat("", `이모트: ${emoteHelp()}`); else if (t && ws?.readyState === 1) ws.send(JSON.stringify({ t: "chat", text: t })); closeChat(); }
     else if (e.key === "Escape") closeChat();
     return;
   }

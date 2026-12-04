@@ -1,7 +1,8 @@
 import { $ } from "./core";
 import * as THREE from "three";
 import { cam, keys, renderer } from "./core";
-import { castSkill, releaseCharge, startCharge, toggleLockOn, tryAttack, tryDodge, drinkPotion } from "./player";
+import { castSkill, releaseCharge, startCharge, toggleLockOn, tryAttack, tryDodge, drinkPotion, playEmote } from "./player";
+import { emoteFromKey } from "../logic/emotes";
 import { interact } from "./sanctuary";
 import { dialogOpen, dialogPrimary, closeDialog, openTravel } from "./dialog";
 import { toggleCharPanel, toggleInvPanel } from "./panels";
@@ -28,6 +29,7 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyI") toggleInvPanel();
   if (e.code === "KeyF" || e.code === "KeyR") interact();
   if (e.code === "KeyT") openTravel();
+  { const em = emoteFromKey(e.code); if (em && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) playEmote(em.id); }
 });
 addEventListener("keyup", (e) => {
   keys.delete(e.code);
