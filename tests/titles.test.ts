@@ -58,3 +58,25 @@ describe("칭호", () => {
     expect(TITLES.length).toBeLessThan(100);
   });
 });
+
+import { activePerk, perkText, TITLES as ALL_TITLES } from "../src/logic/titles";
+describe("칭호 효과", () => {
+  const base = { ...emptyTitles(), unlocked: ["keeper", "frostBreaker"] };
+  it("장착하지 않았거나 해금 안 한 칭호는 효과 없음", () => {
+    expect(activePerk(base)).toEqual({ goldPct: 0, expPct: 0, maxHpPct: 0, movePct: 0 });
+    expect(activePerk({ ...base, active: "riftMaster" }).expPct).toBe(0);
+  });
+  it("장착한 칭호의 효과가 나온다", () => {
+    expect(activePerk({ ...base, active: "keeper" }).maxHpPct).toBe(3);
+    expect(activePerk({ ...base, active: "frostBreaker" }).expPct).toBe(3);
+  });
+  it("모든 칭호에 효과가 있고 1~5% 안(고르는 맛만)", () => {
+    for (const t of ALL_TITLES) {
+      const e = Object.entries(t.perk ?? {});
+      expect(e.length, t.id).toBe(1);
+      expect(e[0][1], t.id).toBeGreaterThanOrEqual(1);
+      expect(e[0][1], t.id).toBeLessThanOrEqual(5);
+    }
+    expect(perkText({ goldPct: 3 })).toBe("골드 +3%");
+  });
+});

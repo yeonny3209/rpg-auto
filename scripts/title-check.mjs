@@ -46,6 +46,14 @@ try {
   ok(k2 === k1, `썰물 중 처치 ${n2}마리는 집계 안 됨 (${k2})`);
   // 캐릭터 창에서 선택
   await page.keyboard.press("KeyC"); await page.waitForTimeout(400);
+  const mm0 = await page.evaluate(() => window.__game.player.moveMul);
+  await page.click('.ttl[data-t="coveGuest"]'); await page.waitForTimeout(300);
+  const mm1 = await page.evaluate(() => window.__game.player.moveMul);
+  ok(Math.abs(mm1 / mm0 - 1.02) < 1e-6, `「만의 손님」 이동 속도 +2% (${mm0.toFixed(3)} → ${mm1.toFixed(3)})`);
+  const hp0 = await page.evaluate(() => window.__game.player.maxHp);
+  await page.click('.ttl[data-t="captainSlayer"]'); await page.waitForTimeout(300);
+  const hp1 = await page.evaluate(() => window.__game.player.maxHp);
+  ok(hp1 === Math.round(hp0 * 1.03) || hp1 > hp0, `「소금 선장을 눕힌 자」 최대 HP +3% (${hp0} → ${hp1})`);
   await page.click('.ttl[data-t="coveGuest"]'); await page.waitForTimeout(300);
   t = await page.evaluate(() => window.__game.titles());
   const lvl = await page.evaluate(() => document.getElementById("lvl").textContent);

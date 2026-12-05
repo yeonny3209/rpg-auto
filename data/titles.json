@@ -1,21 +1,214 @@
 {
   "titles": [
-    { "id": "keeper", "name": "잔불을 지킨 자", "desc": "메인 이야기를 끝까지 마쳤다", "cond": { "type": "quest", "target": "main17" } },
-    { "id": "frostBreaker", "name": "서리를 꺾은 자", "desc": "서리 성주를 쓰러뜨렸다", "cond": { "type": "kill", "target": "frozenLord", "count": 1 } },
-    { "id": "ashBreaker", "name": "재를 꺾은 자", "desc": "재의 군주를 쓰러뜨렸다", "cond": { "type": "kill", "target": "ashLord", "count": 1 } },
-    { "id": "coveGuest", "name": "만의 손님", "desc": "속삭이는 만에 발을 들였다", "cond": { "type": "region", "target": "whisperCove" } },
-    { "id": "fisherFriend", "name": "어부의 벗", "desc": "어부 보리의 부탁을 모두 들어줬다", "cond": { "type": "quest", "target": "cove3" } },
-    { "id": "shellBreaker", "name": "껍질을 깨는 자", "desc": "조개 수문장을 쓰러뜨렸다", "cond": { "type": "kill", "target": "shellWarden", "count": 1 } },
-    { "id": "shellCollector", "name": "조개 줍는 이", "desc": "썰물에 드러난 보물 조개를 10개 주웠다", "cond": { "type": "treasure", "count": 10 } },
-    { "id": "coastGuest", "name": "물에 잠긴 땅의 방문자", "desc": "잠긴 해안에 발을 들였다", "cond": { "type": "region", "target": "drownedCoast" } },
-    { "id": "crabHunter", "name": "게잡이", "desc": "조수 게를 50마리 잡았다", "cond": { "type": "kill", "target": "tideCrawler", "count": 50 } },
-    { "id": "lanternSnuffer", "name": "등불을 끄는 자", "desc": "등불 망령을 30마리 잡았다", "cond": { "type": "kill", "target": "lanternWraith", "count": 30 } },
-    { "id": "captainSlayer", "name": "소금 선장을 눕힌 자", "desc": "소금 선장을 쓰러뜨렸다", "cond": { "type": "kill", "target": "brineCaptain", "count": 1 } },
-    { "id": "lighthouseKeeper", "name": "불을 지키는 이", "desc": "등대지기 노아의 부탁을 모두 마쳤다", "cond": { "type": "quest", "target": "coast4" } },
-    { "id": "pearlHunter", "name": "진주 사냥꾼", "desc": "보물 조개를 50개 주웠다", "cond": { "type": "treasure", "count": 50 } },
-    {"id": "riftWalker", "name": "균열을 걷는 자", "desc": "재의 균열 10단계를 클리어했다", "cond": {"type": "rift", "tier": 10}},
-    {"id": "tideRift", "name": "조수를 건넌 자", "desc": "조수 균열을 한 번 클리어했다", "cond": {"type": "riftTheme", "target": "coast"}},
-    {"id": "riftMaster", "name": "균열의 주인", "desc": "재의 균열 50단계를 클리어했다", "cond": {"type": "rift", "tier": 50}},
-    {"id": "floodHunter", "name": "밀물 속의 사냥꾼", "desc": "밀물 때 해안에서 적을 40마리 잡았다", "cond": {"type": "floodKill", "count": 40}}
+    {
+      "id": "keeper",
+      "name": "잔불을 지킨 자",
+      "desc": "메인 이야기를 끝까지 마쳤다",
+      "cond": {
+        "type": "quest",
+        "target": "main17"
+      },
+      "perk": {
+        "maxHpPct": 3
+      }
+    },
+    {
+      "id": "frostBreaker",
+      "name": "서리를 꺾은 자",
+      "desc": "서리 성주를 쓰러뜨렸다",
+      "cond": {
+        "type": "kill",
+        "target": "frozenLord",
+        "count": 1
+      },
+      "perk": {
+        "expPct": 3
+      }
+    },
+    {
+      "id": "ashBreaker",
+      "name": "재를 꺾은 자",
+      "desc": "재의 군주를 쓰러뜨렸다",
+      "cond": {
+        "type": "kill",
+        "target": "ashLord",
+        "count": 1
+      },
+      "perk": {
+        "goldPct": 3
+      }
+    },
+    {
+      "id": "coveGuest",
+      "name": "만의 손님",
+      "desc": "속삭이는 만에 발을 들였다",
+      "cond": {
+        "type": "region",
+        "target": "whisperCove"
+      },
+      "perk": {
+        "movePct": 2
+      }
+    },
+    {
+      "id": "fisherFriend",
+      "name": "어부의 벗",
+      "desc": "어부 보리의 부탁을 모두 들어줬다",
+      "cond": {
+        "type": "quest",
+        "target": "cove3"
+      },
+      "perk": {
+        "goldPct": 2
+      }
+    },
+    {
+      "id": "shellBreaker",
+      "name": "껍질을 깨는 자",
+      "desc": "조개 수문장을 쓰러뜨렸다",
+      "cond": {
+        "type": "kill",
+        "target": "shellWarden",
+        "count": 1
+      },
+      "perk": {
+        "maxHpPct": 2
+      }
+    },
+    {
+      "id": "shellCollector",
+      "name": "조개 줍는 이",
+      "desc": "썰물에 드러난 보물 조개를 10개 주웠다",
+      "cond": {
+        "type": "treasure",
+        "count": 10
+      },
+      "perk": {
+        "goldPct": 2
+      }
+    },
+    {
+      "id": "coastGuest",
+      "name": "물에 잠긴 땅의 방문자",
+      "desc": "잠긴 해안에 발을 들였다",
+      "cond": {
+        "type": "region",
+        "target": "drownedCoast"
+      },
+      "perk": {
+        "movePct": 2
+      }
+    },
+    {
+      "id": "crabHunter",
+      "name": "게잡이",
+      "desc": "조수 게를 50마리 잡았다",
+      "cond": {
+        "type": "kill",
+        "target": "tideCrawler",
+        "count": 50
+      },
+      "perk": {
+        "expPct": 2
+      }
+    },
+    {
+      "id": "lanternSnuffer",
+      "name": "등불을 끄는 자",
+      "desc": "등불 망령을 30마리 잡았다",
+      "cond": {
+        "type": "kill",
+        "target": "lanternWraith",
+        "count": 30
+      },
+      "perk": {
+        "expPct": 2
+      }
+    },
+    {
+      "id": "captainSlayer",
+      "name": "소금 선장을 눕힌 자",
+      "desc": "소금 선장을 쓰러뜨렸다",
+      "cond": {
+        "type": "kill",
+        "target": "brineCaptain",
+        "count": 1
+      },
+      "perk": {
+        "maxHpPct": 3
+      }
+    },
+    {
+      "id": "lighthouseKeeper",
+      "name": "불을 지키는 이",
+      "desc": "등대지기 노아의 부탁을 모두 마쳤다",
+      "cond": {
+        "type": "quest",
+        "target": "coast4"
+      },
+      "perk": {
+        "movePct": 3
+      }
+    },
+    {
+      "id": "pearlHunter",
+      "name": "진주 사냥꾼",
+      "desc": "보물 조개를 50개 주웠다",
+      "cond": {
+        "type": "treasure",
+        "count": 50
+      },
+      "perk": {
+        "goldPct": 3
+      }
+    },
+    {
+      "id": "riftWalker",
+      "name": "균열을 걷는 자",
+      "desc": "재의 균열 10단계를 클리어했다",
+      "cond": {
+        "type": "rift",
+        "tier": 10
+      },
+      "perk": {
+        "expPct": 2
+      }
+    },
+    {
+      "id": "tideRift",
+      "name": "조수를 건넌 자",
+      "desc": "조수 균열을 한 번 클리어했다",
+      "cond": {
+        "type": "riftTheme",
+        "target": "coast"
+      },
+      "perk": {
+        "maxHpPct": 2
+      }
+    },
+    {
+      "id": "riftMaster",
+      "name": "균열의 주인",
+      "desc": "재의 균열 50단계를 클리어했다",
+      "cond": {
+        "type": "rift",
+        "tier": 50
+      },
+      "perk": {
+        "expPct": 4
+      }
+    },
+    {
+      "id": "floodHunter",
+      "name": "밀물 속의 사냥꾼",
+      "desc": "밀물 때 해안에서 적을 40마리 잡았다",
+      "cond": {
+        "type": "floodKill",
+        "count": 40
+      },
+      "perk": {
+        "movePct": 3
+      }
+    }
   ]
 }

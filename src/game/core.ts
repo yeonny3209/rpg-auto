@@ -15,7 +15,7 @@ import { engraveBonus, type Trace } from "../logic/embers";
 import { type LevelState } from "../logic/progression";
 import { derive, emptyAttrs, ATTR_KEYS, type Attrs } from "../logic/stats";
 import { serialize, deserialize } from "../logic/save";
-import { emptyTitles, type TitleState } from "../logic/titles";
+import { activePerk, emptyTitles, type TitleState } from "../logic/titles";
 import { generateItem, RARITIES, rarityOf, equipmentStats, ITEM_CFG, type Item, type Equipment } from "../logic/items";
 import { makeStamina, isInvulnerable } from "../logic/stamina";
 import { emptyQuests, type QuestState } from "../logic/quests";
@@ -129,16 +129,18 @@ export function applyDerived(fullHeal: boolean) {
   gear.maxHp += eb.maxHp;
   const d = derive(player.lv.level, player.attrs, gear);
   const hpRatio = player.hp / player.maxHp;
-  player.maxHp = d.maxHp;
+  const perk = activePerk(player.titles);
+  const maxHp = Math.round(d.maxHp * (1 + perk.maxHpPct / 100));
+  player.maxHp = maxHp;
   player.atk = d.atk;
   player.def = d.def;
   player.crit = d.critChance;
   player.dodgeCostMul = d.dodgeCostMul;
   player.skillPower = d.skillPower;
-  player.moveMul = classMoveMul(player.cls);
+  player.moveMul = classMoveMul(player.cls) * (1 + perk.movePct / 100);
   player.atkMod = classAttack(player.cls);
   player.stamina.max = d.maxStamina;
-  player.hp = fullHeal ? d.maxHp : Math.max(1, Math.round(d.maxHp * hpRatio));
+  player.hp = fullHeal ? maxHp : Math.max(1, Math.round(maxHp * hpRatio));
 }
 
 // ---------- 저장/불러오기 ----------

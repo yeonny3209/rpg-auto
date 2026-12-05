@@ -9,7 +9,9 @@ export type TitleCond =
   | { type: "rift"; tier: number }
   | { type: "riftTheme"; target: string }
   | { type: "floodKill"; count: number };
-export interface TitleDef { id: string; name: string; desc: string; cond: TitleCond }
+export type PerkKey = "goldPct" | "expPct" | "maxHpPct" | "movePct";
+export type TitlePerk = Partial<Record<PerkKey, number>>;
+export interface TitleDef { id: string; name: string; desc: string; cond: TitleCond; perk?: TitlePerk }
 export const TITLES = raw.titles as TitleDef[];
 export interface TitleState { kills: Record<string, number>; regions: string[]; treasures: number; unlocked: string[]; active: string | null; riftBest: number; riftThemes: string[]; floodKills: number }
 
@@ -66,3 +68,12 @@ export const displayName = (s: TitleState) => (s.active ? titleDef(s.active)?.na
 /** 협동 접속자에게 보내는 번호(-1 = 없음). 데이터 순서가 곧 번호라 칭호를 중간에 끼워 넣지 말고 뒤에 추가한다. */
 export const titleIndex = (id: string | null) => (id ? TITLES.findIndex((t) => t.id === id) : -1);
 export const titleAtIndex = (i: number) => (Number.isInteger(i) && i >= 0 ? TITLES[i] : undefined);
+
+/** 장착한 칭호의 작은 효과(%). 칭호 하나만 낄 수 있으니 고르는 맛만 주는 수준(2~4%). */
+export const NO_PERK = { goldPct: 0, expPct: 0, maxHpPct: 0, movePct: 0 };
+export function activePerk(s: TitleState): Record<PerkKey, number> {
+  const t = s.active && s.unlocked.includes(s.active) ? titleDef(s.active) : undefined;
+  return { ...NO_PERK, ...(t?.perk ?? {}) };
+}
+const PERK_NAME: Record<PerkKey, string> = { goldPct: "골드", expPct: "경험치", maxHpPct: "최대 HP", movePct: "이동 속도" };
+export const perkText = (p?: TitlePerk): string => Object.entries(p ?? {}).map(([k, v]) => `${PERK_NAME[k as PerkKey]} +${v}%`).join(" · ");
