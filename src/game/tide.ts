@@ -5,6 +5,7 @@ import { bagAdd, MATS } from "../logic/bag";
 import { tideAt, TIDE, treasureSpots, treasureReward, treasureKey, fmtLeft, waterRise, tideRegion, type TideState } from "../logic/tide";
 import { $, floater, player, scene, toast } from "./core";
 import { sfx } from "./sfx";
+import { minimapDots } from "./hud";
 import { titleTreasure } from "./questflow";
 
 /** 밀물/썰물: 해안 두 지역의 물 면이 오르내리고, 썰물에는 드러난 보물 조개를 줍는다. 시각은 UTC 초라 협동 접속자 모두 같다. */
@@ -68,3 +69,5 @@ export function updateTide(t: number) {
 }
 export const tideCollectedCount = () => collected.size;
 export const tideChests = () => chests.map((c) => ({ x: c.mesh.position.x, z: c.mesh.position.z, region: c.region }));
+
+minimapDots.push(() => chests.map((c) => ({ x: c.mesh.position.x, z: c.mesh.position.z, r: 3, color: "#7fe8ff" })));

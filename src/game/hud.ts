@@ -21,6 +21,8 @@ import { nearNpc } from "./npcs";
 export const mini = document.getElementById("minimap") as HTMLCanvasElement;
 export const mctx = mini.getContext("2d")!;
 export const MINI_RANGE = 45; // 미니맵 반경(월드 단위)
+/** 다른 시스템이 미니맵에 점을 찍고 싶을 때 등록(예: 조수 보물 조개). 반경 안에 있을 때만 보인다 */
+export const minimapDots: (() => { x: number; z: number; r: number; color: string }[])[] = [];
 export function drawMinimap() {
   const W = mini.width, R = W / 2, k = R / MINI_RANGE;
   mctx.clearRect(0, 0, W, W);
@@ -54,6 +56,7 @@ export function drawMinimap() {
   };
   for (const e of enemies) if (e.state !== "dead") dot(e.pos.x, e.pos.z, e.boss ? 5 : e.def.ai === "charger" ? 3 : 2, e.boss ? "#ff3a1a" : e.state === "chase" || e.state === "windup" ? "#ff5a4a" : "#a05a6a");
   for (const l of loots) dot(l.group.position.x, l.group.position.z, 2.5, rarityOf(l.item.rarity).color);
+  for (const f of minimapDots) for (const d of f()) dot(d.x, d.z, d.r, d.color);
   if (player.trace) dot(player.trace.x, player.trace.z, 3.5, "#ff8a2a");
   for (const b of beacons) {
     const [x, y] = toMini(b.pos.x, b.pos.z);
