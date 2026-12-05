@@ -35,6 +35,7 @@ try {
   await page.evaluate(() => { window.__tideNow = 55; }); await page.waitForTimeout(800);
   await page.evaluate(() => { window.__tideNow = 235; }); await page.waitForTimeout(500);
   const tt = await page.evaluate(() => document.getElementById("toast").textContent);
+  await page.screenshot({ path: join(out, "tide-turn.png") });
   ok(tt.includes("밀물이 들어온다"), `밀물 전환 알림: "${tt}"`);
   console.log("console errors:", errors.length ? errors.slice(0, 3) : "none");
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }
