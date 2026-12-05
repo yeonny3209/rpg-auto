@@ -963,6 +963,72 @@
         "progress": "수문장은 내려찍기 전에 한참 올려다보니 그때 빠지게.",
         "done": "대단하군! 이제 만 전체가 환해졌어. 껍질로 대장장이에게 장비를 부탁해 보게."
       }
+    },
+    {
+      "id": "cove4",
+      "chapter": "사이드 · 속삭이는 만",
+      "name": "물 빠진 뒤에",
+      "giver": "fisher",
+      "turnIn": "fisher",
+      "requires": [
+        "cove3"
+      ],
+      "objectives": [
+        {
+          "type": "treasure",
+          "target": "*",
+          "count": 3,
+          "label": "썰물 보물 조개 3개 줍기"
+        }
+      ],
+      "rewards": {
+        "exp": 500,
+        "gold": 250,
+        "item": {
+          "rarity": "rare"
+        }
+      },
+      "text": {
+        "offer": "물이 빠지면 모래 위에 반짝이는 조개가 드러나지. 하늘색 점이 미니맵에 비치면 그게 보물 조개야. 물이 다시 들어오기 전에 세 개만 주워 와 주게.",
+        "progress": "썰물은 길지 않아. 밀물이 들면 조개는 사라지니 서두르게.",
+        "done": "예쁘게도 주웠군! 이건 수고비일세."
+      }
+    },
+    {
+      "id": "coast5",
+      "chapter": "사이드 · 잠긴 해안",
+      "name": "밀물에 쫓기며",
+      "giver": "keeper",
+      "turnIn": "keeper",
+      "requires": [
+        "coast4"
+      ],
+      "objectives": [
+        {
+          "type": "treasure",
+          "target": "*",
+          "count": 5,
+          "label": "썰물 보물 조개 5개 줍기"
+        },
+        {
+          "type": "kill",
+          "target": "tideCrawler",
+          "count": 10,
+          "label": "조수 게 10마리 처치"
+        }
+      ],
+      "rewards": {
+        "exp": 9000,
+        "gold": 3000,
+        "item": {
+          "rarity": "epic"
+        }
+      },
+      "text": {
+        "offer": "선장이 쓰러진 뒤로 바다가 조금 잠잠해졌소. 물이 빠진 틈에 난파선 사이 보물 조개를 다섯 개 건져 주시오. 밀물이 들면 게들이 더 사나워지니 조심하고.",
+        "progress": "썰물 때 조개를 줍고, 밀물 때는 물가에서 떨어져 게를 상대하시오.",
+        "done": "바다가 준 것을 이렇게 거두어 오다니. 이 정도면 해안 사람이라 불러도 되겠소."
+      }
     }
   ]
 }

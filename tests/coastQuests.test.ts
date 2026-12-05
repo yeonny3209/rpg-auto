@@ -49,8 +49,20 @@ describe("해안·만 퀘스트 전체 흐름", () => {
   it("목표가 가리키는 적·봉화가 실제로 있다", () => {
     for (const q of QUESTS.filter((x) => /^(coast|cove)\d/.test(x.id))) for (const o of q.objectives) {
       if (o.type === "kill") expect((enemies as any)[o.target], `${q.id} 적 ${o.target}`).toBeDefined();
+      else if (o.type === "treasure") expect(o.target).toBe("*");
       else expect((world as any).beacons.some((b: any) => b.id === o.target), `${q.id} 봉화 ${o.target}`).toBe(true);
     }
+  });
+  it("보물 조개 퀘스트: 줍기 목표가 조개 보상과 이어지고 선행이 맞다", () => {
+    const c4 = QUESTS.find((q) => q.id === "cove4")!, k5 = QUESTS.find((q) => q.id === "coast5")!;
+    expect(c4.requires).toEqual(["cove3"]); expect(k5.requires).toEqual(["coast4"]);
+    let qs = doneThrough(3); // 이후 흐름은 개별 확인
+    expect(c4.objectives[0].type).toBe("treasure");
+    const qs2 = { active: { cove4: [0] }, done: ["cove1", "cove2", "cove3"] } as any;
+    const r = progress(qs2, "treasure", "*");
+    expect(r.qs.active.cove4).toEqual([1]);
+    expect(progress(qs2, "kill", "*").changed).toEqual([]);
+    expect(qs).toBeTruthy();
   });
   it("보상 희귀도 단계가 올라간다(coast3 epic, coast4 legendary)", () => {
     const r = (id: string) => QUESTS.find((q) => q.id === id)!.rewards.item?.rarity;

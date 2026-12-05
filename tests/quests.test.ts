@@ -18,6 +18,7 @@ describe("퀘스트 데이터 무결성", () => {
     for (const q of QUESTS) for (const o of q.objectives) {
       expect(o.count).toBeGreaterThan(0);
       if (o.type === "kill") expect(Object.keys(enemyData)).toContain(o.target);
+      else if (o.type === "treasure") expect(o.target).toBe("*");
       else expect(world.beacons.map((b) => b.id)).toContain(o.target);
     }
   });

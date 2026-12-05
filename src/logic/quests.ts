@@ -2,7 +2,7 @@
 import qdata from "../../data/quests.json";
 import ndata from "../../data/npcs.json";
 
-export interface Objective { type: "kill" | "beacon"; target: string; count: number; label: string }
+export interface Objective { type: "kill" | "beacon" | "treasure"; target: string; count: number; label: string }
 export interface Rewards { exp?: number; gold?: number; item?: { rarity: string } }
 export interface QuestDef {
   id: string; chapter: string; name: string; giver: string; turnIn: string; requires: string[];

@@ -26,10 +26,13 @@ try {
   ok(ebb.n === 14, "썰물이면 두 해안 보물 14개(6+8)");
   await page.screenshot({ path: join(out, "ebb.png") });
   // 가장 가까운 보물로 이동해 줍기
+  await page.evaluate(() => { window.__game.player.quests = { active: { cove4: [0] }, done: ["cove1", "cove2", "cove3"] }; });
   const g0 = await page.evaluate(() => window.__game.player.gold);
   const c = await page.evaluate(() => window.__game.tide.chests().find((c) => c.region === "whisperCove"));
   await page.evaluate((c) => window.__game.player.pos.set(c.x, 0, c.z), c); await page.waitForTimeout(1200);
   const after = await page.evaluate(() => ({ gold: window.__game.player.gold, n: window.__game.tide.chests().length }));
+  const qp = await page.evaluate(() => window.__game.player.quests.active.cove4);
+  ok(JSON.stringify(qp) === "[1]", `퀘스트 「물 빠진 뒤에」 줍기 진행 ${JSON.stringify(qp)}`);
   ok(after.gold > g0 && after.n === 13, `보물 줍기: 골드 ${g0}→${after.gold}, 남은 ${after.n}`);
   // 밀물 한가운데(t=110+65)
   await page.evaluate(() => { window.__tideNow = 175; window.__game.player.pos.set(8, 0, 152); });
