@@ -33,6 +33,9 @@ import { playEmote, killEnemy, hitEnemy, previewMotion, swingInfo, freezePreview
 import { compileMotion, MOTION_DEFS } from "./logic/attackMotion";
 import { createEnemy, bossOf } from "./game/enemies";
 import { heightAt } from "./logic/terrain";
+import { ambient, ambientState } from "./game/sfx";
+import { ambienceFor } from "./logic/ambience";
+import { regionAt } from "./logic/regions";
 import { makeEnemyMesh, makeNpcMesh } from "./game/actors";
 import npcJson from "../data/npcs.json";
 import enemyJson from "../data/enemies.json";
@@ -63,6 +66,7 @@ function tick(realDt: number, t: number) {
   updateProjectiles(dt);
   updateLoot(dt);
   updateTide(t);
+  ambient(ambienceFor(regionAt(player.pos.x, player.pos.z).id, tideNow().level), realDt);
   updateLighthouse(!!beacons.find((b) => b.def.id === "lighthouseFoot")?.lit, t, dt);
   updateBeacon(dt);
   updateBeacons(beacons, t, realDt);
@@ -92,6 +96,7 @@ if (loaded) toast(`이어하기 — Lv ${player.lv.level}`);
   tide: { now: tideNow, chests: tideChests },
   lighthouse: lighthouseLamp,
   titles: () => player.titles,
+  ambient: () => ambientState(),
   titleSet: (id: string | null) => { player.titles = { ...player.titles, unlocked: id && !player.titles.unlocked.includes(id) ? [...player.titles.unlocked, id] : player.titles.unlocked, active: id }; },
   setClass,
   visibleCensus: () => { const fr = new THREE.Frustum(); fr.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const out: [string, number, number][] = []; scene.children.forEach((k: any) => { let n = 0, sh = 0; k.traverse((o: any) => { if (o.isMesh && o.visible && (o.frustumCulled === false || fr.intersectsObject(o))) { n++; if (o.castShadow) sh++; } }); if (n) out.push([k.name || k.type + ":" + k.children.length, n, sh]); }); return out.sort((a, b) => b[1] - a[1]).slice(0, 12); },

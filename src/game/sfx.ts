@@ -1,4 +1,5 @@
 import { masterGain } from "../logic/settings";
+import { stepAmbience, type AmbParams } from "../logic/ambience";
 // WebAudio 절차적 효과음. 외부 오디오 파일 없음.
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -83,3 +84,32 @@ export const sfx = {
   ignite: () => { noise(0.6, 400, 0.5, 0.4, "lowpass"); [392, 523, 659].forEach((f, i) => tone(f, f * 1.01, 0.5, 0.18, "triangle", i * 0.08)); },
   telegraph: () => tone(900, 700, 0.12, 0.08, "square"),
 };
+
+// 지역 배경음: 저역 통과 노이즈 한 줄을 계속 돌리고, 지역·조수에 따라 필터·음량·일렁임만 바꾼다.
+let amb: { gain: GainNode; filt: BiquadFilterNode; lfo: OscillatorNode; lfoGain: GainNode; cur: AmbParams } | null = null;
+export const ambientState = () => (amb ? { ...amb.cur } : null);
+export function ambient(target: AmbParams, dt: number) {
+  const c = ctx; // 소리 켜기는 효과음이 처음 나올 때(사용자 입력 뒤) 컨텍스트가 만들어진 다음부터
+  if (!c || !master) return;
+  if (!amb) {
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer(c, 4);
+    src.loop = true;
+    const filt = c.createBiquadFilter();
+    filt.type = "lowpass";
+    const gain = c.createGain();
+    gain.gain.value = 0;
+    const lfo = c.createOscillator();
+    const lfoGain = c.createGain();
+    lfo.connect(lfoGain).connect(gain.gain);
+    src.connect(filt).connect(gain).connect(master);
+    src.start(); lfo.start();
+    amb = { gain, filt, lfo, lfoGain, cur: { ...target, gain: 0 } };
+  }
+  amb.cur = stepAmbience(amb.cur, target, dt);
+  const t = c.currentTime;
+  amb.filt.frequency.setTargetAtTime(amb.cur.cutoff, t, 0.2);
+  amb.gain.gain.setTargetAtTime(amb.cur.gain, t, 0.2);
+  amb.lfo.frequency.setTargetAtTime(amb.cur.lfo, t, 0.2);
+  amb.lfoGain.gain.setTargetAtTime(amb.cur.gain * amb.cur.depth * 0.6, t, 0.2);
+}

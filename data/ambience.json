@@ -1,0 +1,15 @@
+{
+  "_doc": "지역 배경음(절차적 노이즈). cutoff: 저역 통과 Hz, gain: 0~1(마스터 음량 앞), lfo: 일렁임 Hz, depth: 일렁임 깊이(0~1), tide: 조수 수위에 따라 gain이 (1-tide)~1배로 변하는 정도(0~1), fade: 지역이 바뀔 때 섞이는 속도(초당 비율)",
+  "default": { "cutoff": 500, "gain": 0.04, "lfo": 0.15, "depth": 0.4, "tide": 0 },
+  "fade": 0.6,
+  "regions": {
+    "ashenPlains":   { "cutoff": 520,  "gain": 0.035, "lfo": 0.14, "depth": 0.5, "tide": 0 },
+    "sunkenForest":  { "cutoff": 900,  "gain": 0.04,  "lfo": 0.32, "depth": 0.55, "tide": 0 },
+    "glassDesert":   { "cutoff": 1500, "gain": 0.03,  "lfo": 0.09, "depth": 0.6, "tide": 0 },
+    "frozenCitadel": { "cutoff": 1900, "gain": 0.045, "lfo": 0.07, "depth": 0.5, "tide": 0 },
+    "ashAbyss":      { "cutoff": 220,  "gain": 0.06,  "lfo": 0.05, "depth": 0.3, "tide": 0 },
+    "drownedCoast":  { "cutoff": 650,  "gain": 0.07,  "lfo": 0.11, "depth": 0.75, "tide": 0.7 },
+    "whisperCove":   { "cutoff": 560,  "gain": 0.05,  "lfo": 0.2,  "depth": 0.7, "tide": 0.5 },
+    "emberRift":     { "cutoff": 300,  "gain": 0.045, "lfo": 0.45, "depth": 0.5, "tide": 0 }
+  }
+}
