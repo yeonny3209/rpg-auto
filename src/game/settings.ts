@@ -1,7 +1,7 @@
 // 설정 창(M7-1): 음량·카메라 감도·그래픽 품질. localStorage에 기기별로 저장(세이브와 별개).
 import * as THREE from "three";
 import { camera, renderer, scene } from "./core";
-import { setMasterVolume } from "./sfx";
+import { setMasterVolume, setAmbientVolume } from "./sfx";
 import { newPvpRecord, kdText } from "../logic/pvpRecord";
 import { DEFAULT_SETTINGS, SENS_RANGE, parseSettings, renderProfile, type Quality, type Settings } from "../logic/settings";
 
@@ -13,6 +13,7 @@ export const settings: Settings = parseSettings(read());
 
 export function applySettings() {
   setMasterVolume(settings.volume);
+  setAmbientVolume(settings.ambient);
   const p = renderProfile(settings.quality, devicePixelRatio);
   renderer.setPixelRatio(p.pixelRatio);
   renderer.setSize(innerWidth, innerHeight);
@@ -36,6 +37,7 @@ modal.id = "setModal";
 modal.innerHTML = `<div class="am-box">
   <h2>설정</h2>
   <label class="set-row">음량 <span id="setVolV"></span><input id="setVol" type="range" min="0" max="100" step="5"></label>
+  <label class="set-row">배경음(바람·파도) <span id="setAmbV"></span><input id="setAmb" type="range" min="0" max="100" step="5"></label>
   <label class="set-row">카메라 감도 <span id="setSensV"></span><input id="setSens" type="range" min="${SENS_RANGE.min * 100}" max="${SENS_RANGE.max * 100}" step="10"></label>
   <label class="set-row">그래픽 품질<select id="setQual">${(["low", "medium", "high"] as Quality[]).map((q) => `<option value="${q}">${QUALITY_LABEL[q]}</option>`).join("")}</select></label>
   <label class="set-row">PvP (접속자끼리 공격)<input id="setPvp" type="checkbox"></label>
@@ -49,6 +51,8 @@ const $m = <T extends HTMLElement>(id: string) => modal.querySelector<T>("#" + i
 function sync() {
   $m<HTMLInputElement>("setVol").value = String(Math.round(settings.volume * 100));
   $m("setVolV").textContent = `${Math.round(settings.volume * 100)}%`;
+  $m<HTMLInputElement>("setAmb").value = String(Math.round(settings.ambient * 100));
+  $m("setAmbV").textContent = `${Math.round(settings.ambient * 100)}%`;
   $m<HTMLInputElement>("setSens").value = String(Math.round(settings.cameraSens * 100));
   $m("setSensV").textContent = `${settings.cameraSens.toFixed(1)}배`;
   $m<HTMLSelectElement>("setQual").value = settings.quality;
@@ -58,6 +62,7 @@ function sync() {
 function commit() { write(JSON.stringify(settings)); applySettings(); sync(); }
 
 $m<HTMLInputElement>("setVol").addEventListener("input", (e) => { settings.volume = +(e.target as HTMLInputElement).value / 100; commit(); });
+$m<HTMLInputElement>("setAmb").addEventListener("input", (e) => { settings.ambient = +(e.target as HTMLInputElement).value / 100; commit(); });
 $m<HTMLInputElement>("setSens").addEventListener("input", (e) => { settings.cameraSens = +(e.target as HTMLInputElement).value / 100; commit(); });
 $m<HTMLSelectElement>("setQual").addEventListener("change", (e) => { settings.quality = (e.target as HTMLSelectElement).value as Quality; commit(); });
 $m<HTMLInputElement>("setPvp").addEventListener("change", (e) => { settings.pvp = (e.target as HTMLInputElement).checked; commit(); });

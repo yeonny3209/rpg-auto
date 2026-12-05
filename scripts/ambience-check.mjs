@@ -37,6 +37,11 @@ try {
   const tt = await page.evaluate(() => document.getElementById("toast").textContent);
   await page.screenshot({ path: join(out, "tide-turn.png") });
   ok(tt.includes("밀물이 들어온다"), `밀물 전환 알림: "${tt}"`);
+  // 설정의 배경음 슬라이더 0 → 완전히 꺼짐
+  await page.evaluate(() => { const el = document.getElementById("setAmb"); el.value = "0"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.waitForTimeout(300);
+  const off = await page.evaluate(() => window.__game.ambient());
+  ok(off.vol === 0, `배경음 슬라이더 0 → 배율 ${off.vol}`);
   console.log("console errors:", errors.length ? errors.slice(0, 3) : "none");
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }
 process.exit(fail ? 1 : 0);
