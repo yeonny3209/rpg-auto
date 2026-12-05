@@ -209,6 +209,93 @@
       "perk": {
         "movePct": 3
       }
+    },
+    {
+      "id": "mireWalker",
+      "name": "늪을 건넌 자",
+      "desc": "늪지에 발을 들였다",
+      "cond": {
+        "type": "region",
+        "target": "sunkenForest"
+      },
+      "perk": {
+        "movePct": 2
+      }
+    },
+    {
+      "id": "glassNomad",
+      "name": "유리 사막의 나그네",
+      "desc": "유리 사막에 발을 들였다",
+      "cond": {
+        "type": "region",
+        "target": "glassDesert"
+      },
+      "perk": {
+        "goldPct": 2
+      }
+    },
+    {
+      "id": "citadelClimber",
+      "name": "성채에 오른 자",
+      "desc": "얼어붙은 성채에 발을 들였다",
+      "cond": {
+        "type": "region",
+        "target": "frozenCitadel"
+      },
+      "perk": {
+        "maxHpPct": 2
+      }
+    },
+    {
+      "id": "abyssGazer",
+      "name": "심연을 굽어본 자",
+      "desc": "재의 심연에 발을 들였다",
+      "cond": {
+        "type": "region",
+        "target": "ashAbyss"
+      },
+      "perk": {
+        "expPct": 2
+      }
+    },
+    {
+      "id": "leechPicker",
+      "name": "거머리 잡이",
+      "desc": "늪 거머리를 50마리 잡았다",
+      "cond": {
+        "type": "kill",
+        "target": "mireLeech",
+        "count": 50
+      },
+      "perk": {
+        "goldPct": 2
+      }
+    },
+    {
+      "id": "houndHunter",
+      "name": "서리 사냥개 사냥꾼",
+      "desc": "서리 사냥개를 50마리 잡았다",
+      "cond": {
+        "type": "kill",
+        "target": "rimeHound",
+        "count": 50
+      },
+      "perk": {
+        "expPct": 2
+      }
+    },
+    {
+      "id": "crawlerBane",
+      "name": "재 기는 것들의 재앙",
+      "desc": "재 기는 것을 100마리 잡았다",
+      "cond": {
+        "type": "kill",
+        "target": "ashCrawler",
+        "count": 100
+      },
+      "perk": {
+        "maxHpPct": 2
+      }
     }
   ]
 }

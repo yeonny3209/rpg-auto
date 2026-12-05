@@ -133,7 +133,7 @@ describe("조수 균열 보상·균열 칭호", () => {
   it("옛 저장(riftBest 없음)도 안전, 칭호 순서는 뒤에만 추가", () => {
     const o = sanitizeTitles({ kills: {}, regions: [], treasures: 2, unlocked: ["keeper"], active: "keeper" });
     expect(o.riftBest).toBe(0); expect(o.floodKills).toBe(0); expect(o.riftThemes).toEqual([]);
-    expect(TITLES[12].id).toBe("pearlHunter"); expect(TITLES.length).toBe(17);
+    expect(TITLES[12].id).toBe("pearlHunter"); expect(TITLES.length).toBe(24);
   });
 });
 
