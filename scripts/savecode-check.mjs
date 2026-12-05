@@ -1,0 +1,44 @@
+// 사용법: npm run build && node scripts/savecode-check.mjs <출력폴더> — 설정 창의 세이브 코드 내보내기·불러오기를 확인한다.
+import { chromium } from "playwright";
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+const out = process.argv[2] || "title"; mkdirSync(out, { recursive: true });
+const root = "/opt/pw-browsers";
+const exe = existsSync(root) ? readdirSync(root).filter((n) => n.startsWith("chromium-")).sort().reverse().map((d) => join(root, d, "chrome-linux64", "chrome")).find(existsSync) : undefined;
+const server = spawn("npx", ["vite", "preview", "--port", "4178", "--strictPort"], { stdio: "ignore", detached: true });
+await new Promise((r) => setTimeout(r, 2500));
+const browser = await chromium.launch({ executablePath: exe, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const errors = []; let fail = 0;
+const ok = (c, m) => { console.log((c ? "OK  " : "FAIL ") + m); if (!c) fail++; };
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  await page.goto("http://localhost:4178/?demo"); await page.waitForTimeout(1500);
+  await page.click('.class-card[data-id="vanguard"]', { force: true });
+  await page.waitForTimeout(800);
+  await page.evaluate(() => { const g = window.__game; g.player.gold = 777; });
+  await page.click("#setBtn"); await page.waitForTimeout(300);
+  await page.click("#setCopy"); await page.waitForTimeout(500);
+  const code = await page.inputValue("#setCode");
+  ok(code.startsWith("EMB1."), `세이브 코드 내보냄 (${code.length}자)`);
+  await page.click("#setClose"); await page.waitForTimeout(200);
+  await page.evaluate(() => { window.__game.player.gold = 5; });
+  await page.click("#setBtn"); await page.waitForTimeout(300);
+  await page.fill("#setCode", "EMB1.망가진.코드"); await page.click("#setLoadCode"); await page.waitForTimeout(200);
+  const bad = await page.textContent("#setCodeMsg");
+  ok(bad.length > 0 && !bad.includes("불러왔"), `엉터리 코드 거절: ${bad}`);
+  await page.fill("#setCode", code);
+  await page.click("#setLoadCode"); await page.waitForTimeout(200);
+  const arm = await page.textContent("#setLoadCode");
+  ok(arm.includes("한 번 더"), `확인 단계: ${arm}`);
+  await page.screenshot({ path: join(out, "save-code.png") });
+  await page.click("#setLoadCode");
+  await page.waitForTimeout(2500);
+  await page.waitForSelector(".class-card, #hud", { timeout: 8000 }).catch(() => {});
+  const gold = await page.evaluate(() => window.__game && window.__game.player && window.__game.player.gold);
+  ok(gold === 777, `불러온 뒤 골드 ${gold} (777이어야 함)`);
+  console.log("console errors:", errors.length ? errors.slice(0, 3) : "none");
+} finally { await browser.close(); try { process.kill(-server.pid); } catch {} }
+process.exit(fail ? 1 : 0);

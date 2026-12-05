@@ -1,6 +1,9 @@
 // 설정 창(M7-1): 음량·카메라 감도·그래픽 품질. localStorage에 기기별로 저장(세이브와 별개).
 import * as THREE from "three";
-import { camera, renderer, scene } from "./core";
+import { camera, renderer, scene, SAVE_KEY, saveGame, saveGuard, toast } from "./core";
+import prog from "../../data/progression.json";
+import { ITEM_CFG } from "../logic/items";
+import { encodeSave, decodeSave } from "../logic/saveCode";
 import { setMasterVolume, setAmbientVolume } from "./sfx";
 import { newPvpRecord, kdText } from "../logic/pvpRecord";
 import { DEFAULT_SETTINGS, SENS_RANGE, parseSettings, renderProfile, type Quality, type Settings } from "../logic/settings";
@@ -42,6 +45,10 @@ modal.innerHTML = `<div class="am-box">
   <label class="set-row">그래픽 품질<select id="setQual">${(["low", "medium", "high"] as Quality[]).map((q) => `<option value="${q}">${QUALITY_LABEL[q]}</option>`).join("")}</select></label>
   <label class="set-row">PvP (접속자끼리 공격)<input id="setPvp" type="checkbox"></label>
   <p class="am-sub" id="setRec"></p>
+  <div class="am-row"><button id="setCopy">세이브 코드 복사</button></div>
+  <textarea id="setCode" rows="2" placeholder="다른 기기의 세이브 코드를 여기에 붙여넣기" style="width:100%;box-sizing:border-box;margin:6px 0 4px;background:#14110c;color:#e8d9b0;border:1px solid #5a5040;border-radius:5px;padding:6px;font-size:11px"></textarea>
+  <div class="am-row"><button id="setLoadCode">코드로 불러오기</button></div>
+  <p class="am-sub" id="setCodeMsg"></p>
   <p class="am-sub">PvP를 끄면 나도 다른 사람을 못 때리고 맞지도 않아. 끊기면 품질을 낮춰 봐. 설정은 이 기기에만 저장돼.</p>
   <div class="am-row"><button id="setReset">기본값</button><button id="setClose">닫기</button></div>
 </div>`;
@@ -66,6 +73,24 @@ $m<HTMLInputElement>("setAmb").addEventListener("input", (e) => { settings.ambie
 $m<HTMLInputElement>("setSens").addEventListener("input", (e) => { settings.cameraSens = +(e.target as HTMLInputElement).value / 100; commit(); });
 $m<HTMLSelectElement>("setQual").addEventListener("change", (e) => { settings.quality = (e.target as HTMLSelectElement).value as Quality; commit(); });
 $m<HTMLInputElement>("setPvp").addEventListener("change", (e) => { settings.pvp = (e.target as HTMLInputElement).checked; commit(); });
+$m("setCopy").addEventListener("click", async () => {
+  saveGame();
+  let raw: string | null = null; try { raw = localStorage.getItem(SAVE_KEY); } catch { /* 무시 */ }
+  if (!raw) { $m("setCodeMsg").textContent = "저장된 게임이 없어."; return; }
+  const code = encodeSave(raw), ta = $m<HTMLTextAreaElement>("setCode");
+  ta.value = code;
+  try { await navigator.clipboard.writeText(code); $m("setCodeMsg").textContent = "세이브 코드를 복사했어. 메모장 같은 데 보관해 둬."; }
+  catch { ta.select(); $m("setCodeMsg").textContent = "복사가 막혀서 위 칸에 띄웠어. 전체 선택해서 직접 복사해."; }
+});
+let loadArm = false;
+$m("setLoadCode").addEventListener("click", () => {
+  const r = decodeSave($m<HTMLTextAreaElement>("setCode").value, prog.maxLevel, ITEM_CFG.inventorySize);
+  if (!r.ok) { loadArm = false; $m("setLoadCode").textContent = "코드로 불러오기"; $m("setCodeMsg").textContent = r.error; return; }
+  if (!loadArm) { loadArm = true; $m("setLoadCode").textContent = `정말 덮어쓸까? (Lv ${r.level}) 한 번 더`; $m("setCodeMsg").textContent = "지금 진행 중인 저장은 사라져."; return; }
+  saveGuard.locked = true;
+  try { localStorage.setItem(SAVE_KEY, r.raw); } catch { saveGuard.locked = false; $m("setCodeMsg").textContent = "저장 공간에 쓸 수 없어."; return; }
+  toast("세이브를 불러왔어. 다시 시작할게"); setTimeout(() => location.reload(), 600);
+});
 $m("setReset").addEventListener("click", () => { Object.assign(settings, DEFAULT_SETTINGS); commit(); });
 export function toggleSettings(open?: boolean) { modal.classList.toggle("open", open ?? !modal.classList.contains("open")); if (modal.classList.contains("open")) sync(); }
 $m("setClose").addEventListener("click", () => toggleSettings(false));
