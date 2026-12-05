@@ -133,7 +133,7 @@ describe("조수 균열 보상·균열 칭호", () => {
   it("옛 저장(riftBest 없음)도 안전, 칭호 순서는 뒤에만 추가", () => {
     const o = sanitizeTitles({ kills: {}, regions: [], treasures: 2, unlocked: ["keeper"], active: "keeper" });
     expect(o.riftBest).toBe(0); expect(o.floodKills).toBe(0); expect(o.riftThemes).toEqual([]);
-    expect(TITLES[12].id).toBe("pearlHunter"); expect(TITLES.length).toBe(24);
+    expect(TITLES[12].id).toBe("pearlHunter"); expect(TITLES.length).toBe(26);
   });
 });
 
@@ -145,5 +145,19 @@ describe("밀물 칭호", () => {
     expect(evaluate(s, []).fresh).not.toContain("floodHunter");
     s = recordFloodKill(s);
     expect(evaluate(s, []).fresh).toContain("floodHunter");
+  });
+});
+
+describe("칭호 수집 칭호", () => {
+  it("12개·20개를 모으면 해금(방금 얻은 것까지 센다)", () => {
+    const ids = TITLES.filter((t) => t.cond.type !== "titles").map((t) => t.id);
+    let s = { ...emptyTitles(), unlocked: ids.slice(0, 11) };
+    expect(evaluate(s, []).fresh).not.toContain("collector");
+    s = { ...emptyTitles(), unlocked: ids.slice(0, 12) };
+    expect(evaluate(s, []).fresh).toContain("collector");
+    s = { ...emptyTitles(), unlocked: ids.slice(0, 19) };
+    const r = evaluate(s, []);
+    expect(r.fresh).toContain("collector"); expect(r.fresh).toContain("titleMaster"); // 19 + 수집가 = 20 → 한 번에 연쇄 해금
+    expect(evaluate(r.state, []).fresh).toEqual([]);
   });
 });

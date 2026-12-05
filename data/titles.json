@@ -296,6 +296,30 @@
       "perk": {
         "maxHpPct": 2
       }
+    },
+    {
+      "id": "collector",
+      "name": "칭호 수집가",
+      "desc": "칭호를 12개 모았다",
+      "cond": {
+        "type": "titles",
+        "count": 12
+      },
+      "perk": {
+        "expPct": 3
+      }
+    },
+    {
+      "id": "titleMaster",
+      "name": "칭호의 주인",
+      "desc": "칭호를 20개 모았다",
+      "cond": {
+        "type": "titles",
+        "count": 20
+      },
+      "perk": {
+        "goldPct": 4
+      }
     }
   ]
 }

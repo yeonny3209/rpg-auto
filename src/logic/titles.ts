@@ -8,7 +8,8 @@ export type TitleCond =
   | { type: "treasure"; count: number }
   | { type: "rift"; tier: number }
   | { type: "riftTheme"; target: string }
-  | { type: "floodKill"; count: number };
+  | { type: "floodKill"; count: number }
+  | { type: "titles"; count: number };
 export type PerkKey = "goldPct" | "expPct" | "maxHpPct" | "movePct";
 export type TitlePerk = Partial<Record<PerkKey, number>>;
 export interface TitleDef { id: string; name: string; desc: string; cond: TitleCond; perk?: TitlePerk }
@@ -36,6 +37,7 @@ export function progressOf(t: TitleDef, s: TitleState, done: string[]): [number,
   if (c.type === "kill") return [Math.min(s.kills[c.target] ?? 0, c.count), c.count];
   if (c.type === "rift") return [Math.min(s.riftBest, c.tier), c.tier];
   if (c.type === "floodKill") return [Math.min(s.floodKills, c.count), c.count];
+  if (c.type === "titles") return [Math.min(s.unlocked.length, c.count), c.count];
   if (c.type === "riftTheme") return [s.riftThemes.includes(c.target) ? 1 : 0, 1];
   return [Math.min(s.treasures, c.count), c.count];
 }
@@ -43,8 +45,14 @@ export const satisfied = (t: TitleDef, s: TitleState, done: string[]) => { const
 
 /** 새로 해금된 칭호를 반영한다. 한 번 얻은 칭호는 조건이 바뀌어도 유지된다. */
 export function evaluate(s: TitleState, done: string[]): { state: TitleState; fresh: string[] } {
-  const fresh = TITLES.filter((t) => !s.unlocked.includes(t.id) && satisfied(t, s, done)).map((t) => t.id);
-  return fresh.length ? { state: { ...s, unlocked: [...s.unlocked, ...fresh] }, fresh } : { state: s, fresh };
+  // 칭호 수집 칭호는 방금 얻은 칭호까지 센다 → 더 늘지 않을 때까지 반복
+  let cur = s; const fresh: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    const add = TITLES.filter((t) => !cur.unlocked.includes(t.id) && satisfied(t, cur, done)).map((t) => t.id);
+    if (!add.length) break;
+    cur = { ...cur, unlocked: [...cur.unlocked, ...add] }; fresh.push(...add);
+  }
+  return { state: cur, fresh };
 }
 export function setActive(s: TitleState, id: string | null): TitleState {
   if (id !== null && !s.unlocked.includes(id)) return s;
