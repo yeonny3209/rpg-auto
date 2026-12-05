@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { heightAt } from "../logic/terrain";
 import { regionAt, regionById } from "../logic/regions";
 import { bagAdd, MATS } from "../logic/bag";
-import { tideAt, TIDE, treasureSpots, treasureReward, treasureKey, fmtLeft, waterRise, type TideState } from "../logic/tide";
-import { $, floater, player, scene } from "./core";
+import { tideAt, TIDE, treasureSpots, treasureReward, treasureKey, fmtLeft, waterRise, tideRegion, type TideState } from "../logic/tide";
+import { $, floater, player, scene, toast } from "./core";
 import { sfx } from "./sfx";
 import { titleTreasure } from "./questflow";
 
@@ -45,6 +45,7 @@ export function updateTide(t: number) {
   // 썰물이 시작되면(또는 주기가 바뀌면) 보물을 새로 깐다. 밀물에는 물에 잠겨 사라진다.
   if (st.phase === "ebb") { if (shownCycle !== st.cycle || shownPhase !== "ebb") { spawnChests(st.cycle); shownCycle = st.cycle; } }
   else if (shownPhase !== "flood") clearChests();
+  if (shownPhase && shownPhase !== st.phase && tideRegion(rg.id)) { sfx.tideTurn(st.phase === "flood"); toast(st.phase === "flood" ? "밀물이 들어온다…" : "물이 빠진다. 보물이 드러난다"); }
   shownPhase = st.phase;
   for (const c of chests) { c.mesh.rotation.y = t * 0.8; c.mesh.children[1].position.y = 0.55 + Math.sin(t * 3 + c.i) * 0.06; }
   for (let i = chests.length - 1; i >= 0; i--) {

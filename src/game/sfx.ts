@@ -79,6 +79,7 @@ export const sfx = {
   levelUp: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.25, 0.25, "triangle", i * 0.09)),
   charge: () => tone(200, 500, 0.3, 0.12, "sine"),
   spit: () => tone(400, 150, 0.15, 0.2, "sawtooth"),
+  tideTurn: (flood: boolean) => { noise(1.4, flood ? 500 : 800, 0.4, 0.28, "lowpass"); tone(flood ? 140 : 220, flood ? 220 : 110, 0.9, 0.12, "sine"); },
   pickup: () => { tone(880, 1320, 0.12, 0.2, "triangle"); tone(1320, 1760, 0.12, 0.15, "triangle", 0.06); },
   equip: () => { noise(0.06, 3000, 3, 0.3); tone(300, 200, 0.1, 0.2, "square"); },
   ignite: () => { noise(0.6, 400, 0.5, 0.4, "lowpass"); [392, 523, 659].forEach((f, i) => tone(f, f * 1.01, 0.5, 0.18, "triangle", i * 0.08)); },

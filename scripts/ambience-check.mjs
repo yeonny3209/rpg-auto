@@ -31,6 +31,11 @@ try {
   const flood = await at(170, -300, 235);
   ok(ebb && flood && flood.gain > ebb.gain, `해안: 밀물 파도 소리가 썰물보다 큼 (${ebb && ebb.gain.toFixed(3)} → ${flood && flood.gain.toFixed(3)})`);
   ok(flood.cutoff > plains.cutoff, `지역이 바뀌면 필터도 바뀜 (${Math.round(plains.cutoff)} → ${Math.round(flood.cutoff)})`);
+  // 썰물→밀물로 바뀌는 순간 알림
+  await page.evaluate(() => { window.__tideNow = 55; }); await page.waitForTimeout(800);
+  await page.evaluate(() => { window.__tideNow = 235; }); await page.waitForTimeout(500);
+  const tt = await page.evaluate(() => document.getElementById("toast").textContent);
+  ok(tt.includes("밀물이 들어온다"), `밀물 전환 알림: "${tt}"`);
   console.log("console errors:", errors.length ? errors.slice(0, 3) : "none");
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }
 process.exit(fail ? 1 : 0);
