@@ -40,6 +40,8 @@ try {
   // 설정의 배경음 슬라이더 0 → 완전히 꺼짐
   await page.evaluate(() => { const el = document.getElementById("setAmb"); el.value = "0"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.waitForTimeout(300);
+  await page.click("#setBtn"); await page.waitForTimeout(400);
+  await page.screenshot({ path: join(out, "settings-ambient.png") });
   const off = await page.evaluate(() => window.__game.ambient());
   ok(off.vol === 0, `배경음 슬라이더 0 → 배율 ${off.vol}`);
   console.log("console errors:", errors.length ? errors.slice(0, 3) : "none");
