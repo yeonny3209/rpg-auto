@@ -29,7 +29,7 @@ npm run preview    # http://localhost:4173
 npm run build && npm run server   # http://localhost:8080 에서 게임과 서버를 같이 제공 (PORT, DATA_DIR 환경변수)
 ```
 
-게임 안 설정에서 접속하면 된다. 서버를 따로 띄우지 않으면 혼자 플레이(오프라인)로 동작한다. 클라우드 배포용 `Dockerfile`·`fly.toml`은 있지만 실제 배포는 해 본 적 없다. 균열 안의 적은 아직 동기화되지 않고 접속자 위치만 보인다.
+게임 안 설정에서 접속하면 된다. 설정 창의 "세이브 코드 복사/불러오기"로 저장을 글자 한 줄로 옮길 수도 있다(기기 이동·서버 저장 유실 대비). 서버를 따로 띄우지 않으면 혼자 플레이(오프라인)로 동작한다. 클라우드 배포용 `Dockerfile`·`fly.toml`은 있지만 실제 배포는 해 본 적 없다. 균열 안의 적은 아직 동기화되지 않고 접속자 위치만 보인다.
 
 ## 배포
 - `auto-dev`에 push하면 `.github/workflows/pages.yml`이 테스트·빌드 후 `gh-pages` 브랜치에 올린다(저장소 Settings → Pages에서 Branch를 `gh-pages`로). GitHub Pages는 서버가 없어서 온라인 협동은 안 된다.
