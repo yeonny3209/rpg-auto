@@ -74,11 +74,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1218; fon
 #beaconCount { position: absolute; right: 16px; top: 192px; width: 170px; text-align: center; font-size: 13px; color: #ffcc66; text-shadow: 0 1px 2px #000; }
 
 /* 클래스 선택 (시작 화면) */
-#classSelect { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 22px; background: radial-gradient(ellipse at center, #1b1410ee, #0a0b0fF2); z-index: 20; }
+#classSelect { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 22px; background: radial-gradient(ellipse at center, #1b1410ee, #0a0b0fF2); z-index: 20; overflow-y: auto; justify-content: safe center; box-sizing: border-box; padding: 12px 0; }
 #classSelect.open { display: flex; }
 #classSelect h1 { margin: 0; font-size: 40px; color: #ffb347; text-shadow: 0 0 20px #ff8a2a88; letter-spacing: 4px; }
 #classSelect .sub { color: #a8b0bd; font-size: 15px; margin-top: -12px; }
 #classSelect .cards { display: flex; gap: 18px; }
+
 .class-card { width: 250px; padding: 18px; background: #141a24; border: 2px solid #3a4352; border-radius: 10px; cursor: pointer; transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s; text-align: left; color: inherit; font: inherit; }
 .class-card:hover, .class-card:focus-visible { transform: translateY(-4px); border-color: var(--c); box-shadow: 0 0 22px var(--c); outline: none; }
 .class-card .emblem { width: 44px; height: 44px; border-radius: 50%; background: var(--c); box-shadow: 0 0 14px var(--c); margin-bottom: 10px; }
@@ -233,3 +234,19 @@ body.touch .am-row button { min-height: 44px; font-size: 14px; }
 #charPanel .ttl b { color: #8a7e6c; font-size: 12px; } #charPanel .ttl span { grid-column: 1; } #charPanel .ttl i { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: #c9b890; font-style: normal; }
 #charPanel .ttl.got { color: #cdbf9c; cursor: pointer; border-color: #6a5a3a; } #charPanel .ttl.got b { color: #f0d890; }
 #charPanel .ttl.on { background: #3a2f1a; border-color: #e8c880; }
+
+/* 낮은·좁은 화면(가로 폰): 직업 카드를 작게 줄이고 줄바꿈, 넘치면 스크롤 */
+@media (max-height: 560px), (max-width: 900px) {
+  #classSelect { gap: 10px; }
+  #classSelect h1 { font-size: 26px; letter-spacing: 2px; }
+  #classSelect .sub { font-size: 12px; margin-top: -6px; }
+  #classSelect .cards { flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 98vw; }
+  .class-card { width: 190px; padding: 8px 10px; }
+  .class-card .emblem { width: 26px; height: 26px; margin-bottom: 4px; }
+  .class-card h2 { font-size: 18px; }
+  .class-card .desc { min-height: 0; font-size: 12px; line-height: 1.35; }
+  .class-card ul { margin-top: 4px; font-size: 11px; }
+  .class-card .key { margin-top: 4px; }
+}
+/* 직업 선택 중에는 터치 버튼이 카드를 가리지 않게 숨김 */
+body:has(#classSelect.open) #touchUi, body:has(#classSelect.open) #topBtns { display: none; }

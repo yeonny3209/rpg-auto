@@ -27,6 +27,11 @@ try {
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.goto(`http://localhost:${port}/?demo&touch`);
   await page.waitForTimeout(3500);
+  let fail0 = 0;
+  { const m = await page.evaluate(() => { const e = document.getElementById("classSelect"); const cards = e.querySelector(".cards").getBoundingClientRect(); const h = e.querySelector("h1").getBoundingClientRect(); const t = document.getElementById("touchUi"); return { open: e.classList.contains("open"), vw: innerWidth, right: cards.right, left: cards.left, h1top: h.top, scroll: e.scrollHeight > e.clientHeight, ov: getComputedStyle(e).overflowY, touchHidden: !t || getComputedStyle(t).display === "none" }; });
+    console.log("classSelect", JSON.stringify(m));
+    const good = m.open && m.left >= 0 && m.right <= m.vw && m.h1top >= 0 && (!m.scroll || m.ov !== "visible") && m.touchHidden;
+    console.log((good ? "OK  " : "FAIL ") + "직업 선택 화면이 가로 폰에서 가로로 안 넘치고 제목이 보이며, 터치 버튼이 가리지 않음"); if (!good) fail0 = 1; }
   await page.evaluate(() => { const c = document.getElementById("classSelect"); if (c?.classList.contains("open")) document.querySelector("#classSelect [data-cls], #classSelect .card, #classSelect button")?.click(); });
   await page.waitForTimeout(1200);
   const info = await page.evaluate(() => ({ touchClass: document.body.classList.contains("touch"), stick: !!document.getElementById("tStick"), atk: !!document.getElementById("tAtk") }));
@@ -52,5 +57,5 @@ try {
     await page.keyboard.press(key); await page.waitForTimeout(200);
   }
   console.log("console errors:", errors.length ? errors.slice(0, 3) : "none");
-  process.exitCode = fail;
+  process.exitCode = fail || fail0;
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }
