@@ -250,3 +250,16 @@ body.touch .am-row button { min-height: 44px; font-size: 14px; }
 }
 /* 직업 선택 중에는 터치 버튼이 카드를 가리지 않게 숨김 */
 body:has(#classSelect.open) #touchUi, body:has(#classSelect.open) #topBtns { display: none; }
+
+/* 좁은 화면(세로 폰): 대화창·가방·캐릭터 창을 화면 너비에 맞추고, 대화 중에는 터치 버튼을 숨김 */
+@media (max-width: 640px) {
+  #dialog { width: calc(100vw - 16px); max-width: 560px; box-sizing: border-box; padding: 12px 14px; }
+  #invPanel { width: calc(100vw - 16px); max-width: 620px; padding: 12px 12px; }
+  #charPanel { right: auto; left: 50%; transform: translateX(-50%); width: calc(100vw - 16px); max-width: 320px; }
+  .shop-cols { grid-template-columns: 1fr; }
+}
+/* 세로 폰: 위 버튼 줄(가방·능력·이동)과 아래 터치 버튼 사이에 두고 안에서 스크롤 */
+@media (max-width: 640px) and (min-height: 700px) {
+  #invPanel, #charPanel { top: 132px; max-height: calc(100vh - 132px - 215px); max-height: calc(100dvh - 132px - 215px); }
+}
+body:has(#dialog.open) #touchUi { display: none; }
