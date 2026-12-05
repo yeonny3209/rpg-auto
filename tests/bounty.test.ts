@@ -107,12 +107,13 @@ describe("의뢰 템플릿 전수 점검 + 보스 토벌", () => {
   it("보스 토벌 의뢰: 목표는 항상 1이고, 보스가 나오는 레벨 근처부터만 제안된다", async () => {
     const enemies = (await import("../data/enemies.json")).default as Record<string, { ai: string; level?: number; lv?: number }>;
     const bosses = BOUNTY.templates.filter((t) => enemies[t.target]?.ai === "boss");
-    expect(bosses).toHaveLength(6);
+    expect(bosses).toHaveLength(7);
     for (const t of bosses) {
       const bl = (enemies[t.target] as any).level ?? (enemies[t.target] as any).lv ?? 0;
       expect((t as any).minLevel).toBeGreaterThanOrEqual(bl - 1);
       expect((t as any).minLevel).toBeLessThanOrEqual(bl + 1);
       for (let seed = 1; seed < 30; seed++) for (const o of makeOffers(seed, (t as any).minLevel)) if (o.tpl === t.id) expect(o.goal).toBe(1);
+      if ((t as any).maxLevel) for (let seed = 1; seed < 40; seed++) for (const o of makeOffers(seed, (t as any).maxLevel + 1)) expect(o.tpl).not.toBe(t.id);
       for (let seed = 1; seed < 40; seed++) for (const o of makeOffers(seed, (t as any).minLevel - 1)) expect(o.tpl).not.toBe(t.id);
     }
   });
@@ -141,5 +142,23 @@ describe("의뢰 템플릿 전수 점검 + 보스 토벌", () => {
     const a = find(13), b = find(40);
     expect(a && b).toBeTruthy();
     expect(b!.exp).toBe(a!.exp); expect(b!.gold).toBe(a!.gold);
+  });
+});
+
+describe("속삭이는 만·해안 의뢰", () => {
+  it("만 의뢰는 만 레벨대(4~14)에서만, 해안 의뢰는 30레벨부터", () => {
+    const seen = (lv: number) => { const s = new Set<string>(); for (let seed = 1; seed < 200; seed++) for (const o of makeOffers(seed, lv)) s.add(o.tpl); return s; };
+    expect(seen(3).has("huntSnapper")).toBe(false);
+    expect(seen(4).has("huntSnapper")).toBe(true);
+    expect(seen(6).has("bossShell")).toBe(true);
+    expect(seen(15).has("huntSnapper")).toBe(false);
+    expect(seen(29).has("huntTide")).toBe(false);
+    expect(seen(30).has("huntTide")).toBe(true);
+    expect(seen(32).has("huntWreck")).toBe(true);
+  });
+  it("모든 처치·납품 대상이 실제 적/재료", async () => {
+    const en = (await import("../data/enemies.json")).default as Record<string, unknown>;
+    const mats = (await import("../data/materials.json")).default as Record<string, unknown>;
+    for (const t of BOUNTY.templates) { if (t.type === "kill" && t.target !== "*") expect(en[t.target], t.id).toBeTruthy(); if (t.type === "collect") expect(mats[t.target], t.id).toBeTruthy(); }
   });
 });
