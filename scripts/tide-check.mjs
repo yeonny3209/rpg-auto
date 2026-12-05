@@ -31,6 +31,7 @@ try {
   const c = await page.evaluate(() => window.__game.tide.chests().find((c) => c.region === "whisperCove"));
   await page.evaluate((c) => window.__game.player.pos.set(c.x, 0, c.z), c); await page.waitForTimeout(1200);
   const after = await page.evaluate(() => ({ gold: window.__game.player.gold, n: window.__game.tide.chests().length }));
+  await page.screenshot({ path: join(out, "quest-treasure.png") });
   const qp = await page.evaluate(() => window.__game.player.quests.active.cove4);
   ok(JSON.stringify(qp) === "[1]", `퀘스트 「물 빠진 뒤에」 줍기 진행 ${JSON.stringify(qp)}`);
   ok(after.gold > g0 && after.n === 13, `보물 줍기: 골드 ${g0}→${after.gold}, 남은 ${after.n}`);
