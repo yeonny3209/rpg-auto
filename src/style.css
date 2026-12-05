@@ -32,7 +32,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1218; fon
 #targetName { font-size: 12px; color: #ffd27a; text-shadow: 0 1px 2px #000; white-space: nowrap; }
 #spBadge { display: none; padding: 2px 8px; border-radius: 10px; background: #ff8a2a; color: #1a1208; font-weight: 800; font-size: 12px; animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 10px #ffb347; } }
-#charPanel { position: absolute; right: 200px; top: 16px; width: 300px; padding: 16px 18px; background: #141a24ee; border: 1px solid #5a4a30; border-radius: 8px; pointer-events: auto; display: none; }
+#charPanel { position: absolute; right: 200px; top: 16px; width: 300px; padding: 16px 18px; background: #141a24ee; border: 1px solid #5a4a30; border-radius: 8px; pointer-events: auto; display: none; box-sizing: border-box; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }
 #charPanel.open { display: block; }
 #charPanel h3 { margin: 0 0 6px; color: #ffb347; font-size: 18px; }
 #charPanel .pts { font-size: 13px; margin-bottom: 10px; color: #cfc6b4; }
@@ -48,7 +48,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1218; fon
 #charPanel .hint { margin-top: 10px; font-size: 11px; color: #6f7886; }
 .dmg.loot { font-size: 14px; }
 .dmg.r-common { color: #b8bcc4; } .dmg.r-uncommon { color: #6fdc7a; } .dmg.r-rare { color: #5aa8ff; } .dmg.r-epic { color: #c27bff; } .dmg.r-legendary { color: #ffa23a; }
-#invPanel { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); width: 620px; padding: 16px 18px; background: #141a24f2; border: 1px solid #5a4a30; border-radius: 8px; pointer-events: auto; display: none; }
+#invPanel { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); width: 620px; padding: 16px 18px; background: #141a24f2; border: 1px solid #5a4a30; border-radius: 8px; pointer-events: auto; display: none; box-sizing: border-box; max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); overflow-y: auto; }
 #invPanel.open { display: block; }
 #invPanel h3 { margin: 0 0 10px; color: #ffb347; font-size: 18px; }
 #invPanel .cap { font-size: 13px; color: #8f98a6; font-weight: 400; }

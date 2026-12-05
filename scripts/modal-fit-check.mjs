@@ -42,6 +42,15 @@ try {
   const last = await page.evaluate(() => { const rc = document.getElementById("setReset").getBoundingClientRect(); return { b: rc.bottom, vh: window.innerHeight }; });
   ok(last.b <= last.vh + 1, `맨 아래 '기본값' 버튼에 닿을 수 있음 (${Math.round(last.b)} / ${last.vh})`);
   await page.screenshot({ path: join(outDir, "settings-landscape.png") });
+  await page.evaluate(() => document.getElementById("setModal").classList.remove("open"));
+  for (const [key, id] of [["KeyC", "charPanel"], ["KeyI", "invPanel"]]) {
+    await page.keyboard.press(key); await page.waitForTimeout(400);
+    const m = await page.evaluate((id) => { const e = document.getElementById(id); const rc = e.getBoundingClientRect(); return { open: e.classList.contains("open"), top: rc.top, bottom: rc.bottom, vh: window.innerHeight, sc: e.scrollHeight > e.clientHeight, ov: getComputedStyle(e).overflowY }; }, id);
+    console.log(id, JSON.stringify(m));
+    ok(m.open && m.top >= -1 && (m.bottom <= m.vh + 1 || (m.sc && m.ov !== "visible")), `${id}가 낮은 화면에서 안 잘리거나 스크롤됨`);
+    await page.screenshot({ path: join(outDir, id + "-landscape.png") });
+    await page.keyboard.press(key); await page.waitForTimeout(200);
+  }
   console.log("console errors:", errors.length ? errors.slice(0, 3) : "none");
   process.exitCode = fail;
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }
