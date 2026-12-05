@@ -235,6 +235,15 @@ body.touch .am-row button { min-height: 44px; font-size: 14px; }
 #charPanel .ttl.got { color: #cdbf9c; cursor: pointer; border-color: #6a5a3a; } #charPanel .ttl.got b { color: #f0d890; }
 #charPanel .ttl.on { background: #3a2f1a; border-color: #e8c880; }
 
+#codexPanel { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); width: 560px; padding: 14px 16px; background: #141a24f2; border: 1px solid #5a4a30; border-radius: 8px; pointer-events: auto; display: none; box-sizing: border-box; max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); overflow-y: auto; z-index: 14; }
+#codexPanel.open { display: block; }
+#codexPanel h3 { margin: 0 0 8px; color: #ffb347; font-size: 17px; } #codexPanel .cx-n { font-size: 12px; font-weight: 400; color: #9aa3b2; margin-left: 8px; }
+#codexPanel .cx-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#codexPanel .cx { padding: 6px 9px; border-radius: 6px; background: #1a1612; border: 1px solid #3a322a; font-size: 11px; color: #8a7e6c; display: flex; flex-direction: column; gap: 1px; }
+#codexPanel .cx b { color: #cdbf9c; font-size: 13px; } #codexPanel .cx i { font-style: normal; color: #9aa3b2; } #codexPanel .cx em { font-style: normal; color: #c9b890; }
+#codexPanel .cx.t3 { border-color: #e8c880; background: #2a2314; } #codexPanel .cx.t3 b { color: #f0d890; }
+#codexPanel .hint { margin-top: 8px; font-size: 11px; color: #8f98a6; }
+
 /* 낮은·좁은 화면(가로 폰): 직업 카드를 작게 줄이고 줄바꿈, 넘치면 스크롤 */
 @media (max-height: 560px), (max-width: 900px) {
   #classSelect { gap: 10px; }
@@ -255,11 +264,13 @@ body:has(#classSelect.open) #touchUi, body:has(#classSelect.open) #topBtns { dis
 @media (max-width: 640px) {
   #dialog { width: calc(100vw - 16px); max-width: 560px; box-sizing: border-box; padding: 12px 14px; }
   #invPanel { width: calc(100vw - 16px); max-width: 620px; padding: 12px 12px; }
+  #codexPanel { width: calc(100vw - 16px); max-width: 560px; padding: 10px; }
+  #codexPanel .cx-list { grid-template-columns: 1fr; }
   #charPanel { right: auto; left: 50%; transform: translateX(-50%); width: calc(100vw - 16px); max-width: 320px; }
   .shop-cols { grid-template-columns: 1fr; }
 }
 /* 세로 폰: 위 버튼 줄(가방·능력·이동)과 아래 터치 버튼 사이에 두고 안에서 스크롤 */
 @media (max-width: 640px) and (min-height: 700px) {
-  #invPanel, #charPanel { top: 132px; max-height: calc(100vh - 132px - 215px); max-height: calc(100dvh - 132px - 215px); }
+  #invPanel, #charPanel, #codexPanel { top: 132px; max-height: calc(100vh - 132px - 215px); max-height: calc(100dvh - 132px - 215px); }
 }
 body:has(#dialog.open) #touchUi { display: none; }

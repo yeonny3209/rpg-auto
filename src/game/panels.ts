@@ -1,3 +1,4 @@
+import { CODEX, codexTier, nextTierAt, codexProgress } from "../logic/codex";
 import { itemIcon } from "./icons";
 import { TITLES, titleDef, progressOf, setActive, perkText } from "../logic/titles";
 import { MAT_IDS, MATS } from "../logic/bag";
@@ -85,6 +86,24 @@ export function renderInvPanel() {
     });
   });
 }
+
+// ---------- 몬스터 도감 (B) ----------
+export function toggleCodexPanel() {
+  $("codexPanel").classList.toggle("open");
+  renderCodexPanel();
+}
+export function renderCodexPanel() {
+  const el = $("codexPanel");
+  if (!el.classList.contains("open")) return;
+  const kills = player.titles.kills, pr = codexProgress(kills);
+  el.innerHTML = `<h3>몬스터 도감 <span class="cx-n">${pr.seen}/${pr.total} · 완성 ${pr.done}</span></h3>
+    <div class="cx-list">${CODEX.map((c) => { const k = kills[c.id] ?? 0, t = codexTier(c.boss, k), nx = nextTierAt(c.boss, k);
+      if (t === 0) return `<div class="cx"><b>???</b><span>${c.boss ? "보스 · " : ""}아직 만난 적 없다</span></div>`;
+      const info = t >= 2 ? `HP ${c.hp} · 공격 ${c.atk} · 방어 ${c.def} · 경험 ${c.exp} · ◆ ${c.gold[0]}~${c.gold[1]}` : `능력치는 ${tiersOfText(c.boss)}마리째에 알게 된다`;
+      return `<div class="cx t${t}"><b>${c.name}</b><i>${c.boss ? "보스 · " : ""}Lv ${c.level}</i><span>${info}</span><em>처치 ${k}${nx ? ` / 다음 ${nx}` : " · 완성 +5% 피해"}</em></div>`; }).join("")}</div>
+    <div class="hint">B 닫기 · 처치할수록 알게 되고, 끝까지 채우면 그 몬스터에게 주는 피해 +5%</div>`;
+}
+const tiersOfText = (boss: boolean) => (boss ? 3 : 10);
 
 // ---------- 캐릭터 창 (C) ----------
 export function toggleCharPanel() {

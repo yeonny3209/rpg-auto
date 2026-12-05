@@ -3,7 +3,7 @@ import { cam, keys, $, toast } from "./core";
 import { castSkill, drinkPotion, releaseCharge, startCharge, tryAttack, tryDodge, playEmote } from "./player";
 import { interact } from "./sanctuary";
 import { dialogOpen, openTravel } from "./dialog";
-import { toggleCharPanel, toggleInvPanel } from "./panels";
+import { toggleCharPanel, toggleInvPanel, toggleCodexPanel } from "./panels";
 import { canvas } from "./input";
 import { clampStick, stickKeys, wantsTouchUi, type MoveKey } from "../logic/touch";
 import { EMOTES } from "../logic/emotes";
@@ -22,7 +22,7 @@ if (wantsTouchUi(matchMedia("(pointer: coarse)").matches, location.search)) {
       <button id="tPot" data-k="pot">물약</button>
       <button id="tAct" data-k="act">상호작용</button>
     </div>
-    <div id="tMenu"><button data-k="inv">가방</button><button data-k="char">능력</button><button data-k="travel">이동</button><button data-k="emote">이모트</button></div>`;
+    <div id="tMenu"><button data-k="inv">가방</button><button data-k="char">능력</button><button data-k="travel">이동</button><button data-k="codex">도감</button><button data-k="emote">이모트</button></div>`;
   document.body.appendChild(root);
 
   const stick = root.querySelector<HTMLElement>("#tStick")!, knob = root.querySelector<HTMLElement>("#tKnob")!;
@@ -53,7 +53,7 @@ if (wantsTouchUi(matchMedia("(pointer: coarse)").matches, location.search)) {
       if (dialogOpen() && k !== "act") return;
       if (k === "atk") tryAttack(); else if (k === "dodge") tryDodge(); else if (k === "heavy") startCharge();
       else if (k === "pot") drinkPotion(); else if (k === "act") interact();
-      else if (k === "inv") toggleInvPanel(); else if (k === "char") toggleCharPanel(); else if (k === "travel") openTravel();
+      else if (k === "inv") toggleInvPanel(); else if (k === "char") toggleCharPanel(); else if (k === "travel") openTravel(); else if (k === "codex") toggleCodexPanel();
       else if (k === "emote") { const em = EMOTES[emoteIdx++ % EMOTES.length]; playEmote(em.id); toast(em.name); }
     });
     const up = () => { b.classList.remove("down"); if (k === "heavy") releaseCharge(); };

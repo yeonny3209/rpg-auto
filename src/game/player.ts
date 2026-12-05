@@ -1,3 +1,4 @@
+import { codexDamageMul, codexTier } from "../logic/codex";
 import { specFx } from "../logic/specFx";
 import { ngLuck } from "../logic/ng";
 import { coop } from "./coop";
@@ -439,6 +440,7 @@ function skillHit(s: Swing, idx: number) {
 }
 
 export function hitEnemy(e: Enemy, amount: number, crit: boolean, heavy: boolean, broke: boolean) {
+  amount = Math.max(1, Math.round(amount * codexDamageMul(e.id, player.titles.kills))); // 도감 완성: 그 몬스터에게 +5%
   if (coop.connected && e.owner !== null && e.owner !== coop.me) { // 다른 사람이 담당하는 적: 피드백만 보이고 피해는 담당자에게 전달
     e.flashT = 0.12;
     floater(e.pos.clone().setY(e.pos.y + (1.6 + e.def.size * 0.4)), String(amount), crit ? "crit" : "");
@@ -483,6 +485,7 @@ export function killEnemy(e: Enemy, opt: { reward?: boolean; silent?: boolean } 
   gainEmber(player.sk, EMBER.gainKill);
   reportQuest("kill", e.id);
   reportBounty(e.id);
+  { const before = codexTier(e.boss, player.titles.kills[e.id] ?? 0); const after = codexTier(e.boss, (player.titles.kills[e.id] ?? 0) + 1); if (after > before) toast(after >= 3 ? `도감 완성: ${e.def.name} (피해 +5%)` : `도감 ${after}단계: ${e.def.name}`); }
   titleKill(e.id, tideRegion(regionAt(player.pos.x, player.pos.z).id) && tideNow().phase === "flood");
   const perk = activePerk(player.titles);
   const gold = Math.round(rollRange(e.def.gold as [number, number]) * (1 + perk.goldPct / 100));

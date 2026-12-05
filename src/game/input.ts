@@ -5,7 +5,7 @@ import { castSkill, releaseCharge, startCharge, toggleLockOn, tryAttack, tryDodg
 import { emoteFromKey } from "../logic/emotes";
 import { interact } from "./sanctuary";
 import { dialogOpen, dialogPrimary, closeDialog, openTravel } from "./dialog";
-import { toggleCharPanel, toggleInvPanel } from "./panels";
+import { toggleCharPanel, toggleInvPanel, toggleCodexPanel } from "./panels";
 import { settings } from "./settings";
 
 const selecting = () => $("classSelect").classList.contains("open") || dialogOpen() || !!document.getElementById("acctModal")?.classList.contains("open") || !!document.getElementById("setModal")?.classList.contains("open");
@@ -27,6 +27,7 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyH") drinkPotion();
   if (e.code === "KeyC") toggleCharPanel();
   if (e.code === "KeyI") toggleInvPanel();
+  if (e.code === "KeyB") toggleCodexPanel();
   if (e.code === "KeyF" || e.code === "KeyR") interact();
   if (e.code === "KeyT") openTravel();
   { const em = emoteFromKey(e.code); if (em && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) playEmote(em.id); }

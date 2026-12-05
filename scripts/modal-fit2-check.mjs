@@ -38,7 +38,7 @@ try {
       }
       await page.evaluate(() => window.__game.closeDialog());
     }
-    for (const [key, id] of [["KeyC", "#charPanel"], ["KeyI", "#invPanel"]]) {
+    for (const [key, id] of [["KeyC", "#charPanel"], ["KeyI", "#invPanel"], ["KeyB", "#codexPanel"]]) {
       await page.keyboard.press(key); await page.waitForTimeout(300);
       const m = await page.evaluate(rectOf, id); ok(fits(m), `${name} ${id} (${Math.round(m.l)}~${Math.round(m.r)} x ${Math.round(m.t)}~${Math.round(m.b)} / ${m.vw}x${m.vh})`);
       await page.screenshot({ path: join(outDir, `${name}-${id.slice(1)}.png`) });
