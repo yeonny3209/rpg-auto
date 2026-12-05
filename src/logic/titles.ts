@@ -1,5 +1,6 @@
 // 칭호 (렌더링 무관). 조건은 data/titles.json. 처치·지역 방문·보물 줍기를 세고, 조건을 채우면 해금된다.
 import raw from "../../data/titles.json";
+import { codexProgress } from "./codex";
 
 export type TitleCond =
   | { type: "quest"; target: string }
@@ -9,7 +10,9 @@ export type TitleCond =
   | { type: "rift"; tier: number }
   | { type: "riftTheme"; target: string }
   | { type: "floodKill"; count: number }
-  | { type: "titles"; count: number };
+  | { type: "titles"; count: number }
+  | { type: "codexSeen"; count: number }
+  | { type: "codexDone"; count: number };
 export type PerkKey = "goldPct" | "expPct" | "maxHpPct" | "movePct";
 export type TitlePerk = Partial<Record<PerkKey, number>>;
 export interface TitleDef { id: string; name: string; desc: string; cond: TitleCond; perk?: TitlePerk }
@@ -37,6 +40,8 @@ export function progressOf(t: TitleDef, s: TitleState, done: string[]): [number,
   if (c.type === "kill") return [Math.min(s.kills[c.target] ?? 0, c.count), c.count];
   if (c.type === "rift") return [Math.min(s.riftBest, c.tier), c.tier];
   if (c.type === "floodKill") return [Math.min(s.floodKills, c.count), c.count];
+  if (c.type === "codexSeen") return [Math.min(codexProgress(s.kills).seen, c.count), c.count];
+  if (c.type === "codexDone") return [Math.min(codexProgress(s.kills).done, c.count), c.count];
   if (c.type === "titles") return [Math.min(s.unlocked.length, c.count), c.count];
   if (c.type === "riftTheme") return [s.riftThemes.includes(c.target) ? 1 : 0, 1];
   return [Math.min(s.treasures, c.count), c.count];

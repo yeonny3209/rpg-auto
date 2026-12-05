@@ -320,6 +320,30 @@
       "perk": {
         "goldPct": 4
       }
+    },
+    {
+      "id": "fieldNotes",
+      "name": "야외 기록가",
+      "desc": "몬스터 15종을 도감에 올렸다",
+      "cond": {
+        "type": "codexSeen",
+        "count": 15
+      },
+      "perk": {
+        "expPct": 2
+      }
+    },
+    {
+      "id": "bestiaryMaster",
+      "name": "도감의 주인",
+      "desc": "몬스터 6종의 도감을 완성했다",
+      "cond": {
+        "type": "codexDone",
+        "count": 6
+      },
+      "perk": {
+        "maxHpPct": 3
+      }
     }
   ]
 }

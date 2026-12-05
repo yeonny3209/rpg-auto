@@ -80,3 +80,19 @@ describe("칭호 효과", () => {
     expect(perkText({ goldPct: 3 })).toBe("골드 +3%");
   });
 });
+
+describe("도감 칭호", () => {
+  it("15종을 만나면 야외 기록가, 6종을 완성하면 도감의 주인", async () => {
+    const { evaluate, emptyTitles } = await import("../src/logic/titles");
+    const { CODEX } = await import("../src/logic/codex");
+    const seen: Record<string, number> = {}; CODEX.slice(0, 14).forEach((c) => (seen[c.id] = 1));
+    let r = evaluate({ ...emptyTitles(), kills: seen }, []);
+    expect(r.fresh).not.toContain("fieldNotes");
+    seen[CODEX[14].id] = 1;
+    r = evaluate({ ...emptyTitles(), kills: seen }, []);
+    expect(r.fresh).toContain("fieldNotes");
+    const done: Record<string, number> = {}; CODEX.slice(0, 6).forEach((c) => (done[c.id] = c.boss ? 10 : 50));
+    r = evaluate({ ...emptyTitles(), kills: done }, []);
+    expect(r.fresh).toContain("bestiaryMaster");
+  });
+});
