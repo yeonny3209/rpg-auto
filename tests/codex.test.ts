@@ -25,3 +25,12 @@ describe("몬스터 도감", () => {
     expect(codexProgress({ ashCrawler: 50, ashSpitter: 1 })).toEqual({ seen: 2, total: CODEX.length, done: 1 });
   });
 });
+
+import { codexGroups } from "../src/logic/codex";
+describe("도감 지역 묶음", () => {
+  it("모든 적이 한 번씩만 나오고 첫 묶음은 잿빛 초원", () => {
+    const g = codexGroups(), ids = g.flatMap((x) => x.entries.map((e) => e.id));
+    expect(new Set(ids).size).toBe(ids.length); expect(ids.length).toBe(CODEX.length);
+    expect(g[0].name).toBe("잿빛 초원"); expect(g.length).toBeGreaterThanOrEqual(4);
+  });
+});

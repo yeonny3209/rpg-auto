@@ -19,8 +19,8 @@ try {
   await page.click('.class-card[data-id="vanguard"]', { force: true });
   await page.waitForTimeout(1200);
   await page.keyboard.press("KeyB"); await page.waitForTimeout(300);
-  let m = await page.evaluate(() => ({ open: document.getElementById("codexPanel").classList.contains("open"), cards: document.querySelectorAll("#codexPanel .cx").length, seen: document.querySelector("#codexPanel .cx-n")?.textContent }));
-  ok(m.open && m.cards === 29, `B로 도감이 열리고 몬스터 29종이 보임 (${m.cards}, ${m.seen})`);
+  let m = await page.evaluate(() => ({ open: document.getElementById("codexPanel").classList.contains("open"), cards: document.querySelectorAll("#codexPanel .cx").length, heads: document.querySelectorAll("#codexPanel .cx-h").length, seen: document.querySelector("#codexPanel .cx-n")?.textContent }));
+  ok(m.open && m.cards === 29 && m.heads >= 3, `B로 도감이 열리고 몬스터 29종이 보임 (${m.cards}, ${m.seen})`);
   await page.keyboard.press("KeyB");
   // 처치 수를 심어서 단계별 표시 확인
   await page.evaluate(() => { const g = window.__game; g.player.titles = { ...g.player.titles, kills: { ...g.player.titles.kills, ashCrawler: 50, ashSpitter: 12, ashCharger: 1, cinderWarden: 3 } }; });
@@ -29,6 +29,13 @@ try {
   console.log(m.join("\n"));
   ok(m[0].startsWith("cx t3") && m[1].startsWith("cx t2") && m[2].startsWith("cx t1") && m[3].startsWith("cx t3") === false, "처치 50/12/1마리 → 3/2/1단계로 표시");
   await page.screenshot({ path: join(out, "codex.png") });
+  // 열어 둔 채로 처치하면 바로 갱신
+  const before = await page.evaluate(() => document.querySelectorAll("#codexPanel .cx.t1, #codexPanel .cx.t2, #codexPanel .cx.t3").length);
+  await page.evaluate(() => { const g = window.__game; const e = g.spawn("ashSpitter", 5, 140); g.kill(e); });
+  await page.waitForTimeout(300);
+  const t2 = await page.evaluate(() => [...document.querySelectorAll("#codexPanel .cx")].find((e) => e.textContent.includes("재 토하는 것")).textContent);
+  ok(t2.includes("처치 13"), `열어 둔 도감이 처치 직후 갱신됨 (${t2.slice(-25)})`);
+  ok(t2.includes("드롭 "), "2단계에서 드롭 확률도 보임");
   await page.keyboard.press("KeyB");
   // 피해 +5%: 처치 수 49 vs 50
   const dmg = async (kills) => page.evaluate((k) => { const g = window.__game; g.player.titles = { ...g.player.titles, kills: { ...g.player.titles.kills, ashCrawler: k } }; const e = g.spawn("ashCrawler", 5, 140); e.hp = 100000; g.hit(e, 100, false, false, false); const d = 100000 - e.hp; e.hp = 0; return d; }, kills);

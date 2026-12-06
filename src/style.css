@@ -238,6 +238,7 @@ body.touch .am-row button { min-height: 44px; font-size: 14px; }
 #codexPanel { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); width: 560px; padding: 14px 16px; background: #141a24f2; border: 1px solid #5a4a30; border-radius: 8px; pointer-events: auto; display: none; box-sizing: border-box; max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); overflow-y: auto; z-index: 14; }
 #codexPanel.open { display: block; }
 #codexPanel h3 { margin: 0 0 8px; color: #ffb347; font-size: 17px; } #codexPanel .cx-n { font-size: 12px; font-weight: 400; color: #9aa3b2; margin-left: 8px; }
+#codexPanel .cx-h { margin: 8px 0 4px; font-size: 12px; color: #c9b890; border-bottom: 1px solid #3a322a; padding-bottom: 2px; } #codexPanel .cx-h:first-of-type { margin-top: 0; }
 #codexPanel .cx-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 #codexPanel .cx { padding: 6px 9px; border-radius: 6px; background: #1a1612; border: 1px solid #3a322a; font-size: 11px; color: #8a7e6c; display: flex; flex-direction: column; gap: 1px; }
 #codexPanel .cx b { color: #cdbf9c; font-size: 13px; } #codexPanel .cx i { font-style: normal; color: #9aa3b2; } #codexPanel .cx em { font-style: normal; color: #c9b890; }
@@ -266,6 +267,7 @@ body:has(#classSelect.open) #touchUi, body:has(#classSelect.open) #topBtns { dis
   #invPanel { width: calc(100vw - 16px); max-width: 620px; padding: 12px 12px; }
   #codexPanel { width: calc(100vw - 16px); max-width: 560px; padding: 10px; }
   #codexPanel .cx-list { grid-template-columns: 1fr; }
+  #tMenu { gap: 5px; } #tMenu button { padding: 7px 9px; font-size: 12px; }
   #charPanel { right: auto; left: 50%; transform: translateX(-50%); width: calc(100vw - 16px); max-width: 320px; }
   .shop-cols { grid-template-columns: 1fr; }
 }

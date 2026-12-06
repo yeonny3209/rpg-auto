@@ -2,10 +2,11 @@
 // 1단계: 이름·레벨 공개 / 2단계: 능력치·보상 공개 / 3단계: 그 몬스터에게 주는 피해 +5%
 import raw from "../../data/codex.json";
 import enemies from "../../data/enemies.json";
+import regionsRaw from "../../data/regions.json";
 
-export interface CodexEntry { id: string; name: string; boss: boolean; level: number; hp: number; atk: number; def: number; exp: number; gold: [number, number] }
-const E = enemies as unknown as Record<string, { name: string; ai: string; level: number; hp: number; atk: number; def: number; exp: number; gold: [number, number] }>;
-export const CODEX: CodexEntry[] = Object.entries(E).map(([id, d]) => ({ id, name: d.name, boss: d.ai === "boss", level: d.level, hp: d.hp, atk: d.atk, def: d.def, exp: d.exp, gold: d.gold }));
+export interface CodexEntry { dropChance: number; id: string; name: string; boss: boolean; level: number; hp: number; atk: number; def: number; exp: number; gold: [number, number] }
+const E = enemies as unknown as Record<string, { name: string; ai: string; level: number; hp: number; atk: number; def: number; exp: number; gold: [number, number]; dropChance: number }>;
+export const CODEX: CodexEntry[] = Object.entries(E).map(([id, d]) => ({ id, name: d.name, boss: d.ai === "boss", level: d.level, hp: d.hp, atk: d.atk, def: d.def, exp: d.exp, gold: d.gold, dropChance: d.dropChance }));
 
 const tiersOf = (boss: boolean) => (boss ? raw.tiers.boss : raw.tiers.normal);
 
@@ -30,4 +31,18 @@ export function codexProgress(kills: Record<string, number>): { seen: number; to
   let seen = 0, done = 0;
   for (const c of CODEX) { const t = codexTier(c.boss, kills[c.id] ?? 0); if (t >= 1) seen++; if (t >= 3) done++; }
   return { seen, total: CODEX.length, done };
+}
+
+/** 지역별로 묶은 도감 (어느 지역에도 없는 적은 마지막 "그 밖"에 모은다) */
+export function codexGroups(): { name: string; entries: CodexEntry[] }[] {
+  const regions = (regionsRaw as unknown as { regions: { name: string; enemies: string[] }[] }).regions;
+  const used = new Set<string>(), out: { name: string; entries: CodexEntry[] }[] = [];
+  for (const r of regions) {
+    const entries = r.enemies.filter((id) => !used.has(id)).map((id) => CODEX.find((c) => c.id === id)).filter((c): c is CodexEntry => !!c);
+    entries.forEach((c) => used.add(c.id));
+    if (entries.length) out.push({ name: r.name, entries });
+  }
+  const rest = CODEX.filter((c) => !used.has(c.id));
+  if (rest.length) out.push({ name: "보스·그 밖", entries: rest });
+  return out;
 }

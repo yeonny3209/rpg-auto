@@ -487,6 +487,7 @@ export function killEnemy(e: Enemy, opt: { reward?: boolean; silent?: boolean } 
   reportBounty(e.id);
   { const before = codexTier(e.def.ai === "boss", player.titles.kills[e.id] ?? 0); const after = codexTier(e.def.ai === "boss", (player.titles.kills[e.id] ?? 0) + 1); if (after > before) toast(after >= 3 ? `도감 완성: ${e.def.name} (피해 +5%)` : `도감 ${after}단계: ${e.def.name}`); }
   titleKill(e.id, tideRegion(regionAt(player.pos.x, player.pos.z).id) && tideNow().phase === "flood");
+  dispatchEvent(new Event("codex-refresh"));
   const perk = activePerk(player.titles);
   const gold = Math.round(rollRange(e.def.gold as [number, number]) * (1 + perk.goldPct / 100));
   player.gold += gold;
