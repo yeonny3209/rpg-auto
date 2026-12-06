@@ -276,3 +276,24 @@ body:has(#classSelect.open) #touchUi, body:has(#classSelect.open) #topBtns { dis
   #invPanel, #charPanel, #codexPanel { top: 132px; max-height: calc(100vh - 132px - 215px); max-height: calc(100dvh - 132px - 215px); }
 }
 body:has(#dialog.open) #touchUi { display: none; }
+
+/* 폰 화면(세로·가로): 미니맵을 줄여 체력 바·터치 버튼을 가리지 않게 */
+@media (max-width: 640px), (max-height: 560px) {
+  #minimap { width: 112px; height: 112px; right: 8px; top: 8px; }
+  #beaconCount { width: 112px; right: 8px; top: 124px; font-size: 11px; }
+}
+@media (max-width: 640px) {
+  .bar { width: 130px; } .bar.st { width: 110px; }
+  .row.top { left: 8px; gap: 6px; } .lvl { min-width: 46px; font-size: 18px; }
+  .row.top .gold, .row.top .ember { margin-left: 0; font-size: 12px; }
+  #minimap { top: 56px; width: 100px; height: 100px; }
+  #beaconCount { top: 160px; width: 100px; }
+  #tutorial { top: 168px; white-space: normal; max-width: 88vw; text-align: center; }
+}
+/* 세로 폰: 기술 슬롯을 조이스틱·공격 버튼 위로 올림 */
+@media (max-width: 640px) and (min-height: 700px) {
+  body.touch #skillbar { bottom: calc(272px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 640px), (max-height: 560px) { #questLog { top: 146px; width: 170px; right: 8px; } }
+@media (max-width: 640px) { #questLog { top: 180px; } }
+@media (max-width: 640px) { #engrave, #matTag { display: none; } .row.top { flex-wrap: nowrap; } }
