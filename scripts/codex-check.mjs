@@ -47,6 +47,13 @@ try {
   const bonus = await page.evaluate(() => document.querySelector("#codexPanel .cx-bonus")?.textContent);
   ok(/지역 완성 [1-9]\/\d+ · 골드 \+[2-9]/.test(bonus || ""), `지역 완성 보너스 표시: ${bonus}`);
   await page.screenshot({ path: join(out, "codex-bonus.png") });
+  // 지역 완성 순간 토스트
+  await page.keyboard.press("KeyB");
+  await page.evaluate(() => { const g = window.__game; g.player.titles = { ...g.player.titles, kills: { ashSpitter: 50, ashCharger: 50, ashCrawler: 49 } }; const e = g.spawn("ashCrawler", 5, 140); g.kill(e); });
+  await page.waitForTimeout(2300);
+  const seen2 = await page.evaluate(() => window.__toasts?.join("|") ?? "");
+  const t3 = await page.evaluate(() => document.getElementById("toast").textContent);
+  ok(/지역 도감 완성/.test(t3), `지역 완성 토스트: ${t3}`);
   console.log("console errors:", errors.length ? errors.slice(0, 3) : "none");
   if (errors.length) fail++;
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }

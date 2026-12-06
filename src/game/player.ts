@@ -485,7 +485,8 @@ export function killEnemy(e: Enemy, opt: { reward?: boolean; silent?: boolean } 
   gainEmber(player.sk, EMBER.gainKill);
   reportQuest("kill", e.id);
   reportBounty(e.id);
-  { const before = codexTier(e.def.ai === "boss", player.titles.kills[e.id] ?? 0); const after = codexTier(e.def.ai === "boss", (player.titles.kills[e.id] ?? 0) + 1); if (after > before) toast(after >= 3 ? `도감 완성: ${e.def.name} (피해 +5%)` : `도감 ${after}단계: ${e.def.name}`); }
+  { const before = codexTier(e.def.ai === "boss", player.titles.kills[e.id] ?? 0); const after = codexTier(e.def.ai === "boss", (player.titles.kills[e.id] ?? 0) + 1); if (after > before) toast(after >= 3 ? `도감 완성: ${e.def.name} (피해 +5%)` : `도감 ${after}단계: ${e.def.name}`);
+    if (after >= 3 && before < 3) { const k = player.titles.kills, k2 = { ...k, [e.id]: (k[e.id] ?? 0) + 1 }, a = codexRegionBonus(k), b = codexRegionBonus(k2); if (b.regions > a.regions) setTimeout(() => toast(`지역 도감 완성! 골드·경험치 +${b.goldPct}%`), 1600); } }
   titleKill(e.id, tideRegion(regionAt(player.pos.x, player.pos.z).id) && tideNow().phase === "flood");
   dispatchEvent(new Event("codex-refresh"));
   const perk = activePerk(player.titles), cxb = codexRegionBonus(player.titles.kills);
