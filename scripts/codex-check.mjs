@@ -18,6 +18,9 @@ try {
   await page.goto("http://localhost:4178/?demo"); await page.waitForTimeout(1500);
   await page.click('.class-card[data-id="vanguard"]', { force: true });
   await page.waitForTimeout(1200);
+  await page.evaluate(() => { const g = window.__game; const e = g.spawn("ashCrawler", 5, 140); g.kill(e); });
+  await page.waitForTimeout(2300);
+  { const t = await page.evaluate(() => document.getElementById("toast").textContent); ok(/B 키로 몬스터 도감/.test(t), `첫 처치 안내 토스트: ${t}`); }
   await page.keyboard.press("KeyB"); await page.waitForTimeout(300);
   let m = await page.evaluate(() => ({ open: document.getElementById("codexPanel").classList.contains("open"), cards: document.querySelectorAll("#codexPanel .cx").length, heads: document.querySelectorAll("#codexPanel .cx-h").length, seen: document.querySelector("#codexPanel .cx-n")?.textContent }));
   ok(m.open && m.cards === 29 && m.heads >= 3, `B로 도감이 열리고 몬스터 29종이 보임 (${m.cards}, ${m.seen})`);

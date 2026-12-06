@@ -486,6 +486,7 @@ export function killEnemy(e: Enemy, opt: { reward?: boolean; silent?: boolean } 
   reportQuest("kill", e.id);
   reportBounty(e.id);
   { const before = codexTier(e.def.ai === "boss", player.titles.kills[e.id] ?? 0); const after = codexTier(e.def.ai === "boss", (player.titles.kills[e.id] ?? 0) + 1); if (after > before) toast(after >= 3 ? `도감 완성: ${e.def.name} (피해 +5%)` : `도감 ${after}단계: ${e.def.name}`);
+    if (Object.values(player.titles.kills).reduce((a, b) => a + b, 0) === 0) setTimeout(() => toast("B 키로 몬스터 도감을 열 수 있다"), 1600);
     if (after >= 3 && before < 3) { const k = player.titles.kills, k2 = { ...k, [e.id]: (k[e.id] ?? 0) + 1 }, a = codexRegionBonus(k), b = codexRegionBonus(k2); if (b.regions > a.regions) setTimeout(() => toast(`지역 도감 완성! 골드·경험치 +${b.goldPct}%`), 1600); } }
   titleKill(e.id, tideRegion(regionAt(player.pos.x, player.pos.z).id) && tideNow().phase === "flood");
   dispatchEvent(new Event("codex-refresh"));
