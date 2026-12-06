@@ -297,3 +297,14 @@ body:has(#dialog.open) #touchUi { display: none; }
 @media (max-width: 640px), (max-height: 560px) { #questLog { top: 146px; width: 170px; right: 8px; } }
 @media (max-width: 640px) { #questLog { top: 180px; } }
 @media (max-width: 640px) { #engrave, #matTag { display: none; } .row.top { flex-wrap: nowrap; } }
+
+/* 폰 화면: 보스 바·균열 바·토스트가 화면 안에서 서로, 그리고 의뢰 창과 겹치지 않게 */
+@media (max-height: 560px) and (min-width: 641px) { #riftBar { left: 336px; transform: none; max-width: 310px; flex-wrap: wrap; font-size: 12px; gap: 6px; } #bossBar { width: 430px; top: 150px; } }
+@media (max-height: 560px) { #toast { font-size: 26px; } }
+@media (max-width: 640px) {
+  #riftBar { top: 160px; left: 8px; transform: none; max-width: 196px; flex-wrap: wrap; gap: 6px; font-size: 12px; padding: 4px 8px; }
+  #bossBar { top: 268px; width: calc(100vw - 16px); max-width: 520px; }
+  #toast { font-size: 22px; padding: 0 12px; box-sizing: border-box; }
+}
+@media (max-width: 640px), (max-height: 560px) { #riftBar { flex-wrap: nowrap !important; align-items: center; } #riftBar #riftTxt { flex: 1 1 0; min-width: 0; } #riftBar button { white-space: nowrap; flex: none; } }
+@media (max-width: 640px) { #riftBar { width: 196px; box-sizing: border-box; } }
