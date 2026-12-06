@@ -1,4 +1,4 @@
-import { CODEX, codexGroups, codexTier, nextTierAt, codexProgress } from "../logic/codex";
+import { CODEX, codexGroups, regionComplete, codexRegionBonus, codexTier, nextTierAt, codexProgress } from "../logic/codex";
 import { itemIcon } from "./icons";
 import { TITLES, titleDef, progressOf, setActive, perkText } from "../logic/titles";
 import { MAT_IDS, MATS } from "../logic/bag";
@@ -95,9 +95,10 @@ export function toggleCodexPanel() {
 export function renderCodexPanel() {
   const el = $("codexPanel");
   if (!el.classList.contains("open")) return;
-  const kills = player.titles.kills, pr = codexProgress(kills);
+  const kills = player.titles.kills, pr = codexProgress(kills), rb = codexRegionBonus(kills);
   el.innerHTML = `<h3>몬스터 도감 <span class="cx-n">${pr.seen}/${pr.total} · 완성 ${pr.done}</span></h3>
-    ${codexGroups().map((g) => `<h4 class="cx-h">${g.name}</h4><div class="cx-list">${g.entries.map((c) => { const k = kills[c.id] ?? 0, t = codexTier(c.boss, k), nx = nextTierAt(c.boss, k);
+    <div class="cx-bonus">지역 완성 ${rb.regions}/${rb.total} · 골드 +${rb.goldPct}% · 경험치 +${rb.expPct}% (지역마다 +2%)</div>
+    ${codexGroups().map((g) => `<h4 class="cx-h">${g.name}${regionComplete(g, kills) && g.name !== "보스·그 밖" ? " ✓ 완성" : ""}</h4><div class="cx-list">${g.entries.map((c) => { const k = kills[c.id] ?? 0, t = codexTier(c.boss, k), nx = nextTierAt(c.boss, k);
       if (t === 0) return `<div class="cx"><b>???</b><span>${c.boss ? "보스 · " : ""}아직 만난 적 없다</span></div>`;
       const info = t >= 2 ? `HP ${c.hp} · 공격 ${c.atk} · 방어 ${c.def} · 경험 ${c.exp} · ◆ ${c.gold[0]}~${c.gold[1]} · 드롭 ${Math.round(c.dropChance * 100)}%` : `능력치는 ${tiersOfText(c.boss)}마리째에 알게 된다`;
       return `<div class="cx t${t}"><b>${c.name}</b><i>${c.boss ? "보스 · " : ""}Lv ${c.level}</i><span>${info}</span><em>처치 ${k}${nx ? ` / 다음 ${nx}` : " · 완성 +5% 피해"}</em></div>`; }).join("")}</div>`).join("")}

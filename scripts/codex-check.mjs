@@ -41,6 +41,12 @@ try {
   const dmg = async (kills) => page.evaluate((k) => { const g = window.__game; g.player.titles = { ...g.player.titles, kills: { ...g.player.titles.kills, ashCrawler: k } }; const e = g.spawn("ashCrawler", 5, 140); e.hp = 100000; g.hit(e, 100, false, false, false); const d = 100000 - e.hp; e.hp = 0; return d; }, kills);
   const a = await dmg(49), b = await dmg(50);
   ok(a === 100 && b === 105, `처치 49 → 피해 ${a}, 처치 50 → 피해 ${b} (+5%)`);
+  // 지역 완성 보너스: 첫 지역(잿빛 초원)의 몬스터를 전부 50마리로 채운다
+  await page.evaluate(() => { const g = window.__game; const k = { ...g.player.titles.kills }; for (const e of document.querySelectorAll("#codexPanel .cx-h")) {} g.player.titles = { ...g.player.titles, kills: Object.fromEntries(Object.keys(k).concat(["ashCrawler", "ashSpitter", "ashCharger"]).map((id) => [id, 50])) }; });
+  await page.keyboard.press("KeyB"); await page.waitForTimeout(300);
+  const bonus = await page.evaluate(() => document.querySelector("#codexPanel .cx-bonus")?.textContent);
+  ok(/지역 완성 [1-9]\/\d+ · 골드 \+[2-9]/.test(bonus || ""), `지역 완성 보너스 표시: ${bonus}`);
+  await page.screenshot({ path: join(out, "codex-bonus.png") });
   console.log("console errors:", errors.length ? errors.slice(0, 3) : "none");
   if (errors.length) fail++;
 } finally { await browser.close(); try { process.kill(-server.pid); } catch {} }

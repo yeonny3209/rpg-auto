@@ -239,6 +239,7 @@ body.touch .am-row button { min-height: 44px; font-size: 14px; }
 #codexPanel.open { display: block; }
 #codexPanel h3 { margin: 0 0 8px; color: #ffb347; font-size: 17px; } #codexPanel .cx-n { font-size: 12px; font-weight: 400; color: #9aa3b2; margin-left: 8px; }
 #codexPanel .cx-h { margin: 8px 0 4px; font-size: 12px; color: #c9b890; border-bottom: 1px solid #3a322a; padding-bottom: 2px; } #codexPanel .cx-h:first-of-type { margin-top: 0; }
+#codexPanel .cx-bonus { font-size: 12px; color: #ffd27a; margin-bottom: 6px; }
 #codexPanel .cx-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 #codexPanel .cx { padding: 6px 9px; border-radius: 6px; background: #1a1612; border: 1px solid #3a322a; font-size: 11px; color: #8a7e6c; display: flex; flex-direction: column; gap: 1px; }
 #codexPanel .cx b { color: #cdbf9c; font-size: 13px; } #codexPanel .cx i { font-style: normal; color: #9aa3b2; } #codexPanel .cx em { font-style: normal; color: #c9b890; }

@@ -34,3 +34,20 @@ describe("도감 지역 묶음", () => {
     expect(g[0].name).toBe("잿빛 초원"); expect(g.length).toBeGreaterThanOrEqual(4);
   });
 });
+
+import { codexRegionBonus, regionComplete } from "../src/logic/codex";
+describe("지역 도감 보너스", () => {
+  it("한 지역을 모두 3단계로 채우면 골드·경험치 +2%", () => {
+    expect(codexRegionBonus({})).toMatchObject({ goldPct: 0, expPct: 0, regions: 0 });
+    const g = codexGroups()[0], k: Record<string, number> = {};
+    g.entries.forEach((c) => (k[c.id] = c.boss ? 10 : 50));
+    expect(regionComplete(g, k)).toBe(true);
+    expect(codexRegionBonus(k)).toMatchObject({ goldPct: 2, expPct: 2, regions: 1 });
+    k[g.entries[0].id] = 49; expect(codexRegionBonus(k).regions).toBe(0);
+  });
+  it("보스·그 밖 묶음은 지역 보너스에 안 센다", () => {
+    const all: Record<string, number> = {}; CODEX.forEach((c) => (all[c.id] = c.boss ? 10 : 50));
+    const b = codexRegionBonus(all);
+    expect(b.regions).toBe(b.total); expect(b.goldPct).toBe(b.total * 2);
+  });
+});

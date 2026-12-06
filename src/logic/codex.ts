@@ -46,3 +46,14 @@ export function codexGroups(): { name: string; entries: CodexEntry[] }[] {
   if (rest.length) out.push({ name: "보스·그 밖", entries: rest });
   return out;
 }
+
+/** 지역의 몬스터를 모두 3단계까지 채웠는지 (그 밖 묶음은 제외) */
+export function regionComplete(g: { entries: CodexEntry[] }, kills: Record<string, number>): boolean {
+  return g.entries.length > 0 && g.entries.every((c) => codexTier(c.boss, kills[c.id] ?? 0) >= 3);
+}
+/** 지역 도감을 완성할 때마다 영구 보너스 (칭호 효과와 별개로 더해진다) */
+export function codexRegionBonus(kills: Record<string, number>): { goldPct: number; expPct: number; regions: number; total: number } {
+  const groups = codexGroups().filter((g) => g.name !== "보스·그 밖");
+  const n = groups.filter((g) => regionComplete(g, kills)).length;
+  return { goldPct: n * raw.regionBonus.goldPct, expPct: n * raw.regionBonus.expPct, regions: n, total: groups.length };
+}

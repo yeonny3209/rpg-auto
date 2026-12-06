@@ -1,4 +1,4 @@
-import { codexDamageMul, codexTier } from "../logic/codex";
+import { codexDamageMul, codexTier, codexRegionBonus } from "../logic/codex";
 import { specFx } from "../logic/specFx";
 import { ngLuck } from "../logic/ng";
 import { coop } from "./coop";
@@ -488,10 +488,10 @@ export function killEnemy(e: Enemy, opt: { reward?: boolean; silent?: boolean } 
   { const before = codexTier(e.def.ai === "boss", player.titles.kills[e.id] ?? 0); const after = codexTier(e.def.ai === "boss", (player.titles.kills[e.id] ?? 0) + 1); if (after > before) toast(after >= 3 ? `도감 완성: ${e.def.name} (피해 +5%)` : `도감 ${after}단계: ${e.def.name}`); }
   titleKill(e.id, tideRegion(regionAt(player.pos.x, player.pos.z).id) && tideNow().phase === "flood");
   dispatchEvent(new Event("codex-refresh"));
-  const perk = activePerk(player.titles);
-  const gold = Math.round(rollRange(e.def.gold as [number, number]) * (1 + perk.goldPct / 100));
+  const perk = activePerk(player.titles), cxb = codexRegionBonus(player.titles.kills);
+  const gold = Math.round(rollRange(e.def.gold as [number, number]) * (1 + (perk.goldPct + cxb.goldPct) / 100));
   player.gold += gold;
-  const exp = Math.round(e.def.exp * (1 + perk.expPct / 100));
+  const exp = Math.round(e.def.exp * (1 + (perk.expPct + cxb.expPct) / 100));
   const r = gainExp(player.lv, exp);
   player.lv = r.state;
   player.embers = { ...player.embers, held: player.embers.held + e.def.embers };

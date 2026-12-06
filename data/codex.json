@@ -1,4 +1,22 @@
 {
-  "tiers": { "normal": [1, 10, 50], "boss": [1, 3, 10] },
-  "bonus": { "normal": 0.05, "boss": 0.05 }
+  "tiers": {
+    "normal": [
+      1,
+      10,
+      50
+    ],
+    "boss": [
+      1,
+      3,
+      10
+    ]
+  },
+  "bonus": {
+    "normal": 0.05,
+    "boss": 0.05
+  },
+  "regionBonus": {
+    "goldPct": 2,
+    "expPct": 2
+  }
 }
